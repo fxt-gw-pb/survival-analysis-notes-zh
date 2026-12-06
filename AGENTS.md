@@ -17,6 +17,7 @@
 - 术语表：`中文译注版/sections/glossary.tex`（PDF 第 369 页）。勘误：`中文译注版/sections/errata.tex`（PDF 第 370 页起，“与原书的差异说明”）。
 - 复算代码：`中文译注版/code/`。`chN_check.R` 和 `ch10_check.py` 用于核对数字，`figs_chN.py` 用于重绘图和补充图，`collett_*.R/py` 对应 Collett 延伸，`survtools.py` 是作图工具。
 - 数据：`中文译注版/code/data/`，各文件的说明见其中的 `README.md`。
+- GitHub 私有仓库：`fxt-gw-pb/survival-analysis-notes-zh`，仓库根目录就是本目录（`SurvivalAnalysis/`）。仓库只放译注笔记，原书被 `.gitignore` 排除。修订讲义后要提交并推送。
 - 原书（只在核对时看）：本目录下的 Kleinbaum 和 Collett 两本 PDF。按章拆分的 Kleinbaum 在 `Survival Analysis（第3版）_按章拆分/`，其中测验答案是 `12_测验答案.pdf`，计算机附录是 `11_计算机附录_生存分析软件实践.pdf`。
 
 ## 3. 答疑时怎样快速定位
