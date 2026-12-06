@@ -1,0 +1,438 @@
+% 第 7 章 (b)：VI Weibull；VII log-logistic；VIII 更一般的 AFT；IX 其他参数模型
+\subsection{Weibull 模型的例子}
+\term{Weibull 模型}{Weibull model}是使用最广泛的参数生存模型。它的风险函数为 $h(t)=\lambda pt^{p-1}$，其中 $p>0$，$\lambda>0$。与指数模型一样，$\lambda$ 将用回归系数重新参数化。
+另一个参数 $p$ 称为形状参数，决定风险函数的形状：
+\begin{itemize}
+  \item $p>1$：风险随时间增加；
+  \item $p=1$：风险为常数，Weibull 模型退化为指数模型（$h(t)=\lambda$）；
+  \item $p<1$：风险随时间减少。
+\end{itemize}
+增加的形状参数使 Weibull 模型比指数模型更灵活，而风险函数仍然相对简单（基本上是对 $t$ 的某个固定幂次进行缩放），见图~\ref{fig:c7-hshapes}(a)。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/c7_hazard_shapes}
+\caption{补充图：形状参数 $p$ 对风险函数的影响（$\lambda=1$）。(a) Weibull 风险是单调的；(b) log-logistic 风险在 $p\le1$ 时单调下降，在 $p>1$ 时先升后降（单峰）。}
+\label{fig:c7-hshapes}
+\end{figure}
+
+\paragraph{Weibull 模型独有的性质。}Weibull 模型有这样的性质：如果 AFT 假定成立，那么 PH 假定也成立（反之亦然）。这个性质是 Weibull 模型所独有的（Cox and Oakes, 1984），条件是 $p$ 不随协变量的水平而变化。
+PH 假定使我们可以估计风险比，从而比较不同人群的率；AFT 假定使我们可以估计加速因子，它能描述暴露对生存时间的直接效应：
+\begin{itemize}
+  \item 风险比 $\Rightarrow$ 率的比较；
+  \item 加速因子 $\Rightarrow$ 对生存的效应。
+\end{itemize}
+
+\paragraph{$\ln[-\ln S(t)]$ 与 $\ln t$ 呈线性关系。}Weibull 模型还有另一个关键性质：$S(t)$ 的 log(--log) 与时间的对数呈线性关系。这使我们可以通过把 Kaplan--Meier 生存估计值的 log 负 log 对时间的对数作图，来图示评价 Weibull 模型是否合适。
+
+要看出这种线性关系：从 Weibull 生存函数 $S(t)=\exp(-\lambda t^{p})$ 出发，取 $S(t)$ 的对数，乘以 $-1$，再取一次对数：
+\begin{equation}
+S(t)=\exp(-\lambda t^{p})\ \Rightarrow\ \ln[-\ln S(t)]=\ln(\lambda)+p\ln(t).
+\label{eq:c7-wloglog}
+\end{equation}
+对 Weibull 分布，$\ln[-\ln S(t)]$ 是 $\ln(t)$ 的线性函数，斜率为 $p$，截距为 $\ln(\lambda)$。如果斜率等于 1，那么 $t$ 服从指数分布。
+
+\paragraph{缓解数据：评价 Weibull 假定。}我们再次回到缓解数据，评价治疗组（TRT＝1）与安慰剂组（TRT＝0）的 Weibull 假定是否合适。图~\ref{fig:c7-wb} 是 TRT＝1 和 TRT＝0 的 log 负 log KM 生存估计对时间对数的图。
+两组的图看起来都相当直，提示 Weibull 假定是合理的。而且，两条线看起来斜率相同（即平行，$p$ 相同），提示 PH（从而 AFT）假定成立。如果这个公共斜率等于 1（即 $p=1$），那么生存时间服从指数分布。
+Weibull 模型的输出中含有对假设 $p=1$、或等价地 $\ln(p)=0$ 的统计检验（检验指数假定），本节稍后考察。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.36\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c7_wb_loglog_book}
+\caption{原图（横轴 Log of time）}
+\end{subfigure}\hspace{1.5em}
+\begin{subfigure}{0.46\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/c7_weibull_loglog}
+\caption{重绘，并加上拟合的 Weibull PH 直线}
+\end{subfigure}
+\caption{缓解数据：$\ln[-\ln\hat S(t)]$ 对 $\ln t$。两条直线的斜率都是 $\hat p=1.366$，纵向间距就是 PH 系数 $\hat\beta_1=-1.731$。}
+\label{fig:c7-wb}
+\end{figure}
+
+\paragraph{$\ln[-\ln\hat S(t)]$ 对 $\ln t$ 作图的五种可能结果。}下面小结了把两个或多个协变量水平的 log 负 log KM 生存估计对时间对数作图时的五种可能结果：
+\begin{enumerate}
+  \item 平行的直线 $\Rightarrow$ Weibull、PH 和 AFT 假定都成立；
+  \item 斜率为 1 的平行直线 $\Rightarrow$ 指数分布，PH 和 AFT 成立；
+  \item 平行但不直 $\Rightarrow$ PH 成立，但不是 Weibull，也不是 AFT（可以用 Cox 模型）；
+  \item 既不平行也不直 $\Rightarrow$ 不是 Weibull，PH 不成立；
+  \item 不平行但都是直线 $\Rightarrow$ Weibull 成立，但 PH 和 AFT 不成立（$p$ 不同）。
+\end{enumerate}
+要点是：直线支持 Weibull 假定，平行曲线支持 PH 假定。如果图形平行但不直，那么 PH 假定成立而 Weibull 不成立。评估曲线是否平行，是评价 Cox 模型 PH 假定的一种熟悉的方法（见第 4 章和计算机附录）。
+一个有趣的情形是直线但不平行：此时 Weibull 假定得到支持，但 PH 和 AFT 假定不成立。如果直线不平行，说明 $p$ 在不同协变量水平间不是常数。本章第 IX 节介绍把形状参数 $p$ 建模为预测变量函数的方法，但通常假定 $p$ 固定。
+
+\paragraph{Weibull PH 模型。}对上面图形的考察提示，对治疗（TRT）而言 Weibull 和 PH 假定是合理的。下面先给出模型的 PH 形式，再给出 AFT 形式。
+
+Weibull 风险函数为 $h(t)=\lambda pt^{p-1}$。把 $\lambda$ 重新参数化为 $\exp(\beta_0+\beta_1\mathrm{TRT})$，就定义了 Weibull PH 模型。把 TRT＝1 和 TRT＝0 代入风险函数，得到风险比，约分后得到熟悉的结果 $\exp(\beta_1)$：
+\[
+\HR(\mathrm{TRT}=1\text{ vs }\mathrm{TRT}=0)=\frac{\exp(\beta_0+\beta_1)pt^{p-1}}{\exp(\beta_0)pt^{p-1}}=\exp(\beta_1).
+\]
+注意这个结果依赖于 TRT＝1 和 TRT＝0 的 $p$ 值相同；否则时间 $t$ 不会在 HR 的表达式中约掉（即 PH 假定不满足）。
+
+下面是运行 Weibull 模型 PH 形式的 Stata 输出（log relative-hazard 形式）。输出给出了 TRT 系数、截距（\_cons）以及形状参数三种形式 $p$、$1/p$ 和 $\ln(p)$ 的估计值：
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.3] S[table-format=1.3] S[table-format=-1.2] S[table-format=1.3]@{}}
+\toprule
+\_t & {Coef.} & {Std.\,Err.} & {$z$} & {$p>|z|$}\\
+\midrule
+trt & -1.731 & .413 & -4.19 & 0.000\\
+\_cons & -3.071 & .558 & -5.50 & 0.000\\
+\midrule
+/ln\_p & .312 & .147 & 2.12 & 0.034\\
+\midrule
+p & 1.366 & .201 & & \\
+1/p & .732 & .109 & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+$p$ 的估计值为 1.366，提示风险随生存时间增加而增大（因为 $\hat p>1$）。对 $H_0:\ln(p)=0$ 的统计检验给出 $p$ 值 0.034。在 0.05 显著性水平下，我们拒绝原假设，判定 $p$ 不等于 1，提示指数模型不合适。
+
+对 TRT 变量的估计系数（$-1.731$）取指数，得到估计风险比 0.18。这个 HR 的 95\% 置信区间算得为 $(0.08,\ 0.40)$，表明治疗有显著的保护效应：
+\[
+\widehat{\HR}(\mathrm{TRT}=1\text{ vs }0)=\exp(-1.731)=0.18,\qquad 95\%\ \mathrm{CI}=\exp[-1.731\pm1.96(0.413)]=(0.08,\ 0.40).
+\]
+这些结果与指数模型的结果相近（Weibull：$\widehat{\HR}=0.18$；指数：$\widehat{\HR}=0.22$），都提示 TRT 有保护效应。
+
+\paragraph{比较 Cox 与 Weibull PH 模型。}比较 Cox 和 Weibull PH 模型会很有启发。只以治疗为预测变量的 Cox PH 模型写作 $h_0(t)\exp(\beta_1\mathrm{TRT})$：只需估计一个参数（$\beta_1$），基线风险 $h_0(t)$ 的分布不设定。
+经过一些变形，Weibull PH 模型也可以表示为基线风险与 $\exp(\beta_1\mathrm{TRT})$ 的乘积：
+\[
+h(t)=\lambda pt^{p-1},\ \lambda=\exp(\beta_0+\beta_1\mathrm{TRT})\quad\Longrightarrow\quad h(t)=\underbrace{[\exp(\beta_0)pt^{p-1}]}_{\text{参数化设定的基线风险}}\exp(\beta_1\mathrm{TRT}).
+\]
+需要估计 $\beta_0$、$\beta_1$ 和 $p$ 三个参数，它们完全确定了风险函数。
+
+\paragraph{Weibull AFT 模型。}AFT 模型也可以用 Weibull 分布来构造。与指数模型类似，我们通过对固定的 $S(t)$ 解出 $t$ 来得到 AFT 参数化。Weibull 生存函数为 $S(t)=\exp(-\lambda t^{p})$。
+取自然对数，乘以 $-1$，取 $1/p$ 次幂，再乘以 $\lambda^{1/p}$ 的倒数，得到
+\[
+t=[-\ln S(t)]^{1/p}\times\frac{1}{\lambda^{1/p}}.
+\]
+令 $1/\lambda^{1/p}=\exp(\alpha_0+\alpha_1\mathrm{TRT})$，可以看出预测变量 TRT 的系数 $\alpha_1$ 被用来缩放到达任何固定 $S(t)$ 值的时间：
+\[
+t=[-\ln S(t)]^{1/p}\times\exp(\alpha_0+\alpha_1\mathrm{TRT}).
+\]
+用任意固定概率 $S(t)=q$ 表示，$t=[-\ln(q)]^{1/p}\times\exp(\alpha_0+\alpha_1\mathrm{TRT})$。例如，要求中位生存时间 $t_m$ 的表达式，代入 $q=0.5$：$t_m=[-\ln(0.5)]^{1/p}\times\exp(\alpha_0+\alpha_1\mathrm{TRT})$。
+
+加速因子 $\gamma$ 是 TRT＝1 与 TRT＝0 到达 $S(t)=q$ 的时间之比，约分后化简为 $\exp(\alpha_1)$，$\alpha_1$ 是 TRT 变量的系数：
+\[
+\gamma(\mathrm{TRT}=1\text{ vs }\mathrm{TRT}=0)=\frac{[-\ln(q)]^{1/p}\exp(\alpha_0+\alpha_1)}{[-\ln(q)]^{1/p}\exp(\alpha_0)}=\exp(\alpha_1).
+\]
+与模型的 PH 形式一样，这个结果依赖于 $p$ 不随治疗状态变化；否则 $\gamma$ 会依赖于 $q$。
+
+下面是运行 Weibull AFT 模型的输出（加速失效时间形式）。形状参数每种形式（$p$、$1/p$ 和 $\ln p$）的估计值都与前面 PH 形式的模型相同：
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=1.3] S[table-format=1.3] S[table-format=2.2] S[table-format=1.3]@{}}
+\toprule
+\_t & {Coef.} & {Std.\,Err.} & {$z$} & {$p>|z|$}\\
+\midrule
+trt & 1.267 & .311 & 4.08 & 0.000\\
+\_cons & 2.248 & .166 & 13.55 & 0.000\\
+\midrule
+/ln\_p & .312 & .147 & 2.12 & 0.034\\
+\midrule
+p & 1.366 & .201 & & \\
+1/p & .732 & .109 & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+对 TRT 变量的估计系数（1.267）取指数，得到估计加速因子 3.55；$\gamma$ 的 95\% 置信区间算得为 $(1.93,\ 6.53)$：
+\[
+\hat\gamma(\mathrm{TRT}=1\text{ vs }0)=\exp(1.267)=3.55,\qquad 95\%\ \mathrm{CI}=\exp[1.267\pm1.96(0.311)]=(1.93,\ 6.53).
+\]
+这些结果提示：与安慰剂相比，接受治疗者的中位（或任何其他分位数）生存时间增加到 3.55 倍。回忆用指数模型估计的加速因子为 4.60；不过，指数模型使用了一个强得多的假定：风险是常数（$h(t)=\lambda$）。
+
+\paragraph{Weibull AFT 与 PH 系数的关系。}Weibull 模型 PH 形式与 AFT 形式中对应的系数有如下关系：对第 $j$ 个协变量，$\beta_j=-\alpha_jp$。把 PH 和 AFT 两种形式的参数化都等价地用 $\ln(\lambda)$ 表示，最容易看出这一点：
+\begin{align*}
+\text{AFT：}&\ \frac{1}{\lambda^{1/p}}=\exp(\alpha_0+\alpha_1\mathrm{TRT})\ \Rightarrow\ \lambda^{1/p}=\exp[-(\alpha_0+\alpha_1\mathrm{TRT})]\ \Rightarrow\ \ln\lambda=-p(\alpha_0+\alpha_1\mathrm{TRT});\\
+\text{PH：}&\ \lambda=\exp(\beta_0+\beta_1\mathrm{TRT})\ \Rightarrow\ \ln\lambda=\beta_0+\beta_1\mathrm{TRT}.
+\end{align*}
+因此系数的关系是
+\begin{equation}
+\beta_j=-\alpha_jp,\qquad\text{于是在指数模型（}p=1\text{）中}\ \beta=-\alpha .
+\label{eq:c7-ba}
+\end{equation}
+用我们得到的 TRT 系数估计值说明这一关系：$-1.731=-(1.267)(1.366)$。
+
+\begin{notebox}[补充理解：为什么 Weibull 的 HR 与 $\gamma$ 不再互为倒数？]
+由式~\eqref{eq:c7-ba}，$\HR=e^{\beta_1}=e^{-p\alpha_1}=\gamma^{-p}$。指数模型 $p=1$，所以 $\HR=1/\gamma$；Weibull 模型 $p=1.366$，于是 $\HR=3.55^{-1.366}=0.18$，与输出一致。
+直观地说：风险随时间上升时（$p>1$），把时间轴拉长 $\gamma$ 倍，风险曲线被“压低”得比 $1/\gamma$ 更多。
+所以在 Weibull 模型中，“时间延长 3.55 倍”和“风险降为 0.18 倍”描述的是同一个治疗效应，只是换了一把尺子。
+\end{notebox}
+
+接下来介绍 log-logistic 模型的例子。与 Weibull 不同，log-logistic 分布的风险函数允许某种非单调的变化：Weibull 模型的风险不会改变方向，而 log-logistic 模型的风险可以是非单调的。
+
+% ------------------------------------------------------------------
+\subsection{log-logistic 模型的例子}
+\term{log-logistic 分布}{log-logistic distribution}能容纳 AFT 模型，但不能容纳 PH 模型。它的风险函数为
+\[
+h(t)=\frac{\lambda pt^{p-1}}{1+\lambda t^{p}},\qquad p>0,\ \lambda>0 .
+\]
+形状参数为 $p$（$>0$）。若 $p\le1$，风险随时间减少；若 $p>1$，风险先增加到一个最大值，然后随时间减少。此时（$p>1$）称风险函数是\textbf{单峰}的（图~\ref{fig:c7-hshapes}(b)）。
+
+\paragraph{比例比数（PO）假定。}与 Weibull 模型不同，log-logistic AFT 模型不是 PH 模型。不过，log-logistic AFT 模型是一个\term{比例比数}{proportional odds, PO}模型。比例比数生存模型是假定\textbf{生存比数比}随时间保持不变的模型。这与假定风险比随时间保持不变的比例风险模型相类似。
+
+\term{生存比数}{survival odds}是活过时间 $t$ 的比数，即 $S(t)/(1-S(t))$：到时间 $t$ 时未发生事件的概率除以到时间 $t$ 时已发生事件的概率：
+\[
+\frac{S(t)}{1-S(t)}=\frac{P(T>t)}{P(T\le t)} .
+\]
+\term{失效比数}{failure odds}是到时间 $t$ 时发生事件的比数，即 $(1-S(t))/S(t)$，它是生存比数的倒数：
+\[
+\frac{1-S(t)}{S(t)}=\frac{P(T\le t)}{P(T>t)} .
+\]
+log-logistic 生存函数 $S(t)$ 和失效函数 $1-S(t)$ 为
+\[
+S(t)=\frac{1}{1+\lambda t^{p}},\qquad 1-S(t)=\frac{\lambda t^{p}}{1+\lambda t^{p}} .
+\]
+在 log-logistic 模型中，失效比数化简为 $\lambda t^{p}$：
+\[
+\frac{1-S(t)}{S(t)}=\frac{\lambda t^{p}/(1+\lambda t^{p})}{1/(1+\lambda t^{p})}=\lambda t^{p}.
+\]
+把 $\lambda$ 用预测变量和回归参数重新参数化，就可以构造 log-logistic 比例比数模型。本节稍后再回到这一点。
+
+\term{生存比数比}{survival odds ratio, SOR}定义为两组研究对象生存比数之比：
+\[
+\mathrm{SOR}=\frac{S_1(t)/(1-S_1(t))}{S_2(t)/(1-S_2(t))}.
+\]
+只要 SOR 不依赖于时间，就满足 PO 假定。而且，如果 SOR 不依赖于时间，那么失效比数比（$\mathrm{FOR}=1/\mathrm{SOR}$）也不依赖于时间。
+
+\paragraph{log 比数与 $\ln t$ 呈线性关系。}失效比数的对数为 $\ln(\lambda t^{p})$，可以改写为 $\ln(\lambda)+p[\ln(t)]$：
+\begin{equation}
+\ln\Bigl[\frac{1-S(t)}{S(t)}\Bigr]=\ln(\lambda t^{p})=\ln(\lambda)+p\ln(t).
+\label{eq:c7-llodds}
+\end{equation}
+换言之，失效的 log 比数是时间对数的线性函数，斜率为 $p$，截距为 $\ln(\lambda)$。这是一个有用的结果，使我们可以用图形评价 log-logistic 分布是否合适：
+\begin{itemize}
+  \item 把 $\ln[(1-\hat S(t))/\hat S(t)]$ 对 $\ln(t)$ 作图，其中 $\hat S(t)$ 是 Kaplan--Meier 生存估计值。如果生存时间服从 log-logistic 分布，所得的图应是一条斜率为 $p$ 的直线。
+  \item 也可以把生存的 log 比数 $\ln[\hat S(t)/(1-\hat S(t))]$ 对 $\ln(t)$ 作图。如果 log-logistic 假定正确，所得的图应是一条斜率为 $-p$ 的直线。
+\end{itemize}
+
+\paragraph{缓解数据：WBCCAT。}下面考虑缓解数据中的另一个变量：白细胞计数的二分类变量 WBCCAT，编码为中＝1、高＝2。
+
+图~\ref{fig:c7-ll} 是比较中（WBCCAT＝1）与高（WBCCAT＝2）白细胞计数的生存 log 比数（由 Kaplan--Meier 生存估计值求得）对时间对数的图。WBCCAT＝1 的点位于 WBCCAT＝2 的点之上，表明中等白细胞计数者的生存比数高于高计数者。
+这两条线看起来相当直且平行，至少在估计的生存比数接近零之前是这样。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.36\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c7_ll_odds_book}
+\caption{原图（纵轴 SURVIVAL ODDS）}
+\end{subfigure}\hspace{1.5em}
+\begin{subfigure}{0.46\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/c7_loglogistic_odds}
+\caption{重绘：纵轴取 log 比数，并加上拟合直线}
+\end{subfigure}
+\caption{缓解数据：生存的 log 比数 $\ln[\hat S(t)/(1-\hat S(t))]$ 对 $\ln t$（WBCCAT＝1 为中、2 为高）。}
+\label{fig:c7-ll}
+\end{figure}
+
+如果我们接受这些线看起来是直线的说法，那么 log-logistic 假定是合理的。因为这些线看起来平行，比例比数（PO）假定也是合理的。如果在 log-logistic 模型中 PO 假定成立，那么 AFT 假定也成立。
+
+上面的要点是：
+\begin{enumerate}[label=\alph*.]
+  \item 直线支持 log-logistic 假定；
+  \item 平行曲线支持 PO 假定；
+  \item 如果 log-logistic 和 PO 假定都成立，那么 AFT 假定也成立。
+\end{enumerate}
+log-logistic 假定的图示评价与上一节 Weibull 假定的图形分析相类似，区别在于这里通过检查平行线评价的是 PO 假定而不是 PH 假定：对 Weibull 检查 PH，对 log-logistic 检查 PO。
+
+\begin{notebox}[补充理解：WBCCAT 是怎样定义的？]
+用本讲义的缓解数据复算可以确认：这里的分析只用了白细胞计数为“中”和“高”的 31 名患者——log WBC 在 2.31–3.00 之间为中（WBCCAT＝1，14 人），大于 3.00 为高（WBCCAT＝2，17 人）；
+log WBC 不超过 2.30 的 11 名“低”计数患者没有纳入。按此定义，用 R 拟合 log-logistic AFT 模型得到的截距 3.495、WBCCAT 系数 $-0.871$、gamma 0.459 与下面的输出完全一致。
+另外，图~\ref{fig:c7-ll}(a) 的纵轴标作 SURVIVAL ODDS，取值都为正，画的是生存比数本身；按式~\eqref{eq:c7-llodds}，应当画的是生存的 \textbf{log} 比数。
+图~\ref{fig:c7-ll}(b) 按 log 比数重画，并加上了拟合的平行直线，可以看到点大致落在直线附近。
+\end{notebox}
+
+\paragraph{log-logistic AFT 模型。}下面考虑只以白细胞计数为预测变量、比较 WBCCAT＝2（高计数）与 WBCCAT＝1（中计数）的 AFT log-logistic 模型。
+
+我们通过对固定的 $S(t)$ 解出 $t$ 来得到 AFT 参数化。从 $S(t)$ 的表达式出发，取倒数，减 1，取 $1/p$ 次幂，再乘以 $\lambda^{1/p}$ 的倒数，得到
+\[
+S(t)=\frac{1}{1+\lambda t^{p}}=\frac{1}{1+(\lambda^{1/p}t)^{p}}\quad\Longrightarrow\quad t=\Bigl[\frac{1}{S(t)}-1\Bigr]^{1/p}\times\frac{1}{\lambda^{1/p}}.
+\]
+令 $1/\lambda^{1/p}=\exp(\alpha_0+\alpha_1\mathrm{WBCCAT})$，预测变量 WBCCAT 的系数 $\alpha_1$ 就可以用于对到达任何固定 $S(t)$ 值的时间作乘法缩放：
+\[
+t=\Bigl[\frac{1}{S(t)}-1\Bigr]^{1/p}\times\exp(\alpha_0+\alpha_1\mathrm{WBCCAT}).
+\]
+用任意固定概率 $S(t)=q$ 表示，$t=[q^{-1}-1]^{1/p}\times\exp(\alpha_0+\alpha_1\mathrm{WBCCAT})$。例如，中位生存时间（$q=0.5$）为 $t_m=[2-1]^{1/p}\times\exp(\alpha_0+\alpha_1\mathrm{WBCCAT})$。
+
+加速因子 $\gamma$ 是 WBCCAT＝2 与 WBCCAT＝1 到达 $S(t)=q$ 的时间之比，约分后化简为 $\exp(\alpha_1)$，$\alpha_1$ 是 AFT 模型中 WBCCAT 变量的系数：
+\[
+\gamma(\mathrm{WBCCAT}=2\text{ vs }1)=\frac{[q^{-1}-1]^{1/p}\exp(\alpha_0+2\alpha_1)}{[q^{-1}-1]^{1/p}\exp(\alpha_0+1\alpha_1)}=\exp(\alpha_1).
+\]
+
+运行 AFT log-logistic 模型的输出如下（加速失效时间形式）：
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.3] S[table-format=1.3] S[table-format=-1.2] S[table-format=1.3]@{}}
+\toprule
+\_t & {Coef.} & {Std.\,Err.} & {$z$} & {$p>|z|$}\\
+\midrule
+wbccat & -.871 & .296 & -2.94 & 0.003\\
+\_cons & 3.495 & .498 & 7.09 & 0.000\\
+\midrule
+ln\_gam & -.779 & .164 & -4.73 & 0.000\\
+\midrule
+gamma & .459 & & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+WBCCAT 的系数估计值为 $-0.871$，在统计上显著，$p$ 值为 0.003（输出最右一栏）。
+
+Stata 给出的是 $p$ 的倒数（gamma $=1/p$）而不是 $p$ 的估计值。gamma 的估计值为 0.459，因此 $p$ 的估计值为 $1/(0.459)=2.18$。
+
+比较 WBCCAT＝2 与 WBCCAT＝1 的加速因子估计值 $\hat\gamma$，由 $\alpha_1$ 的估计值 $-0.871$ 取指数得到 0.42；$\gamma$ 的 95\% 置信区间算得为 $(0.23,\ 0.75)$：
+\[
+\hat\gamma=\exp(-0.871)=0.42,\qquad 95\%\ \mathrm{CI}=\exp[-0.871\pm1.96(0.296)]=(0.23,\ 0.75).
+\]
+这些结果提示：与中等计数者相比，白细胞计数高的患者脱离缓解的时间“加速”了，估计的因子为 0.42。用这个模型估计的生存函数表示，$\hat S_1(t)=\hat S_2(0.42t)$，其中 $\hat S_1(t)$ 和 $\hat S_2(t)$ 分别是中等和高白细胞计数患者的生存函数。
+
+\paragraph{log-logistic PO 模型。}也可以通过重新参数化 $\lambda$，构造 log-logistic 模型的比例比数形式。回忆 log-logistic 的失效比数为 $\lambda t^{p}$。令 $\lambda=\exp(\beta_0+\beta_1\mathrm{WBCCAT})$，就可以计算比较 WBCCAT＝2 与 WBCCAT＝1 的（失效）比数比，约分后比数比化简为 $\exp(\beta_1)$：
+\[
+\mathrm{OR}(\mathrm{WBCCAT}=2\text{ vs }\mathrm{WBCCAT}=1)=\frac{t^{p}\exp(\beta_0+2\beta_1)}{t^{p}\exp(\beta_0+1\beta_1)}=\exp(\beta_1).
+\]
+
+\paragraph{比较 AFT 与 PO（log-logistic）。}log-logistic PO 模型与 AFT 模型中对应的系数有关系 $\beta_j=-\alpha_jp$（对第 $j$ 个协变量）。这个结果用与上一节 Weibull 例子类似的论证得到。
+
+AFT 模型中 $\alpha_1$ 的估计值为 $-0.871$，$p$ 的估计值为 2.18。因此 $\beta_1$ 的估计值可以由 $-(-0.871)$ 乘以 2.18 求得，为 1.90。对这个估计值取指数，得到比数比的估计值 $\exp(1.90)=6.69$：
+\[
+\hat\beta_1=-(-0.871)(2.18)=1.90,\qquad \widehat{\mathrm{OR}}=\exp(1.90)=6.69 .
+\]
+（遗憾的是，Stata 和 SAS 都不估计这个模型的比例比数形式。）
+
+\begin{notebox}[补充理解：同一个 WBCCAT 效应的三种说法]
+上面的 $\hat\gamma=0.42$ 与 $\widehat{\mathrm{OR}}=6.69$ 描述的是同一个效应：
+高白细胞计数者到达任一生存分位数的时间只有中等计数者的 42\%；在任一时刻，高计数者“已经复发”的比数是中等计数者的 6.69 倍（等价地，生存比数比为 $1/6.69=0.15$）。
+但不能把 6.69 说成风险比——log-logistic 模型不满足 PH，两组的风险比随时间变化，到很晚时会趋于 1。
+\end{notebox}
+
+% ------------------------------------------------------------------
+\subsection{AFT 模型的更一般形式}
+前面几节讨论的模型小结如下。这些模型是通过把生存（和风险）函数用回归参数和预测变量重新参数化而构造的：
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+分布 & 生存函数 & AFT 形式 & PH（或 PO）形式\\
+\midrule
+指数 & $S(t)=\exp(-\lambda t)$ & $1/\lambda=\exp(\alpha_0+\alpha_1\mathrm{TRT})$ & PH：$\lambda=\exp(\beta_0+\beta_1\mathrm{TRT})$\\
+Weibull & $S(t)=\exp(-\lambda t^{p})$ & $1/\lambda^{1/p}=\exp(\alpha_0+\alpha_1\mathrm{TRT})$ & PH：$\lambda=\exp(\beta_0+\beta_1\mathrm{TRT})$\\
+log-logistic & $S(t)=\dfrac{1}{1+\lambda t^{p}}$ & $1/\lambda^{1/p}=\exp(\alpha_0+\alpha_1\mathrm{W})$ & PO：$\lambda=\exp(\beta_0+\beta_1\mathrm{W})$\\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize W＝WBCCAT}
+\end{center}
+以这种形式表述模型的一个好处是：参数的解释以及参数之间的关系对每种分布都是具体的。
+
+不过，这些模型还有更一般的表述方式。Cox PH 模型是表述比例风险模型的一种更一般的方式。本节讨论 AFT 模型的更一般的表述。
+
+\paragraph{一般形式（一个预测变量）。}考虑含一个预测变量（TRT）的 AFT 模型，$T$ 表示生存时间的随机变量。这个模型可以在对数尺度上表示为
+\[
+\ln(T)=\alpha_0+\alpha_1\mathrm{TRT}+\epsilon,
+\]
+其中 $\epsilon$ 是服从某个分布的随机误差。有些分布还有一个对 $\epsilon$ 进行缩放的参数（$\sigma$）。含这个附加参数的模型可以表示为
+\[
+\ln(T)=\alpha_0+\alpha_1\mathrm{TRT}+\sigma\epsilon,
+\]
+即随机误差 $\epsilon$ 乘以尺度参数 $\sigma$。
+
+如果 $\epsilon$ 服从标准正态分布，且 $\ln(T)=\alpha_0+\alpha_1\mathrm{TRT}+\sigma\epsilon$，那么 $\ln(T)$ 服从均值 $\mu=\alpha_0+\alpha_1\mathrm{TRT}$、标准差为 $\sigma$ 的正态分布。在这种情形下，这个模型看起来就像标准的线性回归。
+拟合这个生存模型与标准线性回归的关键区别在于数据中包含删失观测。
+
+一般而言，对正态分布以外的分布，$\ln(T)$ 的均值不一定是 $\alpha_0+\alpha_1\mathrm{TRT}$，其标准差也不一定是 $\sigma$。换言之，不应假定 $\epsilon$ 的均值为 0、标准差为 1。参数的解释取决于潜在的分布。
+
+有时模型用 $\sigma=1/p$ 来参数化，于是可以把 $\sigma\epsilon$ 替换为 $(1/p)\epsilon$，把模型改写为
+\[
+\ln(T)=\alpha_0+\alpha_1\mathrm{TRT}+\frac1p\epsilon .
+\]
+AFT 模型在对数尺度上是可加的，但对 $T$ 而言是乘法模型。具体地说，对 $\ln(T)$ 取指数，模型可以用 $T$ 表示：
+\[
+T=\exp\Bigl(\alpha_0+\alpha_1\mathrm{TRT}+\frac1p\epsilon\Bigr)=\exp[(\alpha_0+\alpha_1\mathrm{TRT})]\times\exp\Bigl(\frac1p\epsilon\Bigr).
+\]
+也可以把截距并入一个基线随机项 $T_0$ 来表示这个模型：
+\[
+T_0=\exp(\alpha_0)\exp\Bigl(\frac1p\epsilon\Bigr),\qquad\text{于是}\quad T=T_0\exp(\alpha_1\mathrm{TRT}),
+\]
+其中 $T_0$ 是表示安慰剂组（TRT＝0）生存时间的随机变量。因此，AFT 模型具有与 Cox PH 模型类似的形式，只是基线项 $T_0$ 是一个随机变量而不是常数。
+
+总之，AFT 模型可以通过重新参数化某个具体分布来表示，也可以更一般地用生存时间的随机变量 $T$ 或 $\ln(T)$ 来表示。如果 $T$ 服从 Weibull 分布，那么 $\ln(T)$ 服从一种称为\term{极小值极值分布}{extreme minimum value distribution}的分布（表~\ref{tab:c7-lnT}）。
+类似地，如果 $T$ 服从 log-logistic 或对数正态分布，那么 $\ln(T)$ 分别服从 logistic 分布或正态分布。logistic 分布与正态分布形状相似，都关于均值对称。
+
+\begin{table}[htbp]
+\centering
+\caption{比较分布：$T$ 与 $\ln(T)$}
+\label{tab:c7-lnT}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+$T$ & $\ln(T)$\\
+\midrule
+指数 & 极小值极值分布\\
+Weibull & 极小值极值分布\\
+log-logistic & logistic\\
+对数正态 & 正态\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{notebox}[补充理解：“对数尺度上的线性回归 + 删失”]
+上面的一般形式说明了 R 的 \texttt{survreg()} 为什么天然给出 AFT 参数化：它拟合的正是 $\ln T=\mathbf X\boldsymbol\alpha+\sigma\epsilon$，再按 $\epsilon$ 的分布区分 Weibull（极值分布）、log-logistic（logistic 分布）和对数正态（正态分布）。
+输出里的 \texttt{Scale} 就是 $\sigma=1/p$。所以“参数生存模型”可以理解为“对 $\ln T$ 做线性回归，只不过要正确处理删失、并允许误差不是正态的”。
+\end{notebox}
+
+% ------------------------------------------------------------------
+\subsection{其他参数模型}
+前面几节给出了指数、Weibull 和 log-logistic 模型的例子。本节简要讨论另外一些参数生存模型。
+
+\paragraph{广义 gamma 模型。}\term{广义 gamma 模型}{generalized gamma model}是 SAS 和 Stata 软件都支持的参数生存模型。这个模型的风险函数和生存函数比较复杂，只能用积分表示。
+广义 gamma 分布有三个参数，形状上非常灵活。Weibull 和对数正态分布是广义 gamma 分布的特例（见练习 12 至 14）。
+
+\paragraph{对数正态模型。}\term{对数正态模型}{lognormal model}的风险函数和生存函数也相对复杂，只能用积分表示。对数正态分布的形状与 log-logistic 分布非常相似，得到的模型结果也相近。区别在于：对数正态模型虽然容纳加速失效时间模型，但不是比例比数模型。
+\begin{itemize}
+  \item log-logistic：AFT 且 PO；
+  \item 对数正态：AFT 但不是 PO。
+\end{itemize}
+
+\paragraph{Gompertz 模型。}参数模型不一定是 AFT 模型。\term{Gompertz 模型}{Gompertz model}是一个参数的比例风险模型，但不是 AFT 模型。这个模型可以表示成与 Cox PH 模型类似的形式，只是基线风险被设定为含形状参数 $\gamma$ 的 Gompertz 分布的风险。对模型中只有一个预测变量（TRT）的情形，
+\[
+h(t)=\underbrace{[\exp(\gamma t)]}_{\text{参数化设定}}\times\exp(\beta_0+\beta_1\mathrm{TRT}),\qquad h_0(t)=\exp(\gamma t).
+\]
+若 $\gamma>0$，风险随时间按指数增加；若 $\gamma<0$，风险随时间按指数减少；若 $\gamma=0$，风险为常数，退化为指数模型。
+
+\paragraph{可加失效时间模型。}AFT 模型是乘法模型（即对失效时间的乘法缩放），在对数尺度上它变成可加模型：
+\[
+T=\exp(\alpha_0+\alpha_1\mathrm{TRT}+\epsilon)=\exp(\alpha_0)\times\exp(\alpha_1\mathrm{TRT})\times\exp(\epsilon),\qquad \ln(T)=\alpha_0+\alpha_1\mathrm{TRT}+\epsilon .
+\]
+另一种参数模型是用 $T$ 而不是 $\ln(T)$ 来定义可加的失效时间模型。考虑模型 $T=\alpha_0+\alpha_1\mathrm{TRT}+\epsilon$：此时是 $T$ 而不是 $\ln(T)$ 被表示为回归参数的线性函数。SAS 支持这样的可加失效时间模型（见计算机附录）。
+
+\paragraph{对形状参数建模。}许多参数模型在回归参数之外还含有一个额外的形状（或称辅助，ancillary）参数。例如，Weibull 和 log-logistic 模型含有形状参数 $p$。通常认为这个参数是固定的，不受预测变量取值变化的影响：
+典型的 Weibull 模型为 $h(t)=\lambda pt^{p-1}$，$\lambda=\exp(\beta_0+\beta_1\mathrm{TRT})$，$p$ 不受预测变量影响。
+
+另一种做法是把形状参数用预测变量和回归系数来建模。在下面的 Weibull 模型中，$\lambda$ 和 $p$ 都被建模为治疗状态（TRT）的函数：
+\[
+h(t)=\lambda pt^{p-1},\qquad \lambda=\exp(\beta_0+\beta_1\mathrm{TRT}),\qquad p=\exp(\delta_0+\delta_1\mathrm{TRT}).
+\]
+如果 $\delta_1$ 不等于零，那么 $p$ 的值随 TRT 而不同。在这种情况下，PH（从而 AFT）假定不成立，因为 $t^{p-1}$ 不会在 TRT 的风险比中约掉（见练习 15 至 17）。如果 $\delta_1\neq0$，这不是 PH 或 AFT 模型，但仍然是 Weibull 模型。
+
+\paragraph{选择合适的模型。}选择最合适的参数模型可能很困难。我们已经给出评价指数、Weibull 和 log-logistic 模型是否合适的图示方法。\term{Akaike 信息准则}{Akaike's information criterion, AIC}提供了一种比较不同潜在分布的模型拟合优度的方法，它利用 $-2$ 对数似然统计量（在练习 11 和 14 中介绍）：
+\begin{itemize}
+  \item 图示评价：指数、Weibull、log-logistic；
+  \item Akaike 信息准则：比较模型拟合，使用 $-2\ln L$。
+\end{itemize}
+
+\begin{notebox}[补充理解：缓解数据用哪个分布？]
+用 R 对只含 TRT 的缓解数据分别拟合四种分布，$\mathrm{AIC}=-2\ln L+2k$（$k$ 为参数个数）如下：
+\begin{center}
+\small
+\begin{tabular}{@{}l c S[table-format=-3.3] S[table-format=3.2]@{}}
+\toprule
+分布 & {$k$} & {$\ln L$（R）} & {AIC}\\
+\midrule
+指数 & 2 & -108.524 & 221.05\\
+Weibull & 3 & -106.579 & 219.16\\
+log-logistic & 3 & -107.661 & 221.32\\
+对数正态 & 3 & -106.705 & 219.41\\
+\bottomrule
+\end{tabular}
+\end{center}
+Weibull 的 AIC 最小，与图~\ref{fig:c7-wb} 中两条近似平行的直线以及 $\ln p$ 检验（$P=0.034$）的结论一致；不过各模型 AIC 的差别都不大（$<3$），说明数据量有限时几种分布都说得过去。
+\end{notebox}

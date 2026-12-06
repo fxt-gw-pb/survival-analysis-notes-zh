@@ -1,0 +1,284 @@
+% 第 4 章延伸：取材自 Collett (2003) 第 4 章“Cox 回归模型的模型检查”。
+% 数字由 code/collett_ch4.R 计算（R survival，Breslow），图由 code/collett_ch4_figs.py 绘制。
+\clearpage
+\extsection{Cox 模型的几种残差}
+\label{sec:x4-resid}
+本章讨论的是 PH 假定。PH 假定只是 Cox 模型需要检查的一个方面：拟合模型之后，还要问模型是否遗漏了重要变量、
+连续变量的函数形式对不对、有没有拟合得特别差的个体、有没有个别观察左右了结论。这些问题都靠\term{残差}{residuals}和\term{影响诊断}{influence diagnostics}来回答。
+本节和以下各节取材自 Collett 书中专门讲 Cox 模型诊断的一章。
+
+设对 $n$ 个人拟合了 Cox 模型，第 $i$ 人的观察时间为 $t_i$，事件指示为 $\delta_i$（1＝失效，0＝删失），协变量为 $\mathbf x_i$，
+线性预测值（风险评分）为 $\hat\eta_i=\hat{\boldsymbol\beta}^{\top}\mathbf x_i$，$\hat H_0(t)$ 为第 3 章延伸中的 Breslow（Nelson--Aalen 型）基线累积风险估计。
+
+\paragraph{Cox--Snell 残差。}
+\begin{equation}
+r_{Ci}=\exp(\hat{\boldsymbol\beta}^{\top}\mathbf x_i)\,\hat H_0(t_i)=\hat H_i(t_i)=-\ln\hat S_i(t_i).
+\label{eq:x4-cs}
+\end{equation}
+它的依据是一个与分布形式无关的结论：若 $T$ 的生存函数为 $S(t)$，则 $Y=-\ln S(T)$ 服从均数为 1 的指数分布。
+
+\begin{derivationbox}[补充推导：为什么 $-\ln S(T)$ 服从单位指数分布]
+$S$ 单调递减，所以对任意 $y>0$，
+\[
+P(Y>y)=P\{-\ln S(T)>y\}=P\{S(T)<e^{-y}\}=P\{T>S^{-1}(e^{-y})\}=S\{S^{-1}(e^{-y})\}=e^{-y},
+\]
+这正是单位指数分布的生存函数。所以，如果模型正确、估计也足够准，$r_{C1},\dots,r_{Cn}$ 就应当像来自单位指数分布的一个样本（删失者的残差也是删失的）。
+\end{derivationbox}
+
+Cox--Snell 残差不能为负，分布高度右偏，均数和方差都是 1，与线性回归的残差很不一样。
+
+\paragraph{修正的 Cox--Snell 残差。}删失者的真实失效时间晚于 $t_i$，所以按 $t_i$ 算出的 $r_{Ci}$ 偏小。利用指数分布的“无记忆性”，
+超出部分仍服从单位指数分布，其均数为 1、中位数为 $\ln2=0.693$。于是对删失者加上 1 或 0.693：
+\[
+r'_{Ci}=r_{Ci}+(1-\delta_i),\qquad r''_{Ci}=r_{Ci}+0.693\,(1-\delta_i).
+\]
+
+\paragraph{鞅残差。}把 $r'_{Ci}$ 平移到均数为 0 再变号，得到\term{鞅残差}{martingale residual}：
+\begin{equation}
+r_{Mi}=\delta_i-r_{Ci}.
+\label{eq:x4-mart}
+\end{equation}
+它有很直观的解释：$\delta_i$ 是第 $i$ 人在 $(0,t_i]$ 内\textbf{观察到}的事件数（0 或 1），$r_{Ci}=\hat H_i(t_i)$ 是模型认为他在这段时间内\textbf{应当}发生的事件数，
+所以 $r_{Mi}$ 就是“观察数减期望数”。它的取值在 $(-\infty,1)$ 内，删失者的残差总是负的；全体鞅残差之和为 0。
+接近 1 的值表示“死得比模型预期早得多”，很大的负值表示“活得比模型预期长得多”。
+
+\paragraph{偏差残差。}鞅残差的分布仍然很偏。\term{偏差残差}{deviance residual}对它做变换，使之大致对称于 0：
+\begin{equation}
+r_{Di}=\operatorname{sgn}(r_{Mi})\bigl[-2\{r_{Mi}+\delta_i\ln(\delta_i-r_{Mi})\}\bigr]^{1/2}.
+\label{eq:x4-dev}
+\end{equation}
+大的负鞅残差被向 0 压缩，接近 1 的鞅残差被拉开。偏差残差的平方和就是模型的偏差，所以绝对值大的偏差残差对应拟合得差的个体。
+
+\paragraph{Schoenfeld 残差及其缩放形式。}第 4 章正文已经用过 Schoenfeld 残差。它对每个\textbf{失效者}、每个协变量各有一个值：
+\[
+r_{Pji}=\delta_i\bigl(x_{ji}-\hat a_{ji}\bigr),\qquad
+\hat a_{ji}=\frac{\sum_{l\in R(t_i)}x_{jl}\exp(\hat{\boldsymbol\beta}^{\top}\mathbf x_l)}{\sum_{l\in R(t_i)}\exp(\hat{\boldsymbol\beta}^{\top}\mathbf x_l)},
+\]
+即失效者的协变量值减去当时风险集内按风险加权的平均。它们之和为 0（这正是得分方程）。
+Grambsch 与 Therneau 提出的\term{缩放 Schoenfeld 残差}{scaled Schoenfeld residuals}是 $\mathbf r^{*}_{Pi}=d\,\widehat{\Var}(\hat{\boldsymbol\beta})\,\mathbf r_{Pi}$（$d$ 为总失效数），在检查 PH 假定时更有效（见下文）。
+
+\paragraph{得分残差。}把对数偏似然对 $\beta_j$ 的导数改写成每个人的一项之和，第 $i$ 项就是\term{得分残差}{score residual} $r_{Sji}$。
+它对删失者也有定义，主要用来计算下文的影响诊断。
+
+\begin{table}[htbp]
+\centering
+\caption{透析导管感染数据（13 人）及拟合模型 $\hat h_i(t)=\exp(0.030\,\mathrm{Age}_i-2.711\,\mathrm{Sex}_i)\hat h_0(t)$ 后的残差}
+\label{tab:x4-dialysis}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}c r c c c S[table-format=1.3] S[table-format=-1.3] S[table-format=-1.3] S[table-format=-2.3] S[table-format=-1.3] S[table-format=-1.3] S[table-format=-1.3] S[table-format=-2.3] S[table-format=-1.3]@{}}
+\toprule
+患者 & 天数 & $\delta$ & 年龄 & 性别 & {$r_{C}$} & {$r_{M}$} & {$r_{D}$} & {$r_{P,\text{年龄}}$} & {$r_{P,\text{性别}}$} & {$r^*_{P,\text{年龄}}$} & {$r^*_{P,\text{性别}}$} & {$r_{S,\text{年龄}}$} & {$r_{S,\text{性别}}$}\\
+\midrule
+1  & 8   & 1 & 28 & 男 & 0.280 & 0.720  & 1.052  & -1.085  & -0.242 & 0.033  & -3.295 & -0.781  & -0.174\\
+2  & 15  & 1 & 44 & 女 & 0.072 & 0.928  & 1.843  & 14.493  & 0.664  & 0.005  & 7.069  & 13.432  & 0.613\\
+3  & 22  & 1 & 32 & 男 & 1.214 & -0.214 & -0.200 & 3.129   & -0.306 & 0.079  & -4.958 & -0.322  & 0.058\\
+4  & 24  & 1 & 16 & 女 & 0.084 & 0.916  & 1.765  & -10.222 & 0.434  & -0.159 & 8.023  & -9.214  & 0.384\\
+5  & 30  & 1 & 10 & 男 & 1.506 & -0.506 & -0.439 & -16.588 & -0.550 & -0.042 & -5.064 & 9.833   & 0.130\\
+6  & 54  & 0 & 42 & 女 & 0.265 & -0.265 & -0.728 & {—}     & {—}    & {—}    & {—}    & -3.826  & -0.145\\
+7  & 119 & 1 & 22 & 女 & 0.235 & 0.765  & 1.168  & -17.829 & 0.000  & -0.147 & 3.083  & -15.401 & -0.079\\
+8  & 141 & 1 & 34 & 女 & 0.484 & 0.516  & 0.648  & -7.620  & 0.000  & -0.063 & 1.318  & -7.091  & -0.114\\
+9  & 185 & 1 & 60 & 女 & 1.438 & -0.438 & -0.387 & 17.091  & 0.000  & 0.141  & -2.955 & -15.811 & -0.251\\
+10 & 292 & 1 & 43 & 女 & 1.212 & -0.212 & -0.199 & 10.239  & 0.000  & 0.085  & -1.770 & 1.564   & -0.150\\
+11 & 402 & 1 & 30 & 女 & 1.187 & -0.187 & -0.176 & 2.858   & 0.000  & 0.024  & -0.494 & 6.575   & -0.101\\
+12 & 447 & 1 & 31 & 女 & 1.828 & -0.828 & -0.670 & 5.534   & 0.000  & 0.046  & -0.957 & 4.797   & -0.104\\
+13 & 536 & 1 & 17 & 女 & 2.195 & -1.195 & -0.904 & 0.000   & 0.000  & 0.000  & 0.000  & 16.246  & -0.068\\
+\bottomrule
+\end{tabular}
+\TableNote{数据为 McGilchrist 与 Aisbett（1991）的肾病患者中第 3 类疾病的 13 人：插管至因感染而拔管的天数，6 号因其他原因拔管（删失）。性别编码 1＝男、2＝女。
+缩放 Schoenfeld 残差 $r^*_P$ 未加 $\hat\beta$（R 的 \texttt{residuals(fit,"scaledsch")} 加了 $\hat\beta$，需减去）。表中各列与 Collett 书中的结果逐位一致。}
+\end{table}
+
+表~\ref{tab:x4-dialysis} 可以看出各种残差的特点：Cox--Snell 残差都为正、以 1 为中心；鞅残差和偏差残差以 0 为中心，删失的 6 号为负；
+鞅残差、Schoenfeld 残差和得分残差都各自相加为 0。6 号的两种修正 Cox--Snell 残差分别为 $0.265+1=1.265$ 和 $0.265+0.693=0.958$。
+性别的 Schoenfeld 残差从 7 号起全是 0，因为 30 天以后仍处于风险的都是女性，风险集内性别的加权平均就等于 2。
+
+% ------------------------------------------------------------------
+\extsection{用残差评估模型的拟合}
+\label{sec:x4-fit}
+\paragraph{Cox--Snell 残差的累积风险图。}若 $r_{Ci}$ 来自单位指数分布，其累积风险为 $H(r)=r$。所以先把 $r_{Ci}$（连同删失指示）当作“生存时间”求 KM 估计 $\hat S(r_{Ci})$，
+再把 $-\ln\hat S(r_{Ci})$ 对 $r_{Ci}$ 作图：点落在过原点、斜率为 1 的直线附近，说明模型可以接受。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/x4_coxsnell}
+\caption{补充图：缓解数据的 Cox--Snell 残差累积风险图。(b) 的模型遗漏了高度显著的 log WBC（$-2\ln\hat L$ 从 144.56 升到 172.76），图形却几乎同样“合格”。}
+\label{fig:x4-coxsnell}
+\end{figure}
+
+这种图看起来很有道理，实际用处却有限。图~\ref{fig:x4-coxsnell} 说明了原因：遗漏了 log WBC 的模型明显是错的，残差图却同样贴近直线。
+Collett 指出，模型要错得很严重，这种图才会偏离直线；极端情况下，连不含任何协变量的零模型，残差图也是一条单位斜率的直线。
+原因之一是 $r_{Ci}$ 用到了 $\hat{\boldsymbol\beta}$ 和 $\hat H_0$ 这些估计值，其实际分布并不真是单位指数分布，小样本时尤其如此。
+
+\paragraph{偏差残差对风险评分作图。}更有用的是把偏差残差对风险评分 $\hat{\boldsymbol\beta}^{\top}\mathbf x_i$ 作图。
+风险评分高的人预期失效早；如果某人风险评分低却很早失效，偏差残差就是大的正值；风险评分高却活得很长，则是大的负值。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\linewidth]{figures/x4_deviance_risk}
+\caption{补充图：缓解数据模型 Rx $+$ log WBC 的偏差残差对风险评分（标出了 $|r_D|>1.35$ 的个体编号）}
+\label{fig:x4-dev}
+\end{figure}
+
+图~\ref{fig:x4-dev} 中绝对值最大的几个残差都是正的：22 号（安慰剂组，log WBC 2.80，第 1 周即复发）、1 号（治疗组，log WBC 2.31，第 6 周复发）、
+28 号（安慰剂组，第 4 周复发）和 37 号（安慰剂组，log WBC 只有 1.50，却在第 12 周复发）。他们都比模型预期的复发得早。
+负残差中最大的是 19 号（治疗组，到第 32 周仍在缓解中而删失）。没有哪个残差大到离群的程度（偏差残差大致可以按标准正态来看），也看不出随风险评分变化的系统趋势。
+
+\paragraph{检查协变量的函数形式。}Therneau 等（1990）证明：拟合\textbf{不含}某个协变量的模型（最简单的是零模型），把得到的鞅残差对这个协变量作图，
+图形的走势近似显示出该协变量应有的函数形式；近似直线说明线性项合适。散点通常很杂乱，所以要叠加一条平滑曲线（如 LOWESS）帮助判断。
+如果另一些协变量的形式已知，也可以先拟合只含它们的模型，再用其鞅残差作图。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/x4_functional_form}
+\caption{补充图：只含 Rx 的模型的鞅残差分别对 log WBC 与 WBC 作图（黑线为 LOWESS 平滑；蓝点为新治疗组，橙点为安慰剂组）}
+\label{fig:x4-ff}
+\end{figure}
+
+图~\ref{fig:x4-ff}(a) 的平滑曲线近似一条直线，说明 log WBC 以线性项进入模型是合适的；图 (b) 对白细胞计数本身作图，曲线明显向下弯，
+即 WBC 越高，风险增加得越慢，用 WBC 的线性项不合适，取对数正好把它拉直。这也就是原书用 log WBC 而不用 WBC 的道理。
+
+% ------------------------------------------------------------------
+\extsection{识别有影响的观察}
+\label{sec:x4-influence}
+如果删去某一个人后治疗的风险比明显改变，这个人的数据就需要特别审查。最直接的做法是逐个删去每个观察、重新拟合模型，但计算量大。
+Cox 模型的似然不能写成各观察贡献之和（删去一人会改变所有包含他的风险集），所以影响诊断都用基于得分残差 $\mathbf r_{Si}$ 的近似。
+
+\paragraph{delta-beta：对单个系数的影响。}删去第 $i$ 个观察后 $\hat\beta_j$ 的变化近似为
+\[
+\Delta_i\hat\beta_j\approx\hat\beta_j-\hat\beta_{j(i)}=\bigl[\mathbf r_{Si}^{\top}\,\widehat{\Var}(\hat{\boldsymbol\beta})\bigr]_j.
+\]
+除以 $\operatorname{se}(\hat\beta_j)$ 得到标准化 delta-beta，可以理解为删去该观察后 Wald 统计量 $\hat\beta_j/\operatorname{se}(\hat\beta_j)$ 的变化。
+把 delta-beta 对观察编号（index plot）或生存时间的秩作图，绝对值突出的点就是对该系数有影响的观察。
+
+\paragraph{对整组系数的影响。}有时单个系数变化都不大，但几个系数一起变，风险评分和生存曲线就变了。两个常用的诊断是：
+\begin{itemize}
+  \item \term{似然位移}{likelihood displacement}的近似：$LD_i=\mathbf r_{Si}^{\top}\,\widehat{\Var}(\hat{\boldsymbol\beta})\,\mathbf r_{Si}$，近似于删去第 $i$ 人后 $-2\ln\hat L$ 的变化；
+  \item $|l_{\max}|$：矩阵 $\mathbf B=\boldsymbol\Theta^{\top}\widehat{\Var}(\hat{\boldsymbol\beta})\boldsymbol\Theta$（$\boldsymbol\Theta$ 的各列是 $\mathbf r_{Si}$）的最大特征值对应的单位特征向量，其第 $i$ 个分量的绝对值。
+        各分量的平方和为 1，所以平方占比大的观察影响大。
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{透析数据的影响诊断：近似与精确的 delta-beta、$LD_i$ 与 $|l_{\max}|$}
+\label{tab:x4-infl}
+\small
+\begin{tabular}{@{}c S[table-format=-1.4] S[table-format=-1.4] S[table-format=-1.4] S[table-format=-1.4] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+ & \multicolumn{2}{c}{年龄的 $\Delta_i\hat\beta$} & \multicolumn{2}{c}{性别的 $\Delta_i\hat\beta$} & & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+患者 & {近似} & {精确} & {近似} & {精确} & {$LD_i$} & {$|l_{\max}|$}\\
+\midrule
+1  & 0.0020  & 0.0031  & -0.1977 & -0.3253 & 0.033 & 0.161\\
+2  & 0.0004  & -0.0007 & 0.5433  & 0.8196  & 0.339 & 0.309\\
+3  & -0.0011 & -0.0016 & 0.0741  & 0.1135  & 0.005 & 0.068\\
+4  & -0.0119 & -0.0144 & 0.5943  & 0.8185  & 0.338 & 0.621\\
+5  & 0.0049  & 0.0084  & 0.0139  & 0.1236  & 0.050 & 0.104\\
+6  & -0.0005 & -0.0006 & -0.1192 & -0.1276 & 0.019 & 0.058\\
+7  & -0.0095 & -0.0126 & 0.1269  & 0.2172  & 0.136 & 0.291\\
+8  & -0.0032 & -0.0042 & -0.0346 & -0.0152 & 0.027 & 0.054\\
+9  & -0.0073 & -0.0174 & -0.0733 & 0.0092  & 0.133 & 0.124\\
+10 & 0.0032  & 0.0051  & -0.2023 & -0.2454 & 0.035 & 0.193\\
+11 & 0.0060  & 0.0072  & -0.2158 & -0.2490 & 0.061 & 0.264\\
+12 & 0.0048  & 0.0069  & -0.1939 & -0.2445 & 0.043 & 0.224\\
+13 & 0.0122  & 0.0195  & -0.3157 & -0.4771 & 0.219 & 0.464\\
+\bottomrule
+\end{tabular}
+\TableNote{“精确”指删去该观察后重新拟合得到的 $\hat\beta-\hat\beta_{(i)}$。全数据的估计：年龄 0.030（se 0.026），性别 $-2.711$（se 1.096）。}
+\end{table}
+
+\begin{resultbox}[算例：透析数据中谁的影响最大]
+近似 delta-beta 基本能挑出真正有影响的观察，但往往低估实际的变化（例如 2 号、4 号对性别系数的实际影响约 0.82，近似值只有 0.54、0.59）。
+性别系数受 2 号和 4 号影响最大，年龄系数受 13 号影响最大，但变化都不超过一个标准误。从 $LD_i$ 和 $|l_{\max}|$ 看，2、4、13 号的影响最大，
+三者的 $l_{\max}$ 分量平方和为 0.70，占了总和 1 的七成。分别删去他们后，线性部分变为
+\[
+0.031\,\mathrm{Age}-3.530\,\mathrm{Sex},\qquad 0.045\,\mathrm{Age}-3.529\,\mathrm{Sex},\qquad 0.011\,\mathrm{Age}-2.234\,\mathrm{Sex},
+\]
+全数据为 $0.030\,\mathrm{Age}-2.711\,\mathrm{Sex}$。男性相对于女性的风险比从 15.0 变为 34.1、34.1 和 9.3，看起来变化很大，
+但这个风险比本来就极不精确（13 人中只有 3 名男性），所以并不说明这几个人的数据有问题。
+\end{resultbox}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/x4_influence}
+\caption{补充图：缓解数据模型 Rx $+$ log WBC 的影响诊断（横轴为生存时间的秩）}
+\label{fig:x4-infl}
+\end{figure}
+
+在缓解数据上（图~\ref{fig:x4-infl}），近似与精确的 delta-beta 吻合得很好。没有哪个观察对 Rx 的系数有突出影响：删去任何一人，Rx 系数的变化都不超过 0.13（约 0.3 个标准误）。
+22 号的 $|l_{\max}|$ 最大（0.53），他对 log WBC 系数的影响也最大：删去他后，log WBC 的系数从 1.604 变为 1.792（约 0.6 个标准误），而 Rx 的系数几乎不变（1.294 变为 1.298）。
+这与图~\ref{fig:x4-dev} 一致：22 号第 1 周就复发，而他的白细胞水平并不高。
+
+\paragraph{怎样处理有影响的观察？}Collett 的建议是：
+\begin{enumerate}
+  \item 先核查原始记录。转录、编码错误很常见，发现错误就改正后重新分析；数值不可能且无法改正时，才删去该观察。
+  \item 无法确认数据有误时，\textbf{不能}因为它有影响就直接删去。应当比较有它和没有它时的主要结论（风险比、中位生存时间等）：
+        差别没有实际意义，就保留它；差别有实际意义，就把两种结果都报告出来，并与研究人员讨论。
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\extsection{用缩放 Schoenfeld 残差看系数随时间的变化}
+\label{sec:x4-zph}
+第 4 章正文的 GOF 检验看的是 Schoenfeld 残差与失效时间之秩的相关。Grambsch 与 Therneau（1994）给出了更直观的解读：
+若第 $j$ 个协变量的系数实际上随时间变化，记为 $\beta_j(t)$，则
+\[
+E\bigl(r^*_{Pji}\bigr)+\hat\beta_j\approx\beta_j(t_i).
+\]
+所以把 $r^*_{Pji}+\hat\beta_j$ 对失效时间作图，并叠加平滑曲线，看到的就是“系数随时间怎样变化”的估计：
+大致水平说明 PH 假定成立；向上或向下的趋势说明效应随时间增强或减弱。也可以对这些点拟合直线并检验斜率是否为 0，
+但要注意，斜率不显著并不排除非线性的时间依赖。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/x4_schoenfeld_beta}
+\caption{补充图：缓解数据中 Rx 与 log WBC 的 $\hat\beta(t)$ 图（R 中 \texttt{plot(cox.zph(fit))} 画的就是这种图）}
+\label{fig:x4-beta-t}
+\end{figure}
+
+图~\ref{fig:x4-beta-t} 中，Rx 的点分成上下两簇（Rx 只取 0、1 两个值，残差也就只能取两类值），平滑曲线基本水平；
+log WBC 的平滑曲线在前几周略高，之后持平，但波动完全在散点的范围之内。\texttt{cox.zph()} 的检验给出 Rx $P=0.95$、log WBC $P=0.82$，与正文的结论一致：两个变量都满足 PH 假定。
+透析数据上，对 $r^*_{Pji}+\hat\beta_j$ 关于时间作直线回归，年龄和性别的斜率检验 $P$ 值分别为 0.39 和 0.69，也看不出非比例风险。
+
+% ------------------------------------------------------------------
+\extsection{用时依变量检验 PH 的两点补充}
+\label{sec:x4-td}
+第 4 章正文介绍了加入 $X\times g(t)$ 检验 PH 假定的方法。Collett 补充了两个实用细节。
+\begin{enumerate}
+  \item \textbf{把时间中心化。}模型 $h_i(t)=\exp\{\beta_1x_i+\beta_2x_i(t-t_0)\}h_0(t)$ 下，风险比为 $\exp\{\beta_1+\beta_2(t-t_0)\}$，
+        于是 $e^{\beta_1}$ 就是\textbf{在时间 $t_0$ 处}的风险比。取 $t_0$ 为中位生存时间，$e^{\hat\beta_1}$ 就有了明确的含义；
+        同时 $\hat\beta_1$ 与 $\hat\beta_2$ 的相关性降低，迭代也更容易收敛。
+  \item \textbf{用 $\ln t$ 代替 $t$。}生存时间以天计、数值很大时，$\exp(\beta_2x\,t)$ 可能在计算中溢出；用 $x\ln t$ 可以避免，同时检验的是“风险比随对数时间变化”。
+\end{enumerate}
+时依变量 $x\times t$ 在不同失效时间取不同的值，不能简单地用每个人的观察时间去乘（这是常见的错误，原因见第 6 章）；R 中可用 \texttt{coxph(..., tt = function(x, t, ...) x * t)}。
+以透析数据为例：Age $+$ Sex 模型的 $-2\ln\hat L=34.468$；加入 Age$\times t$ 后降为 32.006（减少 2.46，$P=0.12$），加入 Sex$\times t$ 只减少 0.36（$P=0.55$），都不支持非比例风险。
+
+% ------------------------------------------------------------------
+\extsection{诊断工具怎么选}
+\label{sec:x4-recommend}
+Collett 对这一章的各种诊断给出了如下建议。
+
+\begin{keybox}[Cox 模型诊断的常规做法（Collett 的建议）]
+\begin{itemize}
+  \item \textbf{整体拟合}：偏差残差对风险评分作图，比 Cox--Snell 残差的累积风险图更有信息；残差对生存时间（或其秩）、对各解释变量作图也有帮助。
+  \item \textbf{函数形式}：零模型（或不含该变量的模型）的鞅残差对协变量作图，加平滑曲线。
+  \item \textbf{单个系数的影响}：结论集中在一两个参数（如治疗效应）上时，看这些参数的 delta-beta 对生存时间之秩的图。
+  \item \textbf{整组系数的影响}：$|l_{\max}|$ 对生存时间之秩（以及对各解释变量）的图。
+  \item \textbf{PH 假定}：先用 log-log（对数累积风险）图做初步判断；缩放 Schoenfeld 残差图往往更有帮助；正式检验用时依变量。
+\end{itemize}
+\end{keybox}
+
+\begin{center}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+诊断量 & R 中的做法（\texttt{fit <- coxph(...)}）\\
+\midrule
+鞅残差、偏差残差 & \texttt{residuals(fit, type = "martingale")}、\texttt{type = "deviance"}\\
+Cox--Snell 残差 & \texttt{status - residuals(fit, type = "martingale")}\\
+Schoenfeld、缩放 Schoenfeld & \texttt{type = "schoenfeld"}、\texttt{type = "scaledsch"}（已加 $\hat\beta$）\\
+得分残差、delta-beta & \texttt{type = "score"}、\texttt{type = "dfbeta"}（标准化：\texttt{"dfbetas"}）\\
+$\hat\beta(t)$ 图与 PH 检验 & \texttt{zp <- cox.zph(fit); plot(zp)}\\
+风险评分 & \texttt{predict(fit, type = "lp")}（R 默认已对协变量中心化）\\
+\bottomrule
+\end{tabular}
+\end{center}

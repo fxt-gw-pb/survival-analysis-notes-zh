@@ -1,0 +1,395 @@
+% 第 3 章 (d)：详细提纲、练习、测验、答案
+\subsection*{详细提纲（复习用）}
+\addcontentsline{toc}{subsection}{详细提纲、练习与测验}
+
+\begin{enumerate}[label=\Roman*.,leftmargin=2.4em]
+  \item \textbf{使用 Cox PH 模型的计算机实例}
+    A. 给出白血病缓解数据三个模型的输出。
+    B. 三个关心的解释变量：治疗状态、log WBC 与乘积项；结局是研究对象脱离缓解的时间。
+    C. 讨论如何评价哪个模型最好。
+    D. 与经典回归和 logistic 回归的相似性。
+  \item \textbf{Cox PH 模型的公式}
+    A. $h(t,\mathbf X)=h_0(t)\exp[\sum_{i=1}^{p}\beta_iX_i]$。
+    B. $h_0(t)$ 称为基线风险函数。
+    C. $\mathbf X$ 表示 $p$ 个解释变量 $X_1,\ldots,X_p$ 的集合。
+    D. 由于 $h_0(t)$ 未设定，模型是半参数的。
+    E. 用白血病缓解数据举例说明 Cox 模型。
+    F. 可以由 Cox PH 模型推导出生存曲线。
+  \item \textbf{Cox PH 模型为什么流行}
+    A. 不需要知道 $h_0(t)$ 就能得到效应的估计（风险比）。
+    B. 即使 $h_0(t)$ 未设定，也能估计 $h_0(t)$、$h(t,\mathbf X)$ 以及生存函数。
+    C. 公式中的 $e$ 部分用来保证拟合的风险非负。
+    D. Cox 模型是“稳健的”：无论哪种参数模型合适，它通常都能很好地拟合数据。
+  \item \textbf{Cox PH 模型的 ML 估计}
+    A. 使似然函数达到最大。
+    B. $L$ 称为偏似然，因为它只使用失效者的生存时间信息，而不显式使用删失信息。
+    C. $L$ 利用每个研究对象失效时的风险集。
+    D. 用标准的大样本 ML 方法进行推断，例如 Wald 检验或似然比检验，以及基于渐近正态性的大样本置信区间。
+  \item \textbf{计算风险比}
+    A. 比较两个个体 $\mathbf X^*$ 与 $\mathbf X$ 的风险比公式：式~\eqref{eq:c3-hr}。
+    B. 用 (0,1) 暴露变量、潜在混杂因素和潜在效应修饰因素举例。
+    C. 通常的编码把风险较大的组设为 $\mathbf X^*$，风险较小的组设为 $\mathbf X$，例如 $X_1^*=1$ 为安慰剂组，$X_1=0$ 为治疗组。
+  \item \textbf{区间估计：交互作用}
+    A. 例：缓解时间数据的模型 3：$h(t,\mathbf X)=h_0(t)\exp[\beta_1\mathrm{Rx}+\beta_2\log\mathrm{WBC}+\beta_3(\mathrm{Rx}\times\log\mathrm{WBC})]$，$\HR=\exp[\beta_1+\beta_3\log\mathrm{WBC}]$。
+    B. HR 的一般形式：$\HR=\exp[\ell]$，$\ell=\beta_1+\delta_1W_1+\cdots+\delta_kW_k$。
+    C. $\HR=\exp[\ell]$ 的 95\% CI 一般形式：式~\eqref{eq:c3-ci-ell}。
+    D. 方差计算复杂：(i) SAS、STATA 等程序可以代劳；(ii) 否则用户须按式~\eqref{eq:c3-var-ell} 计算；(iii) 方差与协方差由计算机输出提供；(iv) 用户指定所关心的 $W$ 值。
+    E. 95\% CI 的例子：模型 3。
+  \item \textbf{用 Cox PH 模型得到调整生存曲线}
+    A. 生存曲线公式可以由风险比公式得到：$S(t,\mathbf X)=[S_0(t)]^{\exp[\sum\beta_iX_i]}$，其中 $S_0(t)$ 是与基线风险函数 $h_0(t)$ 对应的基线生存函数。
+    B. 要画 $S(t,\mathbf X)$，必须指定 $\mathbf X$ 的值。
+    C. 要得到“调整”生存曲线，通常对被调整的 $X$ 使用总均值。
+    D. 用白血病缓解数据举例说明“调整的” $S(t,\mathbf X)$。
+  \item \textbf{PH 假定的含义}
+    A. 风险比公式表明风险比与时间无关：$h(t,\mathbf X^*)/h(t,\mathbf X)=\theta$。
+    B. 基线风险函数不出现在 HR 公式中。
+    C. 两个 $X$ 的风险成比例：$h(t,\mathbf X^*)=\theta\,h(t,\mathbf X)$。
+    D. 一个不满足 PH 假定的例子：风险交叉。
+  \item \textbf{Cox 似然}
+    A. 抽奖的例子。
+    B. 似然基于事件的顺序。
+  \item \textbf{以年龄作为时间尺度}
+    A. 左截断的定义：(i) 第一类：研究对象在 $t_0$ 之前发生事件，未纳入研究；(ii) 第二类：$t_0>0$ 且 $t>t_0$，$t_0$ 为首次被观察的时间，$t$ 为观察到的生存时间。
+    B. 左截断与左删失的区别。
+    C. 研究时间与年龄作为时间尺度：封闭队列与开放队列。
+    D. 何时以年龄作为时间尺度：(i) 视情况而定：a. 研究类型；b. 含 $a_0$（入组年龄）的模型是否设定得好。
+    E. 备选模型：(i) 研究时间：结局为 $t$＝自首次观察起的时间，考虑控制 $a_0$，例如 $h(t,\mathbf X,a_0)=h_0(t)\exp[\sum\beta_iX_i+\gamma_1a_0]$ 或再加 $\gamma_2a_0^2$；
+       (ii) 年龄尺度：结局为 $a$＝事件或删失时的年龄，对年龄截断调整，例如 $h(a,\mathbf X)=h_0(a\mid a_0)\exp[\sum\beta_iX_i]$ 或 $h_g(a,\mathbf X)=h_{0g}(a\mid a_0)\exp[\sum\beta_iX_i]$。
+    F. Pencina 等（2007）的例子：(i) 年龄尺度模型：a. 需要对年龄截断调整；b. 若假定研究对象从出生起被观察，结果不正确；
+       (ii) 研究时间模型：若控制了 $a_0$，结果与年龄尺度模型相似；(iii) 总体建议：正确调整入组年龄至关重要。
+  \item \textbf{小结}
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\subsection*{练习}
+
+\begin{enumerate}
+\item 在佐治亚州 Evans 县进行的一项对 60 岁及以上人群的 10 年随访研究中，有一个研究问题是评估社会支持与死亡状态之间的关系。
+研究者拟合了一个 Cox 比例风险模型，描述一个社会网络指标与直到死亡的时间之间的关系。社会网络指数记为 SNI，取 0（社会网络差）到 5（社会网络极好）之间的整数。
+分析中作为潜在混杂因素或潜在效应修饰因素需要考虑控制的变量有 AGE（作为连续变量处理）、RACE (0,1) 和 SEX (0,1)。
+  \begin{enumerate}[label=(\alph*)]
+    \item 写出一个可用于评估上述关系的初始 PH 模型，考虑 AGE、RACE 和 SEX 潜在的混杂与交互作用效应（假定 SNI 与 AGE、RACE、SEX 之间的乘积项不超过二因素）。
+    \item 对 (a) 中的模型，写出比较 SNI＝4 的人与 SNI＝2 的人（被控制的协变量取值相同）的风险比表达式。
+    \item 说明如何用 (a) 中的模型检验交互作用。特别地，写出原假设、检验统计量的一般形式，以及它在原假设下的分布与自由度。
+    \item 假定修订后的模型不含交互项，写出比较 SNI＝4 的人与 SNI＝2 的人（模型中协变量取值相同）的调整风险比的 95\% 区间估计表达式。
+    \item 对 (d) 中的无交互作用模型，写出 SNI＝4 的人的估计生存曲线表达式（公式），对 AGE、RACE、SEX 进行调整，调整时对三个协变量均使用总均值。
+    \item 用 (d) 中的无交互作用模型，如果把 SNI＝4 与 SNI＝2 的人在（均值）AGE、RACE、SEX 上调整后的估计生存曲线随时间画出来，这两条曲线会交叉吗？简要解释。
+    \item 对 (a) 中的（交互作用）模型，比较 SNI＝4 的人与 SNI＝2 的人（被控制的协变量取值相同）的 HR 的 95\% CI 公式是什么？
+  \end{enumerate}
+
+\item 本题考虑 Kalbfleisch 和 Prentice 书中引用的退伍军人管理局肺癌试验 137 名患者的生存数据（变量见第 2 章表~\ref{tab:c2-vets}，其中既往治疗编码为 无＝0，有＝10）。
+对这些数据拟合了一个 Cox PH 模型，得到如下经编辑的计算机结果（结局：生存时间）：
+\begin{center}
+\small
+\begin{tabular}{@{}r l S[table-format=-1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+\# & 变量名 & {Coef.} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,Ratio} & \multicolumn{2}{c}{[95\% Conf.\ Interval]}\\
+\midrule
+1 & 治疗 & 0.290 & 0.207 & 0.162 & 1.336 & 0.890 & 2.006\\
+3 & 腺癌（adeno） & 0.789 & 0.303 & 0.009 & 2.200 & 1.216 & 3.982\\
+4 & 小细胞（small） & 0.457 & 0.266 & 0.086 & 1.579 & 0.937 & 2.661\\
+5 & 鳞癌（squamous） & -0.400 & 0.283 & 0.157 & 0.671 & 0.385 & 1.167\\
+7 & 表现状态 & -0.033 & 0.006 & 0.000 & 0.968 & 0.958 & 0.978\\
+8 & 病程 & 0.000 & 0.009 & 0.992 & 1.000 & 0.982 & 1.018\\
+9 & 年龄 & -0.009 & 0.009 & 0.358 & 0.991 & 0.974 & 1.010\\
+10 & 既往治疗 & 0.007 & 0.023 & 0.755 & 1.007 & 0.962 & 1.054\\
+\bottomrule
+\end{tabular}\\[2pt]
+{\small Log likelihood $=-475.180$（用 R 的 veteran 数据复算一致）}
+\end{center}
+  \begin{enumerate}[label=(\alph*)]
+    \item 写出用来得到上述计算机结果的 Cox PH 模型。
+    \item 用上面的输出，比较腺癌细胞类型者与大细胞类型者的风险比是多少？用 Cox PH 模型的一般风险比公式解释你的答案。
+    \item 用上面的输出，比较腺癌细胞类型者与鳞癌细胞类型者的风险比是多少？用一般风险比公式解释你的答案。
+    \item 根据计算机结果，治疗对生存时间有效应吗？简要解释。
+    \item 写出一位接受试验治疗、细胞类型为鳞癌的人的估计生存曲线表达式，需要调整的变量为表现状态、病程、年龄和既往治疗。
+    \item 假设使用一个修订的 Cox 模型，除已有变量外还包含乘积项：治疗 $\times$ 表现状态、治疗 $\times$ 病程、治疗 $\times$ 年龄、治疗 $\times$ 既往治疗。
+          对这个修订模型，写出调整模型中其他变量后治疗效应的风险比表达式。
+  \end{enumerate}
+
+\item 本题的数据是 65 名多发性骨髓瘤患者的生存时间（参考文献：Krall et al., “A Step-up Procedure for Selecting Variables Associated with Survival Data,” \emph{Biometrics}, vol.\,31, pp.\,49--57, 1975）。
+数据集的部分变量如下：变量 1：观测编号；变量 2：自诊断起的生存时间（月）；变量 3：生存状态（0＝存活，1＝死亡）；
+变量 4：诊断时的血小板（0＝异常，1＝正常）；变量 5：诊断时年龄（岁）；变量 6：性别（1＝男，2＝女）。
+
+下面给出对这个数据集拟合的几个不同 Cox 模型的经编辑结果，并据此提出若干问题。
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=3.3]@{}}
+\toprule
+变量 & {Coef.} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,Ratio} & \multicolumn{2}{c}{[95\% Conf.\ Interval]}\\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{模型 1}\quad Log likelihood $=-153.040$}\\
+血小板 & 0.470 & 2.854 & .869 & 1.600 & 0.006 & 429.689\\
+年龄 & 0.000 & 0.037 & .998 & 1.000 & 0.930 & 1.075\\
+性别 & 0.183 & 0.725 & .801 & 1.200 & 0.290 & 4.969\\
+血小板 $\times$ 年龄 & -0.008 & 0.041 & .850 & 0.992 & 0.915 & 1.075\\
+血小板 $\times$ 性别 & -0.503 & 0.804 & .532 & 0.605 & 0.125 & 2.924\\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{模型 2}\quad Log likelihood $=-153.253$}\\
+血小板 & -0.725 & 0.401 & .071 & 0.484 & 0.221 & 1.063\\
+年龄 & -0.005 & 0.016 & .740 & 0.995 & 0.965 & 1.026\\
+性别 & -0.221 & 0.311 & .478 & 0.802 & 0.436 & 1.476\\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{模型 3}\quad Log likelihood $=-153.509$}\\
+血小板 & -0.706 & 0.401 & .078 & 0.493 & 0.225 & 1.083\\
+年龄 & -0.003 & 0.015 & .828 & 0.997 & 0.967 & 1.027\\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{模型 4}\quad Log likelihood $=-153.308$}\\
+血小板 & -0.705 & 0.397 & .076 & 0.494 & 0.227 & 1.075\\
+性别 & -0.204 & 0.307 & .506 & 0.815 & 0.447 & 1.489\\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{模型 5}\quad Log likelihood $=-153.533$}\\
+血小板 & -0.694 & 0.397 & .080 & 0.500 & 0.230 & 1.088\\
+\bottomrule
+\end{tabular}
+\end{center}
+\TableNote{系数的负号按 Haz.\ Ratio 列（$<1$ 即系数为负）补全；PDF 文字层中部分负号丢失。}
+  \begin{enumerate}[label=(\alph*)]
+    \item 对模型 1，写出调整年龄与性别后血小板变量效应的风险比表达式。
+    \item 用 (a) 的答案，计算一位 40 岁男性的估计风险比；再计算一位 50 岁女性的估计风险比。
+    \item 进行适当的假设检验，评估模型 1 中是否存在任何显著的交互作用。你的结论是什么？
+    \item 考虑模型 2–5，评估年龄和性别是否需要作为混杂因素加以控制。
+    \item 你认为五个模型中哪个最好？为什么？
+    \item 根据 (e) 的答案，总结调整年龄与性别后血小板变量对生存的效应。
+    \item 为什么可以考虑用年龄作为时间尺度、而不是随访时间作为结局来分析这些数据？
+  \end{enumerate}
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\subsection*{测验}
+
+\begin{enumerate}
+\item 考虑一项假想的 2 年研究，调查一项被动吸烟干预项目对新生儿上呼吸道感染（URI）发生率的效应。研究设计是：对 1985 年北卡罗来纳州 Orange 县所有健康新生儿，
+随机分配三种干预包（A、B、C）之一。对这些婴儿随访 2 年，看是否发生 URI。对这些数据进行生存分析时关心的变量为：
+$T$＝直到检测到 URI 的时间或直到删失的时间（周）；$s$＝删失状态（检测到 URI 为 1，删失为 0）；PS＝婴儿出生那一周家庭的被动吸烟指数；
+DC＝日托状态（在家庭以外日托为 1，只在家中照看为 0）；BF＝母乳喂养状态（母乳喂养为 1，否则为 0）；
+T1＝干预状态的第一个哑变量（A 为 1，B 为 0，C 为 $-1$）；T2＝干预状态的第二个哑变量（B 为 1，A 为 0，C 为 $-1$）。
+  \begin{enumerate}[label=(\alph*)]
+    \item 写出描述干预包与生存时间关系的 Cox PH 模型，把 PS、DC 和 BF 作为混杂因素与效应修饰因素加以控制。定义模型时，只使用暴露（即干预）变量与控制变量相乘的二因素乘积项。
+    \item 假定 Cox PH 模型合适，写出比较干预组 A 的人与干预组 C 的人、调整 PS、DC 和 BF 并假定存在交互作用效应的风险比公式。
+    \item 假定 (a) 中的 PH 模型合适，说明如何进行交互作用的组块检验（chunk test）：写出原假设，描述检验统计量，并给出检验统计量在原假设下的分布及其自由度。
+    \item 假定没有交互作用效应，在不含交互项的 Cox PH 模型中控制 PS、DC 和 BF 后，如何检验 A、B、C 三种干预包是否同样有效（写出所比较的两个模型、原假设、检验统计量及其在原假设下的分布）？
+    \item 对 (c)、(d) 中考虑的无交互作用模型，写出调整 PS、DC 和 BF 后干预 A 的估计生存曲线表达式；再写出干预 B 和 C 的类似（但不同）的调整生存曲线表达式。
+  \end{enumerate}
+\item 本题的数据是 1967—1980 年 Evans 县研究中 50 人的样本。有两个基本自变量：AGE 和慢性病状态（CHR，0＝无，1＝有慢性病），还考虑 AGE $\times$ CHR 形式的乘积项。
+因变量是直到死亡的时间，事件是死亡。主要关心的问题是：在控制 AGE 的情况下，作为暴露变量的 CHR 是否与生存时间有关。经编辑的计算机输出如下：
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=1.4] S[table-format=1.4] S[table-format=2.2] S[table-format=1.4]@{}}
+\toprule
+变量 & {Coef.} & {Std.\,Err.} & {Chi-sq} & {$p>|z|$}\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{模型 1}\quad Log likelihood $=-142.87$}\\
+CHR & 0.8595 & 0.3116 & 7.61 & .0058\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{模型 2}\quad Log likelihood $=-132.45$}\\
+CHR & 0.8051 & 0.3252 & 6.13 & .0133\\
+AGE & 0.0856 & 0.0193 & 19.63 & .0000\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{模型 3}\quad Log likelihood $=-132.35$}\\
+CHR & 1.0009 & 2.2556 & 0.20 & .6572\\
+AGE & 0.0874 & 0.0276 & 10.01 & .0016\\
+CHR $\times$ AGE & 0.0030 & 0.0345 & 0.01 & .9301\\
+\bottomrule
+\end{tabular}
+\end{center}
+  \begin{enumerate}[label=(\alph*)]
+    \item 写出允许 CHR 与 AGE 的主效应以及 CHR 与 AGE 交互作用效应的 Cox PH 模型。
+    \item 进行显著交互作用的检验：写出原假设、检验统计量及其在原假设下的分布。关于交互作用你的结论是什么？
+    \item 假定没有交互作用，是否应当控制 AGE？根据混杂和／或精确度的考虑解释你的答案。
+    \item 如果在考察各种风险函数随时间的图形时，发现 CHR＝1 者的风险函数与 CHR＝0 者的风险函数交叉，这对输出中三个模型中任何一个的使用意味着什么？
+    \item 用模型 2，写出调整 AGE 后 CHR＝1 者的估计生存曲线表达式；再写出调整 AGE 后 CHR＝0 者的估计生存曲线表达式。
+    \item 根据这项研究提供的计算机结果，你关于 CHR 对生存时间效应的总体结论是什么？
+  \end{enumerate}
+\item 本题的数据是一项新疗法的临床试验中 42 名白血病患者的缓解时间（即本讲义一直使用的缓解数据）。数据集中的变量为：变量 1：生存时间（周）；
+变量 2：状态（1＝脱离缓解即复发，0＝删失）；
+变量 3：性别（1＝女，0＝男）；变量 4：log WBC；变量 5：Rx 状态（1＝安慰剂，0＝治疗）。
+
+下面给出对这个数据集拟合的几个不同 Cox 模型的计算机结果：
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=2.3]@{}}
+\toprule
+变量 & {Coef.} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,Ratio} & \multicolumn{2}{c}{[95\% Conf.\ Interval]}\\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{模型 1}\quad Log likelihood $=-69.515$}\\
+Rx & 0.894 & 1.815 & .622 & 2.446 & 0.070 & 85.812\\
+Sex & -1.012 & 0.752 & .178 & 0.363 & 0.083 & 1.585\\
+log WBC & 1.693 & 0.441 & .000 & 5.437 & 2.292 & 12.897\\
+Rx $\times$ Sex & 1.952 & 0.907 & .031 & 7.046 & 1.191 & 41.702\\
+Rx $\times$ log WBC & -0.151 & 0.531 & .776 & 0.860 & 0.304 & 2.433\\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{模型 2}\quad Log likelihood $=-69.555$}\\
+Rx & 0.405 & 0.561 & .470 & 1.500 & 0.499 & 4.507\\
+Sex & -1.070 & 0.725 & .140 & 0.343 & 0.083 & 1.422\\
+log WBC & 1.610 & 0.332 & .000 & 5.004 & 2.610 & 9.592\\
+Rx $\times$ Sex & 2.013 & 0.883 & .023 & 7.483 & 1.325 & 42.261\\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{模型 3}\quad Log likelihood $=-83.475$}\\
+Rx & 0.587 & 0.542 & .279 & 1.798 & 0.621 & 5.202\\
+Sex & -1.073 & 0.701 & .126 & 0.342 & 0.087 & 1.353\\
+Rx $\times$ Sex & 1.906 & 0.815 & .019 & 6.726 & 1.362 & 33.213\\
+\midrule
+\multicolumn{7}{@{}l}{\textbf{模型 4}\quad Log likelihood $=-72.109$}\\
+Rx & 1.391 & 0.457 & .002 & 4.018 & 1.642 & 9.834\\
+Sex & 0.263 & 0.449 & .558 & 1.301 & 0.539 & 3.139\\
+log WBC & 1.594 & 0.330 & .000 & 4.922 & 2.578 & 9.397\\
+\bottomrule
+\end{tabular}
+\end{center}
+\TableNote{模型 1、2、4 用本讲义的数据（\texttt{code/data/remission.csv}）复算完全一致。}
+  \begin{enumerate}[label=(\alph*)]
+    \item 用上面的计算机结果进行组块检验，评估模型 1 中的两个交互项是否显著。你的结论是什么？
+    \item 评价你更倾向于模型 1 还是模型 2，并解释。
+    \item 用模型 2，写出调整 SEX 和 log WBC 后 Rx 变量效应的风险比表达式。
+    \item 用 (c) 的答案，分别计算男性和女性中 Rx 效应的风险比。
+    \item 通过考虑 log WBC 潜在的混杂作用，判断你更倾向于模型 2 还是模型 3，并解释。
+    \item 在所给的模型中，你认为哪个模型最好？解释。
+  \end{enumerate}
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\subsection*{练习答案}
+
+\begin{solutionbox}[练习 1]
+(a) $h(t,\mathbf X)=h_0(t)\exp[\beta_1\mathrm{SNI}+\beta_2\mathrm{AGE}+\beta_3\mathrm{RACE}+\beta_4\mathrm{SEX}+\beta_5\mathrm{SNI}\times\mathrm{AGE}+\beta_6\mathrm{SNI}\times\mathrm{RACE}+\beta_7\mathrm{SNI}\times\mathrm{SEX}]$。
+
+(b) $\HR=\exp[2\beta_1+2(\mathrm{AGE})\beta_5+2(\mathrm{RACE})\beta_6+2(\mathrm{SEX})\beta_7]$。
+
+(c) $H_0$：$\beta_5=\beta_6=\beta_7=0$。似然比检验统计量：$-2\ln L_R-(-2\ln L_F)$，在 $H_0$ 下近似服从 $\chi^2_3$，其中 $R$ 表示 $H_0$ 下的简化模型（不含乘积项），$F$ 表示 (a) 中的完整模型。
+
+(d) 调整 HR 的 95\% CI：$\exp\Bigl[2\hat\beta_1\pm1.96\times2\sqrt{\widehat{\Var}(\hat\beta_1)}\Bigr]$。
+
+(e) $\hat S(t,\mathbf X)=\bigl[\hat S_0(t)\bigr]^{\exp[4\hat\beta_1+(\overline{\mathrm{AGE}})\hat\beta_2+(\overline{\mathrm{RACE}})\hat\beta_3+(\overline{\mathrm{SEX}})\hat\beta_4]}$。
+
+(f) 两条生存曲线不会交叉，因为它们都是用同一个比例风险模型计算的，这个模型的性质是：风险函数以及相应的估计生存函数都不会交叉。
+
+(g) HR $=\exp[\ell]$ 的 95\% CI：$\exp\bigl[\hat\ell\pm1.96\sqrt{\widehat{\Var}(\hat\ell)}\bigr]$，其中 $\ell=2\beta_1+2(\mathrm{AGE})\beta_5+2(\mathrm{RACE})\beta_6+2(\mathrm{SEX})\beta_7$。
+\end{solutionbox}
+
+\begin{notebox}[补充理解：练习 1(b) 中的“2”从哪里来？]
+SNI 是一个取 0–5 的数值变量，比较 SNI＝4 与 SNI＝2，就是在式~\eqref{eq:c3-hr} 中令 $X_1^*-X_1=4-2=2$；
+三个乘积项的差分别是 $4\cdot\mathrm{AGE}-2\cdot\mathrm{AGE}=2\,\mathrm{AGE}$ 等。同理，(d) 中 $2\hat\beta_1$ 的标准误是 $2s_{\hat\beta_1}$。
+这说明对数值型暴露，HR 依赖于所比较的两个取值之\textbf{差}：SNI 每差 1 个单位，HR 乘以 $e^{\beta_1}$。
+\end{notebox}
+
+\begin{solutionbox}[练习 2]
+(a) $h(t,\mathbf X)=h_0(t)\exp[\beta_1X_1+\beta_3X_3+\beta_4X_4+\beta_5X_5+\beta_7X_7+\cdots+\beta_{10}X_{10}]$（大细胞 $X_2$ 作为参照组不进入模型）。
+
+(b) 腺癌：$\mathbf X^*=(\text{治疗},1,0,0,\text{表现状态},\text{病程},\text{年龄},\text{既往治疗})$；大细胞：$\mathbf X=(\text{治疗},0,0,0,\text{表现状态},\text{病程},\text{年龄},\text{既往治疗})$。
+\[
+\begin{aligned}
+\HR&=\frac{h(t,\mathbf X^*)}{h(t,\mathbf X)}=\exp\Bigl[\sum\beta_i(X_i^*-X_i)\Bigr]\\
+&=\exp[0+\hat\beta_3(1-0)+\hat\beta_4(0-0)+\hat\beta_5(0-0)+0+\cdots+0]\\
+&=\exp[\hat\beta_3]=\exp[0.789]=2.20 .
+\end{aligned}
+\]
+
+(c) 腺癌：$\mathbf X^*$ 同上；鳞癌：$\mathbf X=(\text{治疗},0,0,1,\text{表现状态},\text{病程},\text{年龄},\text{既往治疗})$。
+\[
+\begin{aligned}
+\HR&=\exp[0+\hat\beta_3(1-0)+\hat\beta_4(0-0)+\hat\beta_5(0-1)+0+\cdots+0]\\
+&=\exp[\hat\beta_3-\hat\beta_5]=\exp[0.789-(-0.400)]=\exp[1.189]=3.28 .
+\end{aligned}
+\]
+
+(d) 调整模型中其他变量后，治疗对生存时间似乎没有效应。风险比为 1.3，接近无效值 1；治疗的 Wald 检验 $p$ 值 0.162 不显著；治疗效应的 95\% 置信区间相应地包含无效值。
+
+(e) $\hat S(t,\mathbf X)=\bigl[\hat S_0(t)\bigr]^{\exp[2\hat\beta_1+\hat\beta_5+(\overline{\text{表现状态}})\hat\beta_7+(\overline{\text{病程}})\hat\beta_8+(\overline{\text{年龄}})\hat\beta_9+(\overline{\text{既往治疗}})\hat\beta_{10}]}$
+（试验治疗编码为 2，所以是 $2\hat\beta_1$）。
+
+(f) $\HR=\dfrac{h(t,\mathbf X^*)}{h(t,\mathbf X)}=\exp[\beta_1+(\text{表现状态})\beta_{11}+(\text{病程})\beta_{12}+(\text{年龄})\beta_{13}+(\text{既往治疗})\beta_{14}]$，
+其中 $\beta_1$ 是治疗变量的系数，$\beta_{11},\beta_{12},\beta_{13},\beta_{14}$ 是治疗与所列四个变量的乘积项的系数。
+\end{solutionbox}
+
+\begin{solutionbox}[练习 3]
+(a) $\widehat{\HR}=\exp[0.470+(-0.008)\mathrm{age}+(-0.503)\mathrm{sex}]$。
+
+(b) 40 岁男性：$\widehat{\HR}=\exp[0.470+(-0.008)(40)+(-0.503)(1)]=0.70$；\quad
+50 岁女性：$\widehat{\HR}=\exp[0.470+(-0.008)(50)+(-0.503)(2)]=0.39$。
+
+(c) 同时检验两个交互项显著性的 LR（组块）检验比较模型 1 与模型 2，似然比统计量为
+\[
+\mathrm{LR}=[-2\times(-153.253)]-[-2\times(-153.040)]=306.506-306.080=0.426 .
+\]
+在无交互作用的原假设下，这个统计量近似服从自由度为 2 的卡方分布。LR 统计量远不显著，因此我们得出结论：模型 1 中不存在显著的交互作用。
+
+(d) “金标准”风险比为 0.484，由模型 2 得到。注意模型 2 不含交互项，且控制了两个关心的协变量。当从模型中去掉年龄或性别或两者时，（血小板的）风险比没有明显变化。
+因此，年龄和性别似乎都不需要作为混杂因素加以控制。
+
+(e) 模型 2–5 大致等价，因为它们对血小板变量效应给出的风险比和置信区间基本相同。从“政治上”考虑，最好的模型可以选金标准模型（2），
+因为挑剔的审稿人可以看到模型 2 同时控制了年龄和性别。
+
+(f) 正常与异常血小板计数的风险比点估计为 $0.484=1/2.07$，所以计数异常者的风险是计数正常者的两倍。
+调整年龄和性别后，血小板计数对生存有边缘显著的效应（$P=0.071$）。风险比的 95\% CI 为 $0.221<\HR<1.063$，相当宽，因此表明估计很不精确。
+
+(g) 研究对象可能在入组（即诊断）之前就已经处于结局的风险之中。若是如此，入组之前处于风险的时间也是个体真实生存时间（比如 $T$）的一部分，
+尽管实际能分析的只有观察到的研究时间（$t$）。因此，研究时间信息（从入组算起）低估了个体的生存时间，即真实生存时间被左截断了。
+然而，如果考虑以年龄作为时间尺度的结局，就可以在形如 $h(a,\mathbf X)=h_0(a\mid a_0)\exp[\sum\beta_iX_i]$ 的风险模型中利用入组年龄对这种左截断进行调整，
+其中 $a$ 表示随访年龄，$a_0$ 表示入组年龄，$h_0(a\mid a_0)$ 是对 $a_0$ 处的年龄截断进行调整的基线风险。
+\end{solutionbox}
+
+% ------------------------------------------------------------------
+\begin{solutionbox}[测验答案]
+\textbf{1.} (a) $h(t,\mathbf X)=h_0(t)\exp[\beta_1T_1+\beta_2T_2+\beta_3\mathrm{PS}+\beta_4\mathrm{DC}+\beta_5\mathrm{BF}+\beta_6(T_1\times\mathrm{PS})+\beta_7(T_2\times\mathrm{PS})
++\beta_8(T_1\times\mathrm{DC})+\beta_9(T_2\times\mathrm{DC})+\beta_{10}(T_1\times\mathrm{BF})+\beta_{11}(T_2\times\mathrm{BF})]$。
+
+(b) 干预 A：$\mathbf X^*=(1,0,\mathrm{PS},\mathrm{DC},\mathrm{BF},\mathrm{PS},0,\mathrm{DC},0,\mathrm{BF},0)$；
+干预 C：$\mathbf X=(-1,-1,\mathrm{PS},\mathrm{DC},\mathrm{BF},-\mathrm{PS},-\mathrm{PS},-\mathrm{DC},-\mathrm{DC},-\mathrm{BF},-\mathrm{BF})$。
+\[
+\HR=\frac{h(t,\mathbf X^*)}{h(t,\mathbf X)}=\exp[2\beta_1+\beta_2+2\beta_6\mathrm{PS}+\beta_7\mathrm{PS}+2\beta_8\mathrm{DC}+\beta_9\mathrm{DC}+2\beta_{10}\mathrm{BF}+\beta_{11}\mathrm{BF}].
+\]
+
+(c) 在完整模型中 $H_0$：$\beta_6=\beta_7=\beta_8=\beta_9=\beta_{10}=\beta_{11}=0$。似然比检验统计量 $-2\ln L_R-(-2\ln L_F)$，在 $H_0$ 下近似服从 $\chi^2_6$，
+其中 $R$ 表示 $H_0$ 下的简化模型（不含乘积项），$F$ 表示 (a) 中的完整模型。
+
+(d) 所比较的两个模型为：完整模型 (F)：$h(t,\mathbf X)=h_0(t)\exp[\beta_1T_1+\beta_2T_2+\beta_3\mathrm{PS}+\beta_4\mathrm{DC}+\beta_5\mathrm{BF}]$；
+简化模型 (R)：$h(t,\mathbf X)=h_0(t)\exp[\beta_3\mathrm{PS}+\beta_4\mathrm{DC}+\beta_5\mathrm{BF}]$。在完整模型中 $H_0$：$\beta_1=\beta_2=0$。
+似然比检验统计量 $-2\ln L_R-(-2\ln L_F)$，在 $H_0$ 下近似服从 $\chi^2_2$。
+
+(e) 干预 A：$\hat S(t,\mathbf X)=[\hat S_0(t)]^{\exp[\hat\beta_1+(\overline{\mathrm{PS}})\hat\beta_3+(\overline{\mathrm{DC}})\hat\beta_4+(\overline{\mathrm{BF}})\hat\beta_5]}$；
+干预 B：$\hat S(t,\mathbf X)=[\hat S_0(t)]^{\exp[\hat\beta_2+(\overline{\mathrm{PS}})\hat\beta_3+(\overline{\mathrm{DC}})\hat\beta_4+(\overline{\mathrm{BF}})\hat\beta_5]}$；
+干预 C：$\hat S(t,\mathbf X)=[\hat S_0(t)]^{\exp[-\hat\beta_1-\hat\beta_2+(\overline{\mathrm{PS}})\hat\beta_3+(\overline{\mathrm{DC}})\hat\beta_4+(\overline{\mathrm{BF}})\hat\beta_5]}$。
+
+\medskip
+\textbf{2.} (a) $h(t,\mathbf X)=h_0(t)\exp[\beta_1\mathrm{CHR}+\beta_2\mathrm{AGE}+\beta_3(\mathrm{CHR}\times\mathrm{AGE})]$。
+
+(b) $H_0$：$\beta_3=0$。LR 统计量 $=264.90-264.70=0.20$，
+在 $H_0$ 下服从自由度为 1 的 $\chi^2$ 分布，不显著。Wald 统计量给出的卡方值为 0.01，同样不显著。关于交互作用的结论：模型不应包含交互项。
+
+(c) 控制 AGE 时（用金标准模型 2），CHR 效应的风险比为 $\exp(0.8051)=2.24$；不控制 AGE 时（用模型 1），CHR 效应的风险比为 $\exp(0.8595)=2.36$。
+两个风险比差别不大，所以 AGE 不是混杂因素。
+关于精确度，金标准模型（模型 2）中 CHR 效应的 95\% 置信区间为 $\exp[0.8051\pm1.96(0.3252)]=(1.183,\ 4.231)$，
+而不含 AGE 的模型（模型 1）中相应的 95\% 置信区间为 $\exp[0.8595\pm1.96(0.3116)]=(1.282,\ 4.350)$。两个置信区间宽度差不多，后者稍宽。
+因此，控制 AGE 对最终关心的点估计和区间估计影响很小。
+
+(d) 如果 CHR 两个水平的风险函数交叉，就意味着所给出的模型都不合适，因为每个模型都假定模型中每个预测变量满足比例风险假定。
+而如果 CHR 的风险函数交叉，这个变量就不可能满足比例风险假定。
+
+(e) CHR＝1：$\hat S(t,\mathbf X)=[\hat S_0(t)]^{\exp[0.8051+0.0856(\overline{\mathrm{AGE}})]}$；\quad
+CHR＝0：$\hat S(t,\mathbf X)=[\hat S_0(t)]^{\exp[0.0856(\overline{\mathrm{AGE}})]}$。
+
+(f) 用模型 1（最好的模型），有证据表明 CHR 对生存时间有中等程度的效应：风险比约为 2.4，95\% 置信区间在 1.3 与 4.4 之间，该变量的 Wald 显著性检验在 0.01 水平以下显著。
+
+\medskip
+\textbf{3.} (a) 完整模型（F＝模型 1）：$h(t,\mathbf X)=h_0(t)\exp[\beta_1\mathrm{Rx}+\beta_2\mathrm{Sex}+\beta_3\log\mathrm{WBC}+\beta_4(\mathrm{Rx}\times\mathrm{Sex})+\beta_5(\mathrm{Rx}\times\log\mathrm{WBC})]$；
+简化模型（R＝模型 4）：$h(t,\mathbf X)=h_0(t)\exp[\beta_1\mathrm{Rx}+\beta_2\mathrm{Sex}+\beta_3\log\mathrm{WBC}]$。$H_0$：$\beta_4=\beta_5=0$。
+LR 统计量 $=144.218-139.030=5.19$，在 $H_0$ 下服从自由度为 2 的 $\chi^2$ 分布；在 0.05 水平不显著，但在 0.10 水平显著。组块检验表明存在一些（虽然轻微的）交互作用证据。
+
+(b) 无论用 Wald 检验（$p=0.776$）还是 LR 检验，乘积项 Rx $\times$ log WBC 显然都不显著，因此应从模型 1 中去掉。所以模型 2 优于模型 1。
+
+(c) 用模型 2，Rx 效应的风险比为 $\HR=\dfrac{h(t,\mathbf X^*)}{h(t,\mathbf X)}=\exp[0.405+2.013\,\mathrm{Sex}]$。
+
+(d) 男性（Sex＝0）：$\widehat{\HR}=\exp[0.405]=1.499$；女性（Sex＝1）：$\widehat{\HR}=\exp[0.405+2.013(1)]=11.223$。
+
+(e) 如果认为 Rx 与 Rx $\times$ Sex 这两个变量的系数在两个模型中有实质性差别，那么模型 2 优于模型 3。
+
+(f) 综合 (b)–(e)，模型 2 是较好的选择：它去掉了不显著的 Rx $\times$ log WBC，保留了显著的 Rx $\times$ Sex，并控制了重要的预后因素 log WBC。
+\end{solutionbox}
+
+\begin{notebox}[补充理解：测验 3 告诉我们的新东西]
+前面一直说“治疗使风险降低到约 1/3.65”。测验 3 加入性别后发现：Rx $\times$ Sex 交互作用显著（$p=0.023$），
+治疗的效应在男性中很小（HR＝1.5），在女性中极大（HR＝11.2）。这提示：(1) 第 VI 节讲的交互作用不只是理论上的可能；
+(2) 一个“平均”的 HR 可能掩盖了亚组之间的巨大差异。不过第 4 章会进一步发现，性别变量在这个数据中\textbf{不满足 PH 假定}，
+第 5 章会改用按性别分层的 Cox 模型来处理——这正是后续各章要回答的问题。
+\end{notebox}

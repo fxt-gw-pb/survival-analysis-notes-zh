@@ -1,0 +1,357 @@
+% 第 7 章 (a)：导言、提纲、目标；I 概述；II 密度函数与风险、生存函数；III 指数模型例子；IV AFT 假定；V 再论指数模型
+\subsection*{导言}
+\addcontentsline{toc}{subsection}{导言、简要提纲与学习目标}
+Cox 模型是卫生科学中使用最广泛的生存模型，但并不是唯一可用的模型。本章介绍一类称为\term{参数模型}{parametric models}的生存模型：在这类模型中，结局（即至事件发生的时间）的分布用未知参数来设定。
+许多参数模型是加速失效时间模型，把生存时间建模为预测变量的函数。我们考察加速失效时间模型背后的假定，并把加速因子与风险比作为两种不同的关联测量加以比较。
+我们给出指数、Weibull 和 log-logistic 模型的例子，并简要介绍其他参数方法。我们构造参数似然，并说明它与左删失、右删失和区间删失数据的关系。我们把二分类回归作为区间删失结局建模的另一种方法加以介绍。本章最后讨论脆弱（frailty）模型。
+
+\paragraph{简要提纲。}
+\begin{center}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+小节 & 内容\\
+\midrule
+I & 概述\\
+II & 概率密度函数与风险函数、生存函数的关系\\
+III & 指数模型的例子\\
+IV & 加速失效时间假定\\
+V & 再论指数模型的例子\\
+VI & Weibull 模型的例子\\
+VII & log-logistic 模型的例子\\
+VIII & AFT 模型的更一般形式\\
+IX & 其他参数模型\\
+X & 参数似然\\
+XI & 区间删失数据\\
+XII & 脆弱模型\\
+XIII & 小结\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{学习目标。}学完本章后，读者应能够：
+\begin{enumerate}
+  \item 说出或识别参数生存模型的形式，并把它与 Cox 模型对比；
+  \item 说出参数生存模型常用的分布；
+  \item 对比 AFT 模型与 PH 模型；
+  \item 解释指数生存模型的输出；
+  \item 解释 Weibull 生存模型的输出；
+  \item 解释 log-logistic 生存模型的输出；
+  \item 说出或识别参数似然的表达式；
+  \item 说出或识别右删失、左删失和区间删失数据；
+  \item 说出或识别脆弱模型的形式，以及加入脆弱成分的目的；
+  \item 解释从脆弱模型得到的输出。
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\subsection{概述}
+本章介绍参数生存模型及其背后的假定。具体地说，我们考察\term{加速失效时间}{accelerated failure time, AFT}假定，并把它与比例风险（PH）假定对比。
+我们给出几种参数模型的例子，包括指数模型、Weibull 模型和 log-logistic 模型。我们讨论参数似然，以及它如何容纳左删失、右删失和区间删失数据。我们还考虑含脆弱成分的模型，用来解释未观测到的异质性。
+
+\paragraph{参数建模。}线性回归、logistic 回归和 Poisson 回归是卫生科学中常用的参数模型的例子。在这些模型中，结局被假定服从某个分布，比如正态分布、二项分布或 Poisson 分布。
+通常，这实际上是指结局服从形式相似、但参数未知的\textbf{某一族}分布。只有当参数的值已知时，确切的分布才完全确定。
+例如，若一个分布是均值为 3 的正态分布，另一个是均值为 7 的正态分布，那么它们属于同一族（正态），但并不是完全相同的分布。对参数回归模型而言，通常用数据来估计完全确定这个分布的参数值。
+
+\term{参数生存模型}{parametric survival model}是假定生存时间（结局）服从某个已知分布的模型。生存时间常用的分布有：Weibull 分布、指数分布（Weibull 的特例）、log-logistic 分布、对数正态分布和广义 gamma 分布。SAS、Stata 和 R 软件都支持这些分布。
+
+相比之下，Cox 比例风险模型不是一个完全参数的模型。它是一个\term{半参数}{semi-parametric}模型，因为即使回归参数（$\beta$）已知，结局的分布仍然是未知的。Cox 模型不设定基线生存（或风险）函数。
+
+Cox 模型广受欢迎的一个关键原因是它不依赖于对结局分布的假定。虽然 Cox 模型不估计基线生存函数，但 SAS、Stata、SPSS 和 R 等软件可以输出 Cox 调整生存估计（见计算机附录）：它们使用一种推广了 Kaplan--Meier（KM）方法的复杂算法，同时利用从 Cox 模型得到的回归系数估计值（Kalbfleisch and Prentice, 1980）。
+此外，估计风险比时不必估计基线风险，因为在计算中基线风险被约掉了。
+
+理论上，当时间从 0 变到无穷时，生存函数可以画成一条从 $S(0)=1$ 下降到 $S(\infty)=0$ 的光滑曲线（见第 1 章）。Kaplan--Meier 与 Cox 调整生存估计使用的是经验的、非分布的方法，画出来通常是阶梯函数，在样本量较小时尤其如此。
+例如，若数据中在第 3 周发生一个事件，下一个事件在第 7 周发生，那么用这些非分布方法估计的生存曲线在第 3 周到第 7 周之间是平的。而且，如果研究结束时仍有研究对象处于风险之中，估计的生存函数不会一直降到零（图~\ref{fig:c7-st}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.3\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c7_st_book}
+\caption{理论 $S(t)$ 与阶梯函数（原图）}
+\end{subfigure}\hfill
+\begin{subfigure}{0.62\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/c7_km_vs_param}
+\caption{缓解数据：KM 估计与参数拟合}
+\end{subfigure}
+\caption{非分布方法（阶梯函数）与参数方法（光滑曲线）的生存估计。(b) 为补充图，Weibull 与指数曲线由本章第 III、VI 节的估计值画出。}
+\label{fig:c7-st}
+\end{figure}
+
+\paragraph{参数生存模型的吸引力。}从参数生存模型得到的生存估计，画出来通常与理论生存曲线更一致。如果研究者对潜在的分布假定有把握，就可以估计出完全确定生存函数和风险函数的参数。这种\textbf{简单性}和\textbf{完整性}是使用参数方法的主要吸引力。
+
+% ------------------------------------------------------------------
+\subsection{概率密度函数与风险函数、生存函数的关系}
+对参数生存模型，假定时间服从某个分布，其\term{概率密度函数}{probability density function} $f(t)$ 可以用未知参数表示。一旦对生存时间设定了概率密度函数，相应的生存函数和风险函数也就确定了。
+生存函数 $S(t)=P(T>t)$ 可以由概率密度函数从 $t$ 到无穷积分得到。然后，风险函数可以由生存函数的负导数除以生存函数求得：
+\begin{equation}
+f(t)=\frac{\dd F(t)}{\dd t},\quad F(t)=\Pr(T\le t);\qquad S(t)=P(T>t)=\int_t^{\infty}f(u)\,\dd u;\qquad h(t)=\frac{-\dd S(t)/\dd t}{S(t)}.
+\label{eq:c7-fsh}
+\end{equation}
+生存函数也可以用风险函数表示（见第 1 章）：对累积风险函数取负再取指数。累积风险函数是风险函数从 0 到 $t$ 的积分：
+\[
+S(t)=\exp\Bigl(-\int_0^t h(u)\,\dd u\Bigr),\qquad \text{累积风险：}\int_0^t h(u)\,\dd u .
+\]
+最后，概率密度函数可以表示为风险函数与生存函数的乘积：$f(t)=h(t)S(t)$。
+
+\begin{keybox}
+设定概率密度函数、生存函数或风险函数三者中的任何一个，就可以用上面的公式求出另外两个。
+\end{keybox}
+
+\paragraph{几种分布的生存函数与风险函数。}表~\ref{tab:c7-dists} 列出了生存模型中三种较常用分布的生存函数和风险函数：指数分布、Weibull 分布和 log-logistic 分布。
+
+\begin{table}[htbp]
+\centering
+\caption{三种常用分布的生存函数与风险函数}
+\label{tab:c7-dists}
+\small
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}l c c@{}}
+\toprule
+分布 & $S(t)$ & $h(t)$\\
+\midrule
+指数（exponential） & $\exp(-\lambda t)$ & $\lambda$\\
+Weibull & $\exp(-\lambda t^{p})$ & $\lambda p t^{p-1}$\\
+log-logistic & $\dfrac{1}{1+\lambda t^{p}}$ & $\dfrac{\lambda p t^{p-1}}{1+\lambda t^{p}}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+指数分布是只有一个参数的分布，风险为常数 $\lambda$。Weibull 分布和 log-logistic 分布有两个参数 $\lambda$ 和 $p$。注意当 $p=1$ 时，Weibull 分布退化为指数分布。这些分布的概率密度函数可以由 $h(t)$ 与 $S(t)$ 相乘得到。
+例如，因为 $h(t)=\lambda pt^{p-1}$、$S(t)=\exp(-\lambda t^p)$，Weibull 的概率密度函数为 $f(t)=\lambda pt^{p-1}\exp(-\lambda t^{p})$。
+
+对参数生存模型，通常把参数 $\lambda$ 用预测变量和回归参数重新参数化，而参数 $p$（有时称为\term{形状参数}{shape parameter}）保持固定。后面的例子将说明这一点。
+
+\begin{derivationbox}[补充推导：由 $S(t)$ 求 $h(t)$ 的三个例子]
+用式~\eqref{eq:c7-fsh} 中的 $h(t)=-S'(t)/S(t)=-\dd\ln S(t)/\dd t$ 可以直接验证表~\ref{tab:c7-dists}：
+\begin{itemize}
+  \item 指数：$\ln S(t)=-\lambda t$，求导取负得 $h(t)=\lambda$；
+  \item Weibull：$\ln S(t)=-\lambda t^{p}$，求导取负得 $h(t)=\lambda p t^{p-1}$；
+  \item log-logistic：$\ln S(t)=-\ln(1+\lambda t^{p})$，求导取负得 $h(t)=\dfrac{\lambda p t^{p-1}}{1+\lambda t^{p}}$。
+\end{itemize}
+可见，记住“$h(t)$ 是 $-\ln S(t)$ 的导数”，就不必死记风险函数的公式。
+\end{derivationbox}
+
+% ------------------------------------------------------------------
+\subsection{指数模型的例子}
+我们考虑的第一个例子是\term{指数模型}{exponential model}。它是最简单的参数生存模型，风险不随时间变化（即 $h(t)=\lambda$，$\lambda$ 为常数）。
+这个模型应用于缓解数据（Freireich et al., 1963）：42 名白血病患者被随访直到缓解结束或被删失。其中 21 名患者接受试验性治疗（编码为 TRT＝1），另外 21 名接受安慰剂（编码为 TRT＝0）。数据列于第 1 章。
+变量 TRT 正是第 3 章变量 RX 的反向编码。
+
+为简单起见，我们演示只以 TRT 为预测变量的指数模型。把 $\lambda$ 重新参数化为 $\exp(\beta_0+\beta_1\mathrm{TRT})$，用风险表示这个模型：
+\[
+h(t)=\lambda=\exp(\beta_0+\beta_1\mathrm{TRT});\qquad \mathrm{TRT}=1:\ h(t)=\exp(\beta_0+\beta_1);\qquad \mathrm{TRT}=0:\ h(t)=\exp(\beta_0).
+\]
+比较治疗组与安慰剂组的风险比是两个风险之比：
+\[
+\HR(\mathrm{TRT}=1\text{ vs }\mathrm{TRT}=0)=\frac{\exp(\beta_0+\beta_1)}{\exp(\beta_0)}=\exp(\beta_1).
+\]
+指数模型是一个比例风险模型。
+
+\paragraph{常数风险 $\Rightarrow$ 比例风险，反之不然。}假定对每种协变量模式风险都是常数，这比 PH 假定强得多。如果风险是常数，风险之比当然也是常数；然而，风险比为常数并不一定意味着每个风险都是常数。
+在 Cox PH 模型中，并不假定基线风险为常数；事实上，甚至没有设定基线风险的形式。
+\begin{itemize}
+  \item 指数模型——风险是常数；
+  \item Cox PH 模型——风险成比例，但不一定是常数。
+\end{itemize}
+
+下面是运行指数模型的输出（缓解数据，指数回归，log hazard 形式，Stata）：
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.3] S[table-format=1.3] S[table-format=-1.2] S[table-format=1.2]@{}}
+\toprule
+\_t & {Coef.} & {Std.\,Err.} & {$z$} & {$p>|z|$}\\
+\midrule
+trt & -1.527 & .398 & -3.83 & 0.00\\
+\_cons & -2.159 & .218 & -9.90 & 0.00\\
+\bottomrule
+\end{tabular}
+\end{center}
+参数估计值列在 Coef. 一栏下。TRT 系数（$\beta_1$）的估计值为 $-1.527$；截距（输出中称为 \_cons）的估计值为 $-2.159$。输出还给出了标准误（Std.\ Err.）、Wald 检验统计量（$z$）和 Wald 检验的 $p$ 值。
+输出表明 TRT 的 $z$ 检验统计量在统计上显著，$p$ 值 $<0.005$（输出中舍入为 0.00）。
+
+回归系数用极大似然估计（MLE）得到，并且渐近服从正态分布。
+
+TRT＝1 和 TRT＝0 的估计风险为
+\[
+\mathrm{TRT}=1:\ \hat h(t)=\exp(-2.159+(-1.527))=0.025;\qquad \mathrm{TRT}=0:\ \hat h(t)=\exp(-2.159)=0.115 .
+\]
+对 TRT 变量的估计系数（$-1.527$）取指数，得到估计风险比 0.22。95\% 置信区间可以计算为 $\exp[-1.527\pm1.96(0.398)]$，得到 $(0.10,\ 0.47)$：
+\[
+\widehat{\HR}(\mathrm{TRT}=1\text{ vs }0)=\exp(-1.527)=0.22,\qquad 95\%\ \mathrm{CI}=\exp[-1.527\pm1.96(0.398)]=(0.10,\ 0.47).
+\]
+这些结果提示试验性治疗推迟了缓解的结束（即治疗降低了风险）。
+
+\paragraph{参数模型不一定是 PH 模型。}到本书此处为止，生存模型的关键假定一直是比例风险假定。然而，参数生存模型不一定是 PH 模型。许多参数模型是\textbf{加速失效时间（AFT）模型}，而不是 PH 模型。指数分布和 Weibull 分布既能容纳 PH 假定，也能容纳 AFT 假定。
+
+下面是只以 TRT 为预测变量的指数模型的 AFT 形式的 Stata 输出（加速失效时间形式）。Stata 可以输出指数或 Weibull 模型的 PH 形式或 AFT 形式（见计算机附录）。SAS 只运行参数模型的 AFT 形式；SPSS 尚不提供运行参数模型的命令。
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=1.3] S[table-format=1.3] S[table-format=1.2] S[table-format=1.2]@{}}
+\toprule
+\_t & {Coef.} & {Std.\,Err.} & {$z$} & {$p>|z|$}\\
+\midrule
+trt & 1.527 & .398 & 3.83 & 0.00\\
+\_cons & 2.159 & .218 & 9.90 & 0.00\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+AFT 模型与 PH 模型的参数解释不同：AFT 假定适用于\textbf{生存时间}的比较，而 PH 假定适用于\textbf{风险}的比较。下面几节我们先讨论 AFT 假定，然后回到这个例子，讨论这个模型的 AFT 形式。
+
+\begin{notebox}[补充理解：用 R 拟合本章的参数模型]
+本章的输出来自 Stata。在 R 中，参数模型用 \texttt{survival} 包的 \texttt{survreg()} 拟合，它\textbf{只给出 AFT 参数化}：
+\begin{center}
+\texttt{survreg(Surv(t, d) \textasciitilde{} trt, data = d, dist = "exponential")}\quad 或 \texttt{"weibull"}、\texttt{"loglogistic"}、\texttt{"lognormal"}
+\end{center}
+输出中的 \texttt{Scale} 就是 $1/p$（Stata 的 \texttt{1/p} 或 log-logistic 的 \texttt{gamma}）。要得到 PH 形式的系数，用后面第 VI 节的关系 $\beta_j=-\alpha_j p$，即 \texttt{-coef(fit)/fit\$scale}。
+用 R 复算本章的缓解数据和退伍军人数据，系数与书中输出完全一致；只是 R 报告的对数似然比 Stata 小一个常数 $\sum\ln t_i$（对所有发生事件者求和；缓解数据约 59.5，退伍军人数据约 519.4），
+因为 Stata 的 \texttt{streg} 在对数时间尺度上写似然。同一软件内比较模型（似然比检验、AIC）不受影响，但不要把两个软件的对数似然直接相减。
+\end{notebox}
+
+% ------------------------------------------------------------------
+\subsection{加速失效时间假定}
+AFT 模型的基本假定是：协变量的效应相对于\textbf{生存时间}是乘法的（成比例的）；而 PH 模型的基本假定是：协变量的效应相对于\textbf{风险}是乘法的。
+\begin{itemize}
+  \item AFT——对生存时间的乘法效应；
+  \item PH——对风险的乘法效应。
+\end{itemize}
+
+\paragraph{狗与人。}为说明 AFT 假定背后的思想，考虑狗的寿命。人们常说狗变老的速度是人的 7 倍，所以一只 10 岁的狗在某种意义上相当于一个 70 岁的人。用 AFT 的术语，我们可以说：一只狗活过 10 岁的概率等于一个人活过 70 岁的概率。
+类似地，可以说一只狗活过 6 岁的概率等于一个人活过 42 岁的概率，因为 42 等于 6 乘以 7。更一般地，可以写成 $S_D(t)=S_H(7t)$，其中 $S_D(t)$ 和 $S_H(t)$ 分别是狗和人的生存函数（图~\ref{fig:c7-dogs}）。
+在这个框架下，可以认为狗平均以人的 7 倍速度“加速”走过一生；或者换个角度，人的寿命平均是狗的 7 倍那么“拉长”。AFT 模型把生存时间的这种“拉长”或“收缩”描述为预测变量的函数。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.36\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c7_dogs_book}
+\caption{$S_D(t)=S_H(7t)$}
+\label{fig:c7-dogs}
+\end{subfigure}\hspace{2em}
+\begin{subfigure}{0.36\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c7_aft_groups_book}
+\caption{加速因子 $\gamma=2$ 的两组生存曲线}
+\label{fig:c7-aft-groups}
+\end{subfigure}
+\caption{AFT 假定的两个图示（原图）。(a) 狗的生存函数（Survival Function For Dogs）与人的生存函数（For Humans）；(b) 对任意固定的 $S(t)$，到 G＝2 曲线的水平距离（distance to G = 2）是到 G＝1 曲线的两倍。}
+\end{figure}
+
+\paragraph{第二个例子：吸烟者与不吸烟者。}再举一个说明加速失效时间假定的例子，比较吸烟者的生存函数 $S_1(t)$ 与不吸烟者的生存函数 $S_2(t)$。AFT 假定可以表示为
+\[
+S_2(t)=S_1(\gamma t),\qquad t\ge0,
+\]
+其中 $\gamma$ 是一个常数，称为比较吸烟者与不吸烟者的\term{加速因子}{acceleration factor}。在回归框架下，加速因子 $\gamma$ 可以参数化为 $\exp(\alpha)$，$\alpha$ 是从数据中估计的参数。在这种参数化下，AFT 假定可以表示为 $S_2(t)=S_1(\exp(\alpha)t)$，或等价地 $S_2(\exp(-\alpha)t)=S_1(t)$，$t\ge0$。
+
+假设 $\exp(\alpha)=0.75$，那么一个不吸烟者活过 80 年的概率等于一个吸烟者活过 $80\times0.75$ 即 60 年的概率；类似地，一个不吸烟者活过 40 年的概率等于一个吸烟者活过 30 年的概率：$S_2(80)=S_1(60)$，$S_2(40)=S_1(30)$。
+更一般地，一个不吸烟者活过 $t$ 年的概率等于一个吸烟者活过 0.75 乘以 $t$ 年的概率，即 $S_2(t)=S_1(0.75t)$。
+
+AFT 假定也可以用生存时间的随机变量而不是生存函数来表示。如果 $T_2$ 是表示不吸烟者生存时间的随机变量（服从某个分布），$T_1$ 是表示吸烟者生存时间的随机变量，那么 AFT 假定可以表示为
+\[
+T_1=\gamma T_2 .
+\]
+
+\paragraph{加速因子。}加速因子是从 AFT 模型得到的关键关联测量，它允许研究者评价预测变量对\textbf{生存时间}的效应，正如风险比允许评价预测变量对\textbf{风险}的效应。
+\begin{itemize}
+  \item 加速因子——对生存时间的关联测量；
+  \item 风险比——对风险的关联测量。
+\end{itemize}
+
+加速因子描述比较一组与另一组时生存函数的“拉长”或收缩。更确切地说，加速因子是\textbf{对应于任何固定的 $S(t)$ 值的生存时间之比}。例如，若比较第 2 组与第 1 组的加速因子 $\gamma=2.0$，那么第 2 组的中位生存时间（$S(t)=0.5$ 时的 $t$ 值）是第 1 组的两倍。
+而且，对同一个 $S(t)$ 值，$S(t)$ 降到 0.2、0.83 或 0.98 所需的时间，第 2 组也都是第 1 组的两倍。一般而言，加速因子是对应于生存时间任何分位数（$S(t)=q$）的生存时间之比。
+
+这一思想可以从图~\ref{fig:c7-aft-groups} 中第 1 组（G＝1）和第 2 组（G＝2）的生存曲线直观看出。对任何固定的 $S(t)$ 值，从 $S(t)$ 轴到 G＝2 生存曲线的水平线长度是到 G＝1 生存曲线的两倍。注意中位生存时间（以及第 25 和第 75 百分位数）在 G＝2 中都是两倍。
+对 AFT 模型，假定这种生存时间之比对所有固定的 $S(t)$ 值都是常数。
+
+\begin{notebox}[补充理解：AFT 是“横向”拉伸，PH 是“纵向”比较]
+可以这样记：在生存曲线图上，PH 假定比较的是同一时刻两组的\textbf{风险}（与曲线的斜率有关，可看作“纵向”比较）；
+AFT 假定比较的是同一生存概率下两组的\textbf{时间}（“横向”比较）——把一组的曲线沿时间轴整体拉伸 $\gamma$ 倍，就得到另一组的曲线。
+所以 AFT 的结论可以直接说成“治疗使中位生存时间延长到原来的 $\gamma$ 倍”，这比“风险降低到原来的 $\HR$ 倍”更容易向非统计专业的读者解释。
+\end{notebox}
+
+% ------------------------------------------------------------------
+\subsection{再论指数模型的例子}
+我们回到以治疗状态（TRT）为唯一预测变量、应用于缓解数据（$n=42$；21 名接受治疗，TRT＝1；21 名接受安慰剂，TRT＝0）的指数模型的例子。第 III 节讨论了这个模型 PH 形式的结果，本节讨论这个模型的 AFT 形式。
+
+指数生存函数和风险函数为 $S(t)=\exp(-\lambda t)$，$h(t)=\lambda$。回忆指数风险是常数，可以重新参数化为 PH 模型 $h(t)=\lambda=\exp(\beta_0+\beta_1\mathrm{TRT})$。本节说明如何把 $S(t)$ 重新参数化为 AFT 模型。
+
+比较 TRT 协变量两个水平的 AFT 基本假定是：到达任何固定的 $S(t)=q$ 所需的时间之比，对任何概率 $q$ 都是常数。我们的建模策略是：用 $S(t)$ 解出 $t$，再用预测变量对 $t$ 进行缩放。
+
+指数生存函数为 $S(t)=\exp(-\lambda t)$。通过对 $t$ 求解，可以得到用 $S(t)$ 表示 $t$ 的公式：取自然对数，乘以 $-1$，再乘以 $\lambda$ 的倒数，得到
+\[
+t=[-\ln S(t)]\times\frac{1}{\lambda}.
+\]
+令 $1/\lambda=\exp(\alpha_0+\alpha_1\mathrm{TRT})$，或等价地 $\lambda=\exp[-(\alpha_0+\alpha_1\mathrm{TRT})]$，就可以看出预测变量 TRT 如何用来缩放到达任何固定 $S(t)$ 值的时间：
+\[
+t=[-\ln S(t)]\times\exp(\alpha_0+\alpha_1\mathrm{TRT}).
+\]
+例如，要求中位生存时间 $t_m$ 的表达式，把 $S(t)=0.5$ 代入：$t_m=[-\ln(0.5)]\times\exp(\alpha_0+\alpha_1\mathrm{TRT})$。
+
+令 $S(t)=q$，$t=[-\ln(q)]\times\exp(\alpha_0+\alpha_1\mathrm{TRT})$。加速因子 $\gamma$ 由 TRT＝1 与 TRT＝0 到达 $S(t)=q$ 的时间之比求得，约分后 $\gamma$ 化简为 $\exp(\alpha_1)$：
+\[
+\gamma(\mathrm{TRT}=1\text{ vs }\mathrm{TRT}=0)=\frac{[-\ln(q)]\exp(\alpha_0+\alpha_1)}{[-\ln(q)]\exp(\alpha_0)}=\exp(\alpha_1).
+\]
+因此，对含单个 (0,1) 预测变量 TRT 的缓解数据，指数风险函数满足 AFT 模型假定：
+\[
+S_{\mathrm{TRT}=0}(t)=S_{\mathrm{TRT}=1}(\gamma t),\qquad \gamma=\exp(\alpha_1).
+\]
+$\lambda$ 的 AFT 形式与 PH 形式公式的对比如下：
+\[
+\text{AFT：}\ \frac1\lambda=\exp(\alpha_0+\alpha_1\mathrm{TRT});\qquad \text{PH：}\ \lambda=\exp(\beta_0+\beta_1\mathrm{TRT}).
+\]
+
+前面已给出这个模型 AFT 形式的 Stata 输出：TRT 系数的估计值为 1.527，标准误为 0.398。治疗加速因子的估计值为 $\hat\gamma=\exp(1.527)=4.60$；$\gamma$ 的 95\% 置信区间计算为 $\exp[1.527\pm1.96(0.398)]$，得到 $(2.11,\ 10.05)$。
+
+参数估计值可以用来估计到达任何 $S(t)=q$ 值的时间 $\hat t$：
+\[
+\hat t=[-\ln(q)]\times\exp(2.159+1.527(\mathrm{TRT})).
+\]
+表~\ref{tab:c7-exp-quart} 列出了用上式对治疗组和安慰剂组估计的 $S(t)$ 第一、第二（中位数）和第三四分位数所对应的时间（单位为周）。本例中，生存时间是白血病患者至缓解结束的时间。
+
+\begin{table}[htbp]
+\centering
+\caption{指数模型：按 $S(t)$ 四分位数估计的 TRT＝1 与 TRT＝0 的生存时间（周）}
+\label{tab:c7-exp-quart}
+\small
+\begin{tabular}{@{}S[table-format=1.2] S[table-format=2.1] S[table-format=2.1] S[table-format=1.2]@{}}
+\toprule
+{$S(t)=q$} & {$\hat t_{\mathrm{TRT}=0}$} & {$\hat t_{\mathrm{TRT}=1}$} & {比值}\\
+\midrule
+0.25 & 12.0 & 55.3 & 4.60\\
+0.50 & 6.0 & 27.6 & 4.60\\
+0.75 & 2.5 & 11.5 & 4.60\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+表中每一行比较 TRT＝1 与 TRT＝0 的生存时间之比都是 4.60（$55.3/12.0=27.6/6.0=11.5/2.5=4.60$），这并非巧合，正是加速因子的估计值（图~\ref{fig:c7-aft-quant}）。
+估计的加速因子提示：试验性治疗通过把生存时间拉长 4.60 倍，有效地推迟了缓解的结束。虽然风险比是卫生科学工作者更熟悉的关联测量，但加速因子有直观上的吸引力，特别是在描述治疗对生存的疗效时。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.66\linewidth]{figures/c7_aft_quantiles}
+\caption{补充图：指数 AFT 模型的两条拟合生存曲线。在 $S(t)=0.75$、0.50、0.25 三个水平上，治疗组到达该水平的时间都是安慰剂组的 4.60 倍。}
+\label{fig:c7-aft-quant}
+\end{figure}
+
+\paragraph{指数模型中 HR 与 $\gamma$ 互为倒数。}回忆第 III 节用指数模型的 PH 形式估计的治疗效应风险比为 $\exp(-1.527)=0.22$。这个结果说明了指数模型的一个关键性质：相应的加速因子与风险比（例如 TRT＝1 vs TRT＝0）互为倒数：
+\[
+\widehat{\HR}(\mathrm{TRT}=1\text{ vs }0)=\exp(-1.527)=0.22,\qquad \hat\gamma(\mathrm{TRT}=1\text{ vs }0)=\exp(1.527)=4.60 .
+\]
+这个性质是指数模型所特有的。不过可以推广的是：暴露效应的加速因子大于 1，意味着暴露（即 TRT＝1）对生存有利；而风险比大于 1，意味着暴露对生存有害（反之亦然）：
+\begin{itemize}
+  \item $\gamma>1\Rightarrow$ 暴露有利于生存，$\HR>1\Rightarrow$ 暴露不利于生存；
+  \item $\gamma<1\Rightarrow$ 暴露不利于生存，$\HR<1\Rightarrow$ 暴露有利于生存；
+  \item $\gamma=\HR=1\Rightarrow$ 暴露没有效应。
+\end{itemize}
+
+虽然指数 PH 模型与 AFT 模型关注的是不同的基本假定，但它们实际上是\textbf{同一个模型}，唯一的区别在于参数化方式。由这两个模型得到的生存函数、风险函数和中位生存时间的估计值都没有差别（见练习 6 和 7）。
+
+\paragraph{与 Poisson 回归的联系。}对有 Poisson 回归经验的读者来说，指数模型与 Poisson 模型之间有密切的联系。两种分布都假定潜在的率是常数。
+事实上，如果把数据整理成对每种协变量模式（例如 TRT＝1 和 TRT＝0）汇总全部病例数和总的处于风险的时间，并用相应人时的对数作为偏移量（offset），那么 Poisson 模型给出的参数估计值与指数 PH 模型等价。
+区别在于：Poisson 模型的随机结局是固定处于风险时间内的事件\textbf{计数}，而指数模型的随机结局是至事件发生的（处于风险的）\textbf{时间}。
+\begin{itemize}
+  \item 都假定率为常数；数据结构不同：Poisson——汇总计数，指数——个体水平；
+  \item 结局不同：Poisson——病例数，指数——至事件时间；
+  \item 在数据相同、模型中协变量相同时，两者给出等价的参数估计。
+\end{itemize}
+（在 R 中，\texttt{glm(d \textasciitilde{} trt + offset(log(t)), family = poisson)} 给出的系数正是 $-2.159$ 和 $-1.527$，与上面指数 PH 模型的输出相同。）
+
+指数模型是 Weibull 模型的特例。我们继续缓解数据的例子，介绍更一般的 Weibull 模型，它把指数模型作为特例包含在内。在下一节中，我们还给出评价 Weibull（从而也评价指数）模型是否合适的图示方法。

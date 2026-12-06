@@ -1,0 +1,54 @@
+% 第 9 章延伸：取材自 Collett (2003) 第 11.4 节“多状态模型”。演示数据为 R survival::mgus2，数字由 code/collett_ch9.R 计算。
+\clearpage
+\extsection{多状态模型：竞争风险的推广}
+\label{sec:x9-multistate}
+普通生存分析可以看作一个两状态模型：研究对象从“存活”状态出发，以风险 $h(t)$ 转移到“死亡”状态。本章的竞争风险是它的一种推广：有多个不同的“死亡”状态（死因），
+每个死因对应一个转移风险。Collett 介绍了另一种同样常见的推广：把“存活”再细分为疾病自然进程中的几个阶段。
+
+以肿瘤切除术后的患者为例：术后既可能复发，也可能在未复发时死亡；复发后的死亡风险显然与未复发者不同，影响它的预后因素也可能不同。
+如果只以“死亡”为终点，就把这两类患者混在一起了。更合理的是下面的\term{三状态模型}{three-state model}，也叫\term{疾病—死亡模型}{illness--death model}：
+
+\begin{center}
+\begin{tikzpicture}[node distance=2.2cm and 4.2cm, >=Stealth,
+  st/.style={draw, rounded corners, minimum width=3.2cm, minimum height=0.9cm, align=center, font=\small}]
+  \node[st] (A) {存活，无复发};
+  \node[st, right=of A] (B) {存活，已复发};
+  \node[st, below=1.4cm of $(A)!0.5!(B)$] (D) {死亡};
+  \draw[->, thick] (A) -- node[above, font=\small] {$h_R(t)$} (B);
+  \draw[->, thick] (A) -- node[left, font=\small, xshift=-2pt] {$h_D(t)$} (D);
+  \draw[->, thick] (B) -- node[right, font=\small, xshift=2pt] {$h_{RD}(t)$} (D);
+\end{tikzpicture}
+\end{center}
+
+三个转移风险分别是：未复发时的死亡风险 $h_D(t)$、复发风险 $h_R(t)$、复发后的死亡风险 $h_{RD}(t)$。Hsieh 等（1983）证明，\textbf{每个转移都可以单独用一个 Cox 模型分析}：
+\begin{itemize}
+  \item $h_R(t)$：以复发为事件；未复发者无论是仍存活还是已死亡，都在其最后时间删失（死亡在这里是竞争事件，这正是本章方法 1 的做法）；
+  \item $h_D(t)$：以未复发时的死亡为事件；复发者在复发时刻删失；
+  \item $h_{RD}(t)$：只有已经复发的人才可能经历这一转移。若仍以入组为时间起点，某一时刻的风险集只包括\textbf{已经复发且仍存活}的人，
+        即每个人在复发时刻才“进入”风险集（延迟进入）。Collett 把这样的数据整理成“匹配病例—对照”的形式，用条件 logistic 回归来估计；
+        现在更方便的做法是用计数过程格式 $(\text{复发时间},\ \text{死亡或删失时间}]$ 直接拟合 Cox 模型，两者的似然相同。
+        另一种选择是“时钟重置”，以复发时刻为新的时间起点。
+\end{itemize}
+
+\begin{resultbox}[算例：MGUS 患者的疾病进展与死亡（R 中的 mgus2 数据）]
+1384 名意义未明的单克隆丙种球蛋白病（MGUS）患者中，115 人进展为浆细胞恶性肿瘤（PCM），963 人死亡（其中 103 人死于进展之后）。对三个转移分别拟合含年龄与性别的 Cox 模型：
+\begin{center}
+\small
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+转移 & 事件数 & 年龄每增 10 岁的 HR（95\% CI） & 男性的 HR（95\% CI）\\
+\midrule
+MGUS $\to$ PCM & 115 & 1.14（0.97, 1.34） & 0.98（0.67, 1.41）\\
+MGUS $\to$ 死亡 & 860 & 1.91（1.78, 2.05） & 1.48（1.29, 1.70）\\
+PCM $\to$ 死亡（延迟进入） & 103 & 1.52（1.16, 1.98） & 1.07（0.72, 1.60）\\
+PCM $\to$ 死亡（时钟重置） & 103 & 1.34（1.09, 1.65） & 1.17（0.78, 1.73）\\
+\bottomrule
+\end{tabular}
+\end{center}
+可以看到，年龄和性别对“未进展时死亡”的影响很强，对“进展为 PCM”的影响却很小；进展后的死亡又只与年龄有关。三个转移的预后因素确实不同，这正是要分别建模的理由。
+未进展者的粗死亡率约为每 100 人年 8.0，进展后高达 39.6。
+\end{resultbox}
+
+\paragraph{与第 6 章的联系。}也可以把“是否已进展”当作时依协变量 PCM$(t)$ 放进以死亡为终点的扩展 Cox 模型（第 6 章的心脏移植状态就是这样处理的）。
+本例中 PCM$(t)$ 的风险比为 5.01（95\% CI 4.03–6.23）。这相当于假定 $h_{RD}(t)$ 与 $h_D(t)$ 成比例、而且年龄和性别对两者的作用相同，比三个独立的模型约束更强。
+多状态模型的完整处理（如由各转移风险算出“某时刻处于各状态的概率”）超出了本讲义的范围，可参看 Andersen 与 Keiding 的综述，以及 R 的 \texttt{mstate} 包。

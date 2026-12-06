@@ -1,0 +1,610 @@
+% 第 2 章 (b)：IV 两组 log-rank；V 多组 log-rank；VI 替代检验；VII KM 置信区间；VIII 中位数置信区间；IX 小结
+\subsection{两组的 log-rank 检验}
+下面介绍如何评估两组或多组的 KM 曲线在统计上是否等价。本节只考虑两组。最常用的检验方法称为 log-rank 检验。
+
+当我们说两条 KM 曲线“统计上等价”时，意思是：基于某种在“总体意义上”比较两条曲线的检验程序，我们没有证据表明真实的（总体的）生存曲线不同。
+
+\begin{figure}[htbp]
+\centering
+\origfig[0.3]{c2_km_both_book}
+\caption{KM 曲线在统计上等价吗？（以缓解数据为例）}
+\label{fig:c2-equiv}
+\end{figure}
+
+log-rank 检验是一种大样本卡方检验，其检验准则是一个对所比较的 KM 曲线给出总体比较的统计量。
+这个（log-rank）统计量与其他各种卡方检验中使用的许多统计量一样，利用的是各结局类别上的\textbf{观察数与期望数}。
+log-rank 统计量的“类别”由所分析的整个数据集的各个有序失效时间来定义。
+
+\begin{keybox}
+卡方检验 \quad·\quad KM 曲线的总体比较 \quad·\quad 观察数对期望数 \quad·\quad 类别由有序失效时间定义
+\end{keybox}
+
+作为 log-rank 检验所需信息的一个例子，我们再次考虑 42 名白血病患者的缓解数据中治疗组（第 1 组）与安慰剂组（第 2 组）的比较。
+
+对整个数据集中的每个有序失效时间 $t_{(f)}$，我们分组列出在这个时间失效的人数 $m_{if}$（$i$ 为组别），以及在这个时间风险集中的人数 $n_{if}$（同样分组列出），见表~\ref{tab:c2-expanded} 的前几列。
+
+例如，在第 4 周，第 1 组没有人失效，第 2 组有 2 人失效。同样在第 4 周，第 1 组的风险集有 21 人，第 2 组的风险集有 16 人。
+
+类似地，在第 10 周，第 1 组有 1 人失效，第 2 组无人失效；两组的风险集分别有 15 人和 8 人。
+
+现在把前面的表扩展，加入每组在每个有序失效时间上的期望数以及“观察数减期望数”。每组期望数的公式为
+\begin{equation}
+e_{1f}=\left(\frac{n_{1f}}{n_{1f}+n_{2f}}\right)\times(m_{1f}+m_{2f}),\qquad
+e_{2f}=\left(\frac{n_{2f}}{n_{1f}+n_{2f}}\right)\times(m_{1f}+m_{2f}).
+\label{eq:c2-expected}
+\end{equation}
+对第 1 组，这个公式把时间 $f$ 的期望数 $e_{1f}$ 计算为：时间 $f$ 时两组处于风险的总人数中第 1 组所占的比例 $n_{1f}/(n_{1f}+n_{2f})$，
+乘以这一时间两组的失效总数 $(m_{1f}+m_{2f})$。第 2 组的 $e_{2f}$ 计算方式相同。
+
+\begin{table}[htbp]
+\centering
+\caption{log-rank 检验的扩展表（缓解数据；末列为补充的方差分量）}
+\label{tab:c2-expanded}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}c c cc cc cc cc cc c@{}}
+\toprule
+ & & \multicolumn{2}{c}{失效数} & \multicolumn{2}{c}{风险集人数} & \multicolumn{4}{c}{期望数} & \multicolumn{2}{c}{观察数$-$期望数} & 方差分量\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-10}\cmidrule(lr){11-12}
+$f$ & $t_{(f)}$ & $m_{1f}$ & $m_{2f}$ & $n_{1f}$ & $n_{2f}$ & \multicolumn{2}{c}{$e_{1f}$} & \multicolumn{2}{c}{$e_{2f}$} & $m_{1f}-e_{1f}$ & $m_{2f}-e_{2f}$ & $v_f$\\
+\midrule
+1 & 1 & 0 & 2 & 21 & 21 & $(21/42)\times2$ & 1.00 & $(21/42)\times2$ & 1.00 & $-1.00$ & 1.00 & 0.4878\\
+2 & 2 & 0 & 2 & 21 & 19 & $(21/40)\times2$ & 1.05 & $(19/40)\times2$ & 0.95 & $-1.05$ & 1.05 & 0.4860\\
+3 & 3 & 0 & 1 & 21 & 17 & $(21/38)\times1$ & 0.55 & $(17/38)\times1$ & 0.45 & $-0.55$ & 0.55 & 0.2472\\
+4 & 4 & 0 & 2 & 21 & 16 & $(21/37)\times2$ & 1.14 & $(16/37)\times2$ & 0.86 & $-1.14$ & 1.14 & 0.4772\\
+5 & 5 & 0 & 2 & 21 & 14 & $(21/35)\times2$ & 1.20 & $(14/35)\times2$ & 0.80 & $-1.20$ & 1.20 & 0.4659\\
+6 & 6 & 3 & 0 & 21 & 12 & $(21/33)\times3$ & 1.91 & $(12/33)\times3$ & 1.09 & 1.09 & $-1.09$ & 0.6508\\
+7 & 7 & 1 & 0 & 17 & 12 & $(17/29)\times1$ & 0.59 & $(12/29)\times1$ & 0.41 & 0.41 & $-0.41$ & 0.2426\\
+8 & 8 & 0 & 4 & 16 & 12 & $(16/28)\times4$ & 2.29 & $(12/28)\times4$ & 1.71 & $-2.29$ & 2.29 & 0.8707\\
+9 & 10 & 1 & 0 & 15 & 8 & $(15/23)\times1$ & 0.65 & $(8/23)\times1$ & 0.35 & 0.35 & $-0.35$ & 0.2268\\
+10 & 11 & 0 & 2 & 13 & 8 & $(13/21)\times2$ & 1.24 & $(8/21)\times2$ & 0.76 & $-1.24$ & 1.24 & 0.4481\\
+11 & 12 & 0 & 2 & 12 & 6 & $(12/18)\times2$ & 1.33 & $(6/18)\times2$ & 0.67 & $-1.33$ & 1.33 & 0.4183\\
+12 & 13 & 1 & 0 & 12 & 4 & $(12/16)\times1$ & 0.75 & $(4/16)\times1$ & 0.25 & 0.25 & $-0.25$ & 0.1875\\
+13 & 15 & 0 & 1 & 11 & 4 & $(11/15)\times1$ & 0.73 & $(4/15)\times1$ & 0.27 & $-0.73$ & 0.73 & 0.1956\\
+14 & 16 & 1 & 0 & 11 & 3 & $(11/14)\times1$ & 0.79 & $(3/14)\times1$ & 0.21 & 0.21 & $-0.21$ & 0.1684\\
+15 & 17 & 0 & 1 & 10 & 3 & $(10/13)\times1$ & 0.77 & $(3/13)\times1$ & 0.23 & $-0.77$ & 0.77 & 0.1775\\
+16 & 22 & 1 & 1 & 7 & 2 & $(7/9)\times2$ & 1.56 & $(2/9)\times2$ & 0.44 & $-0.56$ & 0.56 & 0.3025\\
+17 & 23 & 1 & 1 & 6 & 1 & $(6/7)\times2$ & 1.71 & $(1/7)\times2$ & 0.29 & $-0.71$ & 0.71 & 0.2041\\
+\midrule
+\multicolumn{2}{@{}l}{合计} & 9 & 21 & & & & 19.25 & & 10.75 & $-10.25$ & 10.25 & 6.2570\\
+\bottomrule
+\end{tabular}
+\TableNote{合计行为精确值求和（19.2505 与 10.7495）；正文沿用逐行四舍五入后的 19.26、10.74 与 $\pm$10.26。末列 $v_f$ 是式~\eqref{eq:c2-var} 中每个失效时间的方差分量，补充列出以便读者核对。}
+\end{table}
+
+比较两组时，log-rank 检验统计量是用其中一组在所有失效时间上“观察数减期望数”的和构成的：
+\begin{equation}
+O_i-E_i=\sum_{f=1}^{k}(m_{if}-e_{if}),\qquad i=1,2 .
+\label{eq:c2-OE}
+\end{equation}
+在本例中，这个和对第 1 组为 $-10.26$，对第 2 组为 $10.26$。我们用第 2 组的值来做检验，但可以看到，除了负号之外，两组的差值是相同的。
+
+对两组的情形，log-rank 统计量的计算方法是：把某一组（比如第 2 组）的“观察数减期望数之和”的平方，除以这个和的方差：
+\begin{equation}
+\text{log-rank 统计量}=\frac{(O_2-E_2)^2}{\widehat{\Var}(O_2-E_2)} .
+\label{eq:c2-logrank}
+\end{equation}
+
+方差的估计式为
+\begin{equation}
+\widehat{\Var}(O_i-E_i)=\sum_{f}\frac{n_{1f}\,n_{2f}\,(m_{1f}+m_{2f})\,(n_{1f}+n_{2f}-m_{1f}-m_{2f})}{(n_{1f}+n_{2f})^2\,(n_{1f}+n_{2f}-1)},\qquad i=1,2 .
+\label{eq:c2-var}
+\end{equation}
+对两组而言，每组的方差公式都相同。这个方差公式用到每组在时间 $f$ 的风险集人数（$n_{if}$）和失效人数（$m_{if}$），求和遍及所有不同的失效时间。
+
+被检验的原假设是：两条生存曲线之间没有总体差异。在这个原假设下，log-rank 统计量近似服从自由度为 1 的卡方分布，
+因此可以从卡方分布表求出 log-rank 检验的 $P$ 值。
+
+\begin{notebox}[补充理解：log-rank 检验到底在比较什么？]
+在每个失效时间 $t_{(f)}$，把两组当前仍处于风险的人合在一起，就得到一个 $2\times2$ 表：
+\begin{center}
+\small
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+ & 在 $t_{(f)}$ 失效 & 未失效 & 处于风险\\
+\midrule
+第 1 组 & $m_{1f}$ & $n_{1f}-m_{1f}$ & $n_{1f}$\\
+第 2 组 & $m_{2f}$ & $n_{2f}-m_{2f}$ & $n_{2f}$\\
+合计 & $m_f$ & $n_f-m_f$ & $n_f$\\
+\bottomrule
+\end{tabular}
+\end{center}
+如果两组风险相同（$H_0$），那么这一刻的 $m_f$ 个失效“应当”按处于风险的人数比例分给两组，这就是式~\eqref{eq:c2-expected} 的期望数；
+而式~\eqref{eq:c2-var} 的每一项正是这个 $2\times2$ 表在边际固定时 $m_{2f}$ 的\textbf{超几何分布方差}。
+log-rank 检验就是把 17 张这样的 $2\times 2$ 表叠起来做一次 Mantel--Haenszel 检验。
+
+图~\ref{fig:c2-oe} 把这个过程画了出来：安慰剂组在几乎每个失效时间都“失效得比期望多”，$O_2-E_2$ 一路累积到 10.25。
+只有在第 6、7、10、13、16 周（治疗组有人失效的时刻），累积值才略有回落。
+\end{notebox}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/c2_cumulative_oe}
+\caption{补充图：log-rank 检验的“观察 vs 期望”随时间累积（缓解数据，安慰剂组）}
+\label{fig:c2-oe}
+\end{figure}
+
+有多种计算机程序可以计算 log-rank 统计量。例如 Stata 软件包有一个名为 \texttt{sts test} 的命令，可以计算 Kaplan--Meier 曲线的描述性信息、
+log-rank 统计量，以及后面将要介绍的 log-rank 统计量的替代统计量。其他软件包（如 SAS 和 SPSS）也有给出类似结果的过程。
+本书后面的计算机附录对 Stata、SAS、SPSS 和 R 的过程与输出做了比较。
+
+对缓解数据，用 Stata 的 \texttt{sts test} 过程得到的（经编辑的）输出如下。log-rank 统计量为 16.79，相应的 $P$ 值保留三位小数为 0。
+这个 $P$ 值表明应当拒绝原假设。因此可以得出结论：治疗组与安慰剂组的 KM 生存曲线有显著差异。
+
+\begin{center}
+\small
+\begin{tabular}{@{}c S[table-format=2] S[table-format=2.2]@{}}
+\toprule
+组别 & {观察事件数} & {期望事件数}\\
+\midrule
+1 & 9 & 19.25\\
+2 & 21 & 10.75\\
+\midrule
+合计 & 30 & 30.00\\
+\bottomrule
+\end{tabular}\\[3pt]
+{\small Log rank $=\chi^2(1)=16.79$，\quad $P=\Pr>\chi^2=0.000$}
+\end{center}
+
+虽然用计算机算 log-rank 统计量最方便，这里还是给出一些计算细节。前面已经算得 $O_2-E_2=10.26$。
+由上面的方差公式算得 $O_2-E_2$ 的估计方差为 6.2685。将 10.26 平方再除以 6.2685，得到 log-rank 统计量 16.793，与计算机输出一致：
+\[
+\text{log-rank 统计量}=\frac{(O_2-E_2)^2}{\widehat{\Var}(O_2-E_2)}=\frac{(10.26)^2}{6.2685}=16.793 .
+\]
+
+\begin{notebox}[补充：关于方差 6.2685]
+按式~\eqref{eq:c2-var} 用原始数据精确求和（表~\ref{tab:c2-expanded} 末列），$\widehat{\Var}(O_2-E_2)=6.2570$，
+配合精确的 $O_2-E_2=10.2505$，得 $10.2505^2/6.2570=16.793$，结论相同。
+上文的 6.2685 与四舍五入后的 10.26 恰好也给出 16.79，读者自行验算时不必为第三位小数的出入困扰。
+\end{notebox}
+
+log-rank 统计量也可以用每组的观察数和期望数近似计算，而无需计算方差公式。这个近似公式是经典卡方形式：对所比较的每一组，
+把“观察数减期望数”的平方除以期望数，然后求和：
+\begin{equation}
+X^2=\sum_{i=1}^{\#\text{组数}}\frac{(O_i-E_i)^2}{E_i}.
+\label{eq:c2-approx}
+\end{equation}
+对缓解数据，第 1、2 组的期望数分别为 19.26 和 10.74，得到的卡方值为
+\[
+X^2=\frac{(-10.26)^2}{19.26}+\frac{(10.26)^2}{10.74}=15.276,
+\]
+比 log-rank 统计量 16.793 略小。
+
+\begin{notebox}[补充理解：近似公式为什么偏小？]
+可以证明 $\sum_i (O_i-E_i)^2/E_i\le (O_2-E_2)^2/\widehat{\Var}(O_2-E_2)$，即近似公式总是\textbf{保守}的（偏小，更不容易拒绝 $H_0$）。
+原因是 $E_i$ 作为分母时把每个失效时间的贡献当成了泊松方差，而真实的超几何方差还会扣掉“同一时刻另一组也可能失效”的部分。
+既然现代软件都能直接给出精确的 log-rank 统计量，近似公式只在手算时有用。
+\end{notebox}
+
+% ------------------------------------------------------------------
+\subsection{多组的 log-rank 检验}
+log-rank 检验也可以用来比较三条或更多条生存曲线。在这种更一般的情形下，原假设是\textbf{所有生存曲线都相同}。
+
+虽然多于两组时仍可以用同样的表格格式进行计算，但检验统计量在数学上更复杂，既涉及各组“观察数减期望数之和”的方差，也涉及它们之间的协方差。
+用矩阵可以给出一个简便的数学公式，我们在本章末的附录中为感兴趣的读者给出这个矩阵公式。
+
+我们不再进一步介绍 log-rank 统计量的计算细节，因为计算机程序可以很容易地从基本数据文件完成计算。下面我们用一个多于两组的数据来说明这个检验的使用。
+
+如果所比较的组数为 $G\ (\ge 2)$，那么 log-rank 统计量在大样本下近似服从自由度为 $G-1$ 的卡方分布。因此要用相应自由度的卡方表来判断显著性。
+
+前面介绍的只涉及观察数和期望数、不需要计算方差或协方差的近似公式~\eqref{eq:c2-approx}，在比较多于两组时同样可以使用。
+不过从实际出发，只要有计算机程序能算出精确的 log-rank 统计量，就不需要使用这个近似公式。
+
+\paragraph{例：退伍军人管理局肺癌试验。}下面举一个例子说明用 log-rank 统计量比较多于两组的情形。
+
+数据集 vets.dat 是退伍军人管理局（Veteran's Administration）肺癌试验中 137 名患者以天计的生存时间，引自 Kalbfleisch 和 Prentice 的教材
+（\emph{The Statistical Analysis of Survival Time Data}, John Wiley, pp.\,223--224, 1980）。全部变量见表~\ref{tab:c2-vets}。失效状态由状态变量（第 11 列）定义。
+
+\begin{table}[htbp]
+\centering
+\caption{vets.dat 的变量（$n=137$，生存时间以天计）}
+\label{tab:c2-vets}
+\small
+\begin{tabular}{@{}c l@{}}
+\toprule
+列 & 变量\\
+\midrule
+1 & 治疗（标准＝1，试验＝2）\\
+2 & 细胞类型 1（大细胞 large＝1，其他＝0）\\
+3 & 细胞类型 2（腺癌 adeno＝1，其他＝0）\\
+4 & 细胞类型 3（小细胞 small＝1，其他＝0）\\
+5 & 细胞类型 4（鳞癌 squamous＝1，其他＝0）\\
+6 & 生存时间（天）\\
+7 & 表现状态（performance status，0＝最差 \ldots\ 100＝最好）\\
+8 & 病程（月）\\
+9 & 年龄\\
+10 & 既往治疗（无＝0，有＝1）\\
+11 & 状态（0＝删失，1＝死亡）\\
+\bottomrule
+\end{tabular}
+\TableNote{同一数据集在 R 中即 \texttt{survival::veteran}，其中 \texttt{karno} 即表现状态。本讲义的补充图均用它重算。}
+\end{table}
+
+在所列变量中，我们现在关注表现状态变量（第 7 列）。这是一个连续变量，所以在求 KM 曲线和做 log-rank 检验之前，需要先把它分类。
+
+如果对表现状态变量取 0–59、60–74 和 75–100 三个类别，就得到三组，人数分别为 52、50 和 35。
+
+三组的 KM 曲线见图~\ref{fig:c2-vets}。注意这些曲线看上去差别相当大。log-rank 统计量给出了这一差异的显著性检验。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.34\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c2_vets_ps_book}
+\caption{原图（Stata 输出）}
+\end{subfigure}\hfill
+\begin{subfigure}{0.62\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/c2_vets_ps}
+\caption{用 R 的 veteran 数据重绘（颜色由浅到深＝表现状态由差到好）}
+\end{subfigure}
+\caption{vets 数据：三个表现状态组的 KM 曲线}
+\label{fig:c2-vets}
+\end{figure}
+
+下面是用 Stata 软件包得到的三条 KM 曲线的描述性信息与 log-rank 检验结果（经编辑）：
+
+\begin{center}
+\small
+\begin{tabular}{@{}c c c S[table-format=2] S[table-format=3.2]@{}}
+\toprule
+组别 & 表现状态 & 人数 & {观察事件数} & {期望事件数}\\
+\midrule
+1 & 0–59 & 52 & 50 & 26.30\\
+2 & 60–74 & 50 & 47 & 55.17\\
+3 & 75–100 & 35 & 31 & 46.53\\
+\midrule
+合计 & & 137 & 128 & 128.00\\
+\bottomrule
+\end{tabular}\\[3pt]
+{\small Log rank $=\chi^2(2)=29.18$，\quad $P=\Pr>\chi^2=0.0000$\\ $G=3$ 组，$df=G-1=2$}
+\end{center}
+
+由于这里比较的是三组，$G=3$，log-rank 检验的自由度为 $G-1=2$。算得 log-rank 统计量为 29.181，$P$ 值保留三位小数为 0。
+因此 log-rank 检验的结论是：三个表现状态组的生存曲线之间有高度显著的差异。
+
+% ------------------------------------------------------------------
+\subsection{log-rank 检验的替代方法}
+Stata、SAS、SPSS 和 R 提供了若干 log-rank 检验的替代方法，用来检验两条或多条生存曲线等价的假设。
+本节介绍 Wilcoxon 检验、Tarone--Ware 检验、Peto 检验和 Flemington--Harrington 检验。这些检验都是 log-rank 检验的变体，在 Stata 中很容易实现。
+
+为了说明这些检验的区别，回忆 log-rank 检验用每组的“观察数减期望数”之和 $O-E$ 构成检验统计量：
+$O_i-E_i=\sum_f(m_{if}-e_{if})$，其中 $i$ 为组号，$f$ 为第 $f$ 个失效时间。这个简单求和在合并各组观察数减期望数时，给每个失效时间相同的权重——即 1。
+
+Wilcoxon、Tarone--Ware、Peto 和 Flemington--Harrington 检验统计量都是 log-rank 检验统计量的变体，
+它们在第 $f$ 个失效时间施加不同的权重得到。两组时的检验统计量为
+\begin{equation}
+\frac{\Bigl(\sum_f w(t_{(f)})\,(m_{if}-e_{if})\Bigr)^2}{\widehat{\Var}\Bigl(\sum_f w(t_{(f)})\,(m_{if}-e_{if})\Bigr)},\qquad i=1,2,
+\label{eq:c2-weighted}
+\end{equation}
+其中 $w(t_{(f)})$ 是第 $f$ 个失效时间的权重。
+
+\begin{table}[htbp]
+\centering
+\caption{各种检验统计量所用的权重}
+\label{tab:c2-weights}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+检验统计量 & 权重 $w(t_{(f)})$ & 侧重\\
+\midrule
+Log-rank & 1 & 各时间等权；后期相对更重\\
+Wilcoxon & $n_f$ & 前期（风险人数多时）\\
+Tarone--Ware & $\sqrt{n_f}$ & 介于两者之间，偏前期\\
+Peto & $\tilde s(t_{(f)})$ & 前期\\
+Flemington--Harrington & $\Shat(t_{(f-1)})^{p}\,[1-\Shat(t_{(f-1)})]^{q}$ & 由 $p,q$ 决定\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Wilcoxon 检验}（在 SPSS 中称为 Breslow 检验）在时间 $t_{(f)}$ 用所有组合计的风险人数 $n_f$ 给“观察数减期望数”加权。
+因此 Wilcoxon 检验更重视生存曲线开始部分的信息——那时风险人数多——使早期的失效比后期的失效获得更大权重。
+如果要评估治疗对生存的效应是否在用药早期最强、随时间推移逐渐减弱，就可以使用这种加权方式。
+
+\textbf{Tarone--Ware 检验}统计量也给早期失效时间更大的权重，它用风险人数的平方根 $\sqrt{n_f}$ 给时间 $t_{(f)}$ 的“观察数减期望数”加权。
+\textbf{Peto 检验}用所有组合并计算的生存估计 $\tilde s(t_{(f)})$ 给第 $f$ 个失效时间加权。这个生存估计 $\tilde s(t_{(f)})$ 与 Kaplan--Meier 生存估计相似，但并不完全相等。
+\textbf{Flemington--Harrington 检验}用所有组合并的 Kaplan--Meier 生存估计 $\Shat(t)$ 来计算第 $f$ 个失效时间的权重
+$\Shat(t_{(f-1)})^{p}[1-\Shat(t_{(f-1)})]^{q}$。这些检验统计量的权重汇总于表~\ref{tab:c2-weights}。
+
+Flemington--Harrington 检验在权重选择上最灵活，因为 $p$ 和 $q$ 的值由用户给定。例如：
+\begin{itemize}
+  \item 若 $p=1,q=0$，则 $w(t)=\Shat(t_{(f-1)})$，在 $\Shat(t_{(f-1)})$ 接近 1 的早期生存时间给予更大权重；
+  \item 若 $p=0,q=1$，则 $w(t)=1-\Shat(t_{(f-1)})$，此时后期的生存时间获得更大权重；
+  \item 若 $p=0,q=0$，则 $w(t)=1$，Flemington--Harrington 检验退化为 log-rank 检验。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/c2_test_weights}
+\caption{补充图：缓解数据（两组合并）中各检验在每个失效时间上的相对权重。
+Wilcoxon、Tarone--Ware、Peto 的权重随时间下降（重视早期），FH(0,1) 的权重随时间上升（重视后期），log-rank 恒为 1。}
+\label{fig:c2-weights}
+\end{figure}
+
+表~\ref{tab:c2-alt-rem} 比较了用缓解数据检验治疗（相对于安慰剂）效应的各检验结果。log-rank 卡方统计量（本章前面也已给出）在这些检验中最高，为 16.79。
+$p=3$、$q=1$ 的 Flemington--Harrington（FH）检验得到的卡方值最低，为 8.99；不过在这种加权下，生存曲线的哪一部分得到最大权重并不一目了然。
+无论如何，所有检验结果都高度显著，得到拒绝原假设的相同结论。
+
+\begin{table}[htbp]
+\centering
+\caption{各检验结果的比较（右列为按 R 的定义复算）}
+\label{tab:c2-alt-rem}
+\begin{tabular}{@{}l S[table-format=2.2] l S[table-format=2.2]@{}}
+\toprule
+\multicolumn{4}{c}{缓解数据：检验治疗（RX）效应，自由度 1}\\
+\midrule
+检验 & {卡方} & $P$ 值 & {复算卡方}\\
+\midrule
+Log-rank & 16.79 & 0.0000 & 16.79\\
+Wilcoxon & 13.46 & 0.0002 & 13.46\\
+Tarone--Ware & 15.12 & 0.0001 & 15.12\\
+Peto & 14.08 & 0.0002 & 14.08\\
+FH ($p=3,q=1$) & 8.99 & 0.0027 & 9.42\\
+FH ($p=1,q=3$) & 12.26 & 0.0005 & 10.91\\
+\bottomrule
+\end{tabular}
+\TableNote{复算列用式~\eqref{eq:c2-weighted} 与合并 KM 估计 $\Shat(t_{(f-1)})$ 计算（与 R 的 \texttt{survdiff(rho=1)} 定义一致）；前四个检验复算结果相同，FH 检验因软件实现细节不同略有出入，结论不变。}
+\end{table}
+
+我们再比较上一节 vets 数据集中三水平表现状态变量的 log-rank 检验与 Wilcoxon 检验：Wilcoxon 检验的卡方值（46.10）高于 log-rank 检验（29.18）。
+相反，对缓解数据中的治疗（RX）效应，log-rank 检验的卡方值（16.79）高于 Wilcoxon 检验（13.46）。
+不过，对表现状态和治疗两个变量，Wilcoxon 检验和 log-rank 检验都高度显著。
+
+\begin{center}
+\small
+\begin{tabular}{@{}l c c @{\hspace{3em}} l c c@{}}
+\toprule
+\multicolumn{3}{c}{vets 数据：3 水平表现状态（$df=2$）} & \multicolumn{3}{c}{缓解数据：2 水平治疗（$df=1$）}\\
+\cmidrule(r{2.5em}){1-3}\cmidrule(l){4-6}
+检验 & 卡方 & $P$ 值 & 检验 & 卡方 & $P$ 值\\
+\midrule
+Log-rank & 29.18 & 0.0000 & Log-rank & 16.79 & 0.0000\\
+Wilcoxon & 46.10 & 0.0000 & Wilcoxon & 13.46 & 0.0002\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+比较生存曲线可以看出为什么三水平表现状态变量的 Wilcoxon 检验卡方值高于 log-rank 检验：所比较的三条曲线在随访早期相距最远，之后逐渐靠近
+（图~\ref{fig:c2-vets}）。相反，比较治疗的两条曲线则显示曲线随时间逐渐分开（图~\ref{fig:c2-km-both}）。
+
+\paragraph{如何选择检验。}一般而言，各种加权方式应当给出相似的结果，通常会导致是否拒绝原假设的相同决定。
+选择哪种加权的检验统计量（例如 log-rank 还是 Wilcoxon），取决于哪种检验被认为具有最大的统计功效，而功效又取决于人们认为原假设是以何种方式被违背的。
+
+如果有临床上的理由相信暴露的效应在生存函数的开始（或结束）阶段更明显，那么使用加权检验统计量是合理的。
+然而，应当\textbf{事先}决定使用哪种统计检验，而不是为了得到想要的 $P$ 值而四处“钓鱼”。为得到想要的结果而“钓鱼”可能导致偏倚。
+
+\begin{keybox}[要点：选择检验]
+不同加权的结果通常导致相似结论；最佳选择是功效最大的检验；功效取决于原假设被违背的方式；可能有临床理由选择某种加权；加权方式应当事先确定。
+\end{keybox}
+
+\begin{notebox}[补充理解：一句话记住各检验的“偏好”]
+log-rank 检验在两组风险\textbf{成比例}（即第 3 章的比例风险假定，曲线随时间逐渐分开）时功效最高；
+Wilcoxon 类检验在差异\textbf{集中于早期}、后来曲线靠拢时功效更高。
+所以图形先行：先看 KM 图是“越来越开”还是“先开后合”，再结合研究设计\textbf{在看数据之前}写进分析计划。
+若两条 KM 曲线\textbf{交叉}，所有这些检验的功效都可能很低，因为前后两段的 $O-E$ 正负抵消。
+\end{notebox}
+
+\paragraph{分层 log-rank 检验。}\term{分层 log-rank 检验}{stratified log-rank test}是 log-rank 检验的另一种变体。
+在这个检验中，各组的“观察数减期望数”$O-E$ 先在各层内分别计算，然后跨层求和。分层 log-rank 检验提供了一种在控制分层变量的情况下检验生存曲线是否等价的方法。
+下面用缓解数据给出分层 log-rank 检验的一个例子。
+
+表~\ref{tab:c2-strat} 是用 Stata 做治疗（RX）效应的分层 log-rank 检验的输出，分层变量是一个表示 log 白细胞计数低、中、高的三水平变量 LWBC3（分别编码为 1、2、3）。
+
+\begin{table}[htbp]
+\centering
+\caption{按 LWBC3 分层的 log-rank 检验（Stata 输出）}
+\label{tab:c2-strat}
+\small
+\begin{tabular}{@{}l c S[table-format=2] S[table-format=2.2]@{}}
+\toprule
+层 & rx & {观察事件数} & {期望事件数}\\
+\midrule
+\multirow{2}{*}{LWBC3＝1（低）} & 0 & 0 & 2.91\\
+ & 1 & 4 & 1.09\\
+\multirow{2}{*}{LWBC3＝2（中）} & 0 & 5 & 7.36\\
+ & 1 & 5 & 2.64\\
+\multirow{2}{*}{LWBC3＝3（高）} & 0 & 4 & 6.11\\
+ & 1 & 12 & 9.89\\
+\midrule
+\multirow{2}{*}{合计} & 0 & 9 & 16.38\\
+ & 1 & 21 & 13.62\\
+\bottomrule
+\end{tabular}
+\TableNote{这里沿用 anderson.dat 的编码：rx＝0 为（新）治疗组，rx＝1 为安慰剂组。分层结果：$\chi^2(1)=10.14$，$P=0.0014$。
+LWBC3 的分界与本章练习 2 相同：低 0–2.30（11 人），中 2.31–3.00（14 人），高 $>3.00$（17 人）；用 R 复算得 $\chi^2=10.1$。}
+\end{table}
+
+在 LWBC3 的每一层内，分别计算治疗组（RX＝0）和安慰剂组（RX＝1）的期望事件数。
+治疗组的期望事件总数为三层期望数之和：$2.91+7.36+6.11=16.38$；类似地，安慰剂组的期望事件总数为 $1.09+2.64+9.89=13.62$。
+相比之下，治疗组观察到 9 例、安慰剂组观察到 21 例，得到卡方值 10.14（自由度 1，对应两个治疗水平），相应 $P$ 值为 0.0014。
+
+回忆一下，在不控制 log 白细胞计数时，治疗效应的 log-rank 检验卡方值为 16.79，$P$ 值四舍五入为 0.0000。
+
+不分层与分层两种做法的唯一区别是：不分层时，每组的“观察数减期望数”在所有失效时间上求和；分层时，每组的“观察数减期望数”先在每层内对所有失效时间求和，再对所有层求和：
+\begin{equation}
+\text{不分层：}\ O_i-E_i=\sum_f(m_{if}-e_{if});\qquad
+\text{分层：}\ O_i-E_i=\sum_s\sum_f(m_{ifs}-e_{ifs}),
+\label{eq:c2-strat}
+\end{equation}
+其中 $i$ 为组号，$f$ 为第 $f$ 个失效时间，$s$ 为层号。无论哪种做法，原假设下的零分布都是自由度为 $G-1$ 的卡方分布，其中 $G$ 是所比较的组数（不是层数）。
+
+分层方法也可以应用于 log-rank 检验的任何加权变体（例如 Wilcoxon）。分层方法的一个局限是每层内的样本量会减小。对缓解数据集来说这个问题尤其突出，因为它的样本量本来就小。
+
+我们已经说明了如何用分层 log-rank 检验在控制 log 白细胞计数的情况下检验治疗效应。下一章将说明如何用建模方法在同时控制其他协变量的情况下检验一个预测变量的关联。
+
+\begin{notebox}[补充理解：分层后卡方从 16.79 降到 10.14 说明什么？]
+第 1 章已经发现安慰剂组的 log WBC 偏高（图~\ref{fig:c1-logwbc}），而 log WBC 本身就强烈影响预后
+（本章练习 2 中三个 log WBC 组的 log-rank 卡方高达 26.39）。分层后，比较只在“log WBC 相近的人”之间进行，
+治疗组在每层内的 O$-$E 仍然为负（低层 $0-2.91$、中层 $5-7.36$、高层 $4-6.11$），说明治疗效应在每一层都存在，
+但幅度比不分层时小——一部分“治疗效应”原来是 log WBC 的混杂。这与第 3 章 Cox 模型调整 log WBC 后的结论一致。
+\end{notebox}
+
+% ------------------------------------------------------------------
+\subsection{KM 曲线的置信区间}
+下面介绍如何计算估计的 Kaplan--Meier 曲线的（95\%）置信区间（CI）。
+
+随访期间任一时间点上估计的 KM 概率，其 95\% CI 具有如下一般的大样本形式：
+\begin{equation}
+\Shat_{\mathrm{KM}}(t)\pm 1.96\sqrt{\widehat{\Var}\bigl[\Shat_{\mathrm{KM}}(t)\bigr]},
+\label{eq:c2-ci}
+\end{equation}
+其中 $\Shat_{\mathrm{KM}}(t)$ 是时间 $t$ 的 KM 生存估计，$\widehat{\Var}[\Shat_{\mathrm{KM}}(t)]$ 是它的方差。计算这个方差最常用的方法是 \term{Greenwood 公式}{Greenwood's formula}：
+\begin{equation}
+\widehat{\Var}\bigl[\Shat_{\mathrm{KM}}(t)\bigr]=\bigl(\Shat_{\mathrm{KM}}(t)\bigr)^2\sum_{f:\,t_{(f)}\le t}\frac{m_f}{n_f(n_f-m_f)},
+\label{eq:c2-greenwood}
+\end{equation}
+其中 $t_{(f)}$＝第 $f$ 个有序失效时间，$m_f$＝在 $t_{(f)}$ 失效的人数，$n_f$＝在 $t_{(f)}$ 风险集中的人数。
+
+Greenwood 公式中的求和部分，本质上是在每个失效时间 $t_{(f)}$ 之前（含）的各失效时间上，对条件失效风险的一个加权（权重为 $1/n_f$）累计：
+\[
+\frac{m_f}{n_f(n_f-m_f)}=\underbrace{\frac{1}{n_f}}_{\text{权重}}\times\underbrace{\frac{m_f/n_f}{(n_f-m_f)/n_f}}_{\text{条件风险}/\Pr[T>t_{(f)}\mid T\ge t_{(f)}]}.
+\]
+因此方差公式给出的是：每个事件时间上 KM 坐标的平方，乘以到时间 $t$ 为止累计的风险估计。
+
+我们用前面描述的缓解时间数据的治疗组（第 1 组）来说明 Greenwood 方差的计算，计算格式见表~\ref{tab:c2-greenwood}。
+
+\begin{table}[htbp]
+\centering
+\caption{第 1 组（治疗）的 Greenwood 方差与 95\% CI（CI 列为补充）}
+\label{tab:c2-greenwood}
+\small
+\begin{tabular}{@{}c c c S[table-format=1.4] S[table-format=1.4] S[table-format=1.3] S[table-format=1.4] c@{}}
+\toprule
+$t$ & $n$ & $m$ & {$\dfrac{m}{n(n-m)}$} & {$\sum\dfrac{m}{n(n-m)}$} & {$\Shat(t)$} & {$\widehat{\Var}[\Shat(t)]$} & 95\% CI\\
+\midrule
+0 & 21 & 0 & 0 & 0 & 1 & 0 & —\\
+6 & 21 & 3 & 0.0079 & 0.0079 & 0.857 & 0.0058 & (0.707, 1.000)\\
+7 & 17 & 1 & 0.0037 & 0.0116 & 0.807 & 0.0076 & (0.636, 0.977)\\
+10 & 15 & 1 & 0.0048 & 0.0164 & 0.753 & 0.0093 & (0.564, 0.942)\\
+13 & 12 & 1 & 0.0076 & 0.0240 & 0.690 & 0.0114 & (0.481, 0.900)\\
+16 & 11 & 1 & 0.0091 & 0.0330 & 0.628 & 0.0130 & (0.404, 0.851)\\
+22 & 7 & 1 & 0.0238 & 0.0569 & 0.538 & 0.0164 & (0.286, 0.789)\\
+23 & 6 & 1 & 0.0333 & 0.0902 & 0.448 & 0.0181 & (0.184, 0.712)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+在第 6 周，生存函数的估计值为 0.857。第 6 周有 3 个事件、21 名患者处于风险。因此 $m_f/[n_f(n_f-m_f)]=3/(21\times18)=0.0079$。
+由于这是求和中唯一的分量，方差为 $0.0079\times0.857^2=0.0058$。相应的 95\% 置信区间为
+\[
+0.857\pm1.96\sqrt{(0.857)^2(0.0079)}=0.857\pm0.149=(0.708,\ 1.006)\ \to\ \text{上限修正为 }1 .
+\]
+
+在第 10 周，生存函数的估计值为 0.753。第 10 周有 1 个事件、15 名患者处于风险。因此 $m_f/[n_f(n_f-m_f)]=1/(15\times14)=0.0048$。
+
+此前还有两个风险分量：第 6 周的 0.0079 和第 7 周的 0.0037，三者之和为 0.0164。于是第 10 周的方差为 $0.0164\times0.753^2=0.0093$。
+
+第 10 周患者比例的 95\% CI 为
+\[
+0.753\pm1.96\sqrt{0.0093}=(0.564,\ 0.942).
+\]
+注意，由于方差只在事件时间上有定义，在第 11 周和第 12 周 95\% 置信区间保持不变（这两个时间没有事件发生）。
+
+图~\ref{fig:c2-ci} 给出缓解时间数据第 1 组（治疗）与第 2 组（安慰剂）的 KM 曲线及其相应的 95\% 置信区间。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.4\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c2_ci_book}
+\caption{原图（SAS 输出，纵轴为百分比）}
+\end{subfigure}\hfill
+\begin{subfigure}{0.56\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/c2_km_ci}
+\caption{按 Greenwood 公式与式~\eqref{eq:c2-ci} 重绘（阴影为逐点 95\% CI）}
+\end{subfigure}
+\caption{缓解数据两组的 KM 曲线及 95\% 置信区间}
+\label{fig:c2-ci}
+\end{figure}
+
+\begin{notebox}[补充理解：Greenwood 公式的直观来源与“线性 CI”的缺点]
+\begin{itemize}
+  \item \textbf{来源}：$\ln\Shat(t)=\sum\ln(1-m_f/n_f)$ 是若干项之和；每一项可以看作二项比例 $\hat p_f=(n_f-m_f)/n_f$ 的对数，
+        用 delta 方法得 $\Var(\ln\hat p_f)\approx\frac{m_f}{n_f(n_f-m_f)}$；各项近似独立，相加后再用一次 delta 方法回到 $\Shat$，乘上 $\Shat^2$，就是式~\eqref{eq:c2-greenwood}。
+  \item \textbf{缺点}：式~\eqref{eq:c2-ci} 的线性 CI 可能超出 $[0,1]$（如第 6 周的上限 1.006），尾部人数少时尤其不可靠。
+        R 的 \texttt{survfit} 默认使用 \texttt{conf.type="log"}（在 $\ln\Shat$ 尺度上构造再取指数），Stata 和 SAS 默认使用 log-log 变换，
+        得到的区间总落在 $[0,1]$ 内、且不对称。所以不同软件给出的 CI 会略有不同，这是正常的。
+\end{itemize}
+\end{notebox}
+
+% ------------------------------------------------------------------
+\subsection{中位生存时间的置信区间}
+再次回到缓解时间数据集，考虑安慰剂组缓解时间中位数的 95\% CI 的计算。
+回忆这一组的中位生存时间为 8 周。
+
+Brookmeyer 和 Crowley（1982）提出了一种计算中位生存时间 CI 的简单方法。其依据是：在真实（未知）中位数 $M$ 处，生存曲线的标准化函数的平方渐近服从 $\chi^2$ 分布：
+\begin{equation}
+\frac{\bigl(\Shat_{\mathrm{KM}}(M)-0.5\bigr)^2}{\widehat{\Var}\bigl[\Shat_{\mathrm{KM}}(M)\bigr]}\ \sim\ \chi^2_1,
+\label{eq:c2-bc}
+\end{equation}
+其中 $M$＝真实（未知）的中位生存时间，即 $S_{\mathrm{KM}}(M)=0.5$；$\Shat_{\mathrm{KM}}(M)$＝在真实中位生存时间处由 KM 曲线估计的生存概率；
+$\widehat{\Var}[\Shat_{\mathrm{KM}}(M)]$ 用 Greenwood 公式计算。
+
+利用上述关于标准化生存曲线的结果，中位生存时间 95\% CI 的一般公式由如下不等式给出：
+\begin{equation}
+\bigl(\Shat_{\mathrm{KM}}(t)-0.5\bigr)^2<3.84\,\widehat{\Var}\bigl[\Shat_{\mathrm{KM}}(t)\bigr].
+\label{eq:c2-bc-ineq}
+\end{equation}
+使不等式成立的那些时间是真实中位数的可信取值，其上下边界就是中位数 95\% CI 的上、下限。下边界可能是 0，上边界不一定总存在。
+
+对缓解时间数据，8 周中位数的 CI 计算见表~\ref{tab:c2-median-ci}。由于 CI 公式中的不等式在 $t=4$ 周到 8 周的范围内成立，得到的 95\% CI 为 (4, 8)。
+
+\begin{table}[htbp]
+\centering
+\caption{安慰剂组中位生存时间 95\% CI 的计算}
+\label{tab:c2-median-ci}
+\small
+\begin{tabular}{@{}c S[table-format=1.2] S[table-format=1.3] S[table-format=1.3] c@{}}
+\toprule
+$t_{(i)}$ & {$\Shat(t)$} & {$(\Shat(t)-0.5)^2$} & {$3.84\,\widehat{\Var}[\Shat(t)]$} & 不等式成立？\\
+\midrule
+0 & 1 & 0.250 & 0 & 否\\
+1 & 0.90 & 0.160 & 0.016 & 否\\
+2 & 0.81 & 0.096 & 0.028 & 否\\
+3 & 0.76 & 0.068 & 0.033 & 否\\
+4 & 0.67 & 0.029 & 0.041 & \textbf{是}\\
+5 & 0.57 & 0.005 & 0.045 & \textbf{是}\\
+8 & 0.38 & 0.014 & 0.044 & \textbf{是}\\
+11 & 0.29 & 0.044 & 0.038 & 否\\
+12 & 0.19 & 0.096 & 0.028 & 否\\
+15 & 0.14 & 0.130 & 0.022 & 否\\
+17 & 0.10 & 0.160 & 0.016 & 否\\
+22 & 0.05 & 0.203 & 0.008 & 否\\
+23 & 0.00 & 0.250 & 0 & 否\\
+\bottomrule
+\end{tabular}
+\TableNote{例如第 2 周：$0.096>0.028$，不等式不成立；第 5 周：$0.005<0.045$，不等式成立。}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/c2_median_ci}
+\caption{补充图：表~\ref{tab:c2-median-ci} 的图示。灰色圆点低于蓝色方块的时间点（红圈）满足不等式~\eqref{eq:c2-bc-ineq}，它们构成中位数的 95\% CI。}
+\label{fig:c2-median-ci}
+\end{figure}
+
+Brookmeyer 和 Crowley（B\&C）提醒，这些估计的上限应当加以调整以反映删失。他们建议报告半开区间，即把区间延伸到满足不等式的事件之后的下一个事件（但不含该事件）；
+有些软件包（例如 SAS、R）已经采纳了这一建议。
+
+在本例中，SAS 输出给出的中位生存时间 95\% CI 为 (4, 11)，上限已延伸到 8 周之后，但不包括第 11 周的事件。
+
+\begin{notebox}[补充理解：不同软件的中位数 CI]
+用 R 的默认设置 \texttt{survfit(Surv(t,d)\textasciitilde rx)}，安慰剂组中位数的 95\% CI 显示为 (4, 12)，治疗组为 (16, NA)。
+这里的“NA”表示上限不存在：治疗组的 $\Shat(t)$ 到研究结束都没有低到足以让上限确定。
+不同软件在方差变换（plain/log/log-log）和上限延伸规则上的差别，会导致 (4, 8)、(4, 11)、(4, 12) 这样的不同结果；
+报告时注明所用软件与方法即可。
+\end{notebox}
+
+% ------------------------------------------------------------------
+\subsection{小结}
+现在简要总结本讲解。首先，我们介绍了如何用 Kaplan--Meier（KM）方法估计并绘制生存曲线。
+
+为了计算 KM 曲线，必须构造一个把失效时间从小到大排列的数据格式。对每个有序失效时间，用乘积极限公式~\eqref{eq:c2-km-product} 计算估计的生存概率。
+或者，这个估计也可以用前一个失效时间的生存估计乘以存活超过当前失效时间的条件概率来计算（式~\eqref{eq:c2-km-recursive}）。
+
+比较生存曲线时，log-rank 检验对“各组有共同生存曲线”的原假设给出统计检验。对两组而言，log-rank 统计量建立在某一组的“观察数减期望数”之和及其方差估计之上。
+对多组而言，由于 log-rank 公式在数学上更复杂，应当始终使用计算机。在大样本下，检验统计量近似服从自由度为 $G-1$ 的卡方分布，$G$ 为所比较的组数。
+
+KM 曲线的大样本置信区间可以基于 Greenwood 公式~\eqref{eq:c2-greenwood} 计算，95\% 置信区间的表达式见式~\eqref{eq:c2-ci}。
+
+KM 曲线中位数的大样本置信区间也可以用不等式~\eqref{eq:c2-bc-ineq} 计算：使不等式成立的 $t$ 的上下边界给出 95\% 置信限。
+
+本讲解到此结束。读者可以用后面的详细提纲复习本讲解，然后做练习和测验。
+
+第 3 章介绍 \textbf{Cox 比例风险（PH）模型}，它是同时考虑多个解释变量来估计生存曲线时最常用的数学建模方法。

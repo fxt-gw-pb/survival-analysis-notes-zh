@@ -1,0 +1,99 @@
+% !TeX program = xelatex
+% 生存分析自学教程（中文译注版）——Kleinbaum & Klein (2012) 第 1–10 章，附取材自 Collett (2003) 的延伸
+% 构建：python3 build.py --preview
+\AddToHook{package/projlib-language/before}{\RequirePackage{fvextra}}
+\documentclass[11pt,a4paper,plain,CN,colored-proof=false,
+  load-custom-latin-font-file=pku-font-latin.tex,
+  load-custom-math-font-file=pku-font-math.tex,
+  load-custom-cjk-font-file=pku-font-cjk.tex]{einfart}
+\input{settings}
+\renewcommand{\PKUDocumentType}{notes}
+\renewcommand{\PKUShortTitle}{生存分析自学教程（中文译注版）}
+\renewcommand{\PKUSubtitle}{译自 D.\,G.~Kleinbaum \& M.~Klein, \emph{Survival Analysis: A Self-Learning Text}, 3rd ed.\ (Springer, 2012)\quad 第 1–10 章；延伸部分取材自 Collett (2003)}
+\usepackage{pku-notes}
+
+% ---- 本书专用的版式补充（放在主题之后，只做结构性调整） ----
+\usepackage{tikz}
+\usepackage{multirow}
+\usepackage{colortbl} % 表中个别行的浅灰底色（第 8 章）
+\usetikzlibrary{decorations.pathreplacing,arrows.meta,positioning,calc}
+% 一“章”用 \section，小节 I, II, ... 用 \subsection。
+\titleformat{\section}
+  {\centering\sffamily\bfseries\LARGE\color{black}}
+  {第\,\thesection\,章}{1em}{#1}
+\titlespacing*{\section}{0pt}{0.5\baselineskip}{1.2\baselineskip}
+\renewcommand{\thesubsection}{\Roman{subsection}}
+\titleformat{\subsection}
+  {\sffamily\bfseries\large\color{black}}
+  {\thesubsection.}{0.6em}{#1}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\titlecontents{section}[0em]
+  {\addvspace{0.5\baselineskip}\PKUTOCFont}
+  {第\,\thecontentslabel\,章\quad}{}
+  {\titlerule*[0.7em]{.}\contentspage}
+\titlecontents{subsection}[2em]
+  {\PKUTOCFont}{\contentslabel{2.6em}}{\hspace*{-2.6em}}
+  {\titlerule*[0.7em]{.}\contentspage}
+\makeatletter\renewcommand{\@pnumwidth}{2.2em}\makeatother % 目录页码三位数时不溢出
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\counterwithin{equation}{section}
+
+% 术语：中文（英文）。第一次出现时使用。
+\newcommand{\term}[2]{\textbf{#1}（#2）}
+% “要点”卡片：浅色细框，用于集中列出一小段内容的公式与结论。
+\newtcolorbox{keybox}[1][要点]{pkubase,colback=black!2!white,
+  colframe=black!25!white,borderline west={0pt}{0pt}{white},title={#1},
+  fonttitle=\sffamily\bfseries\small\color{black},fontupper=\small}
+\newcommand{\Shat}{\hat{S}}
+\newcommand{\HR}{\mathrm{HR}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\origfig}[2][0.62]{\includegraphics[width=#1\linewidth]{figures/orig/#2}}
+% 取材自 Collett (2003) 的延伸内容：灰色左边线方框，以及目录中带“延伸：”前缀的小节。
+\newtcolorbox{extbox}[1][延伸]{pkubase,frame hidden,colback=black!3!white,
+  borderline west={1.2pt}{0pt}{black!60!white},title={#1}}
+\newcommand{\extsection}[1]{\subsection*{延伸：#1}%
+  \phantomsection\addcontentsline{toc}{subsection}{\protect\numberline{}延伸：#1}}
+
+\title{生存分析自学教程（中文译注版）}
+\author{}
+\date{\number\year 年 \number\month 月}
+
+\begin{document}
+\MakeNotesTitle
+\begin{notesabstract}
+本讲义主要由 Kleinbaum 与 Klein 的教材 \emph{Survival Analysis: A Self-Learning Text}（第 3 版）第 1–10 章翻译、转写而来，
+章节结构、论证顺序、例子、练习与测验均依照原书；标有“补充理解”的方框和部分自绘图是额外添加的解释。
+各章末尾标题以“延伸：”开头的小节和灰色的“延伸理解”方框，取材自 Collett 的 \emph{Modelling Survival Data in Medical Research}（第 2 版），
+用来补充原书没有展开的方法，如寿命表、残差与影响诊断、建模策略、区间删失和多状态模型。
+来源与处理方式的完整说明见下文“关于本讲义”。
+\end{notesabstract}
+
+\input{sections/guide}
+\clearpage
+\tableofcontents
+\clearpage
+\input{sections/ch1}
+\clearpage
+\input{sections/ch2}
+\clearpage
+\input{sections/ch3}
+\clearpage
+\input{sections/ch4}
+\clearpage
+\input{sections/ch5}
+\clearpage
+\input{sections/ch6}
+\clearpage
+\input{sections/ch7}
+\clearpage
+\input{sections/ch8}
+\clearpage
+\input{sections/ch9}
+\clearpage
+\input{sections/ch10}
+\clearpage
+\input{sections/glossary}
+\input{sections/errata}
+\end{document}

@@ -1,0 +1,832 @@
+% 第 8 章 (b)：VIII 其他方法：分层 Cox；IX 膀胱癌研究（续）；X 共享脆弱的参数方法；XI 第二个例子；XII 有复发事件时的生存曲线；XIII 小结
+\subsection{其他方法：分层 Cox}
+\label{sec:c8-sc}
+现在介绍另外三种分析复发事件数据的方法，它们都使用分层 Cox（SC）PH 模型，分别称为\term{分层 CP}{Stratified CP}、\term{间隔时间}{Gap Time}和\term{边际}{Marginal}方法。这些方法常用于区分复发事件发生的先后次序。
+\begin{keybox}[3 种分层 Cox（SC）方法]
+\begin{itemize}
+  \item 分层 CP（Prentice, Williams and Peterson, 1981）
+  \item Gap Time（Prentice, Williams and Peterson, 1981）
+  \item Marginal（Wei, Lin, and Weissfeld, 1989）
+\end{itemize}
+目标：区分复发事件的次序。分层变量：把时间区间号当作分类变量。
+\end{keybox}
+每种方法的“分层”变量都把时间区间号当作分类变量。例如，如果数据集中任何一个研究对象发生的最多失效次数是比如 4，那么第 1 个时间区间归入第 1 层，第 2 个时间区间归入第 2 层，依此类推：
+\[
+\text{每人最多 4 次失效}\ \Longrightarrow\ \text{分层变量}=\begin{cases}1 & \text{第 1 个时间区间}\\ 2 & \text{第 2 个时间区间}\\ 3 & \text{第 3 个时间区间}\\ 4 & \text{第 4 个时间区间}\end{cases}
+\]
+
+\paragraph{两次事件之间的时间。}分层 CP 和 Gap Time 两种方法都着眼于两次事件\textbf{之间}的生存时间。不过，分层 CP 使用两次事件自研究入组算起的实际时间，而 Gap Time 则让生存时间在前一次事件时从 0 开始计时，到后一次事件时结束：
+\[
+\text{分层 CP：}\ \underset{\text{入组}}{0}\ \cdots\ 50\to80;\qquad \text{Gap Time：}\ \underset{\text{事件 1}}{0}\to\underset{\text{事件 2}}{30}.
+\]
+与这两种条件方法相反，Marginal 方法着眼于从研究入组到某一特定（例如第 $k$ 次）事件发生的\textbf{总}生存时间；当复发事件被看作不同类型时，建议使用这种方法。
+\begin{itemize}
+  \item Marginal：从研究入组到第 $k$ 次事件的总生存时间；
+  \item 不同类型的复发事件。
+\end{itemize}
+
+\paragraph{三种方法的数据格式。}分层 CP 方法使用与 CP 方法完全相同的（开始，结束）数据格式，只是分层 CP 使用 SC 模型，而不是标准的（不分层的）PH 模型。这里列出的分层变量是 int。
+\begin{center}
+\small
+\begin{tabular}{@{}*{8}{c}@{}}
+\multicolumn{8}{@{}l}{\textbf{分层 CP}：10 号研究对象}\\
+\toprule
+id & int & event & start & stop & tx & num & size\\
+\midrule
+10 & 1 & 1 & 0 & 12 & 0 & 1 & 1\\
+10 & 2 & 1 & 12 & 16 & 0 & 1 & 1\\
+10 & 3 & 0 & 16 & 18 & 0 & 1 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+Gap Time 方法也使用（开始，结束）数据格式，但开始值总是 0，结束值是自前一次事件以来的时间区间长度。这里的模型也是 SC 模型。
+\begin{center}
+\small
+\begin{tabular}{@{}*{8}{c}@{}}
+\multicolumn{8}{@{}l}{\textbf{Gap Time}：10 号研究对象（stop＝自前一次事件以来的区间长度）}\\
+\toprule
+id & int & event & start & stop & tx & num & size\\
+\midrule
+10 & 1 & 1 & 0 & 12 & 0 & 1 & 1\\
+10 & 2 & 1 & 0 & 4 & 0 & 1 & 1\\
+10 & 3 & 0 & 0 & 2 & 0 & 1 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+Marginal 方法使用标准的（非复发事件）数据格式，而不是（开始，结束）格式，即没有（开始，结束）两列，如下所示。
+\begin{center}
+\small
+\begin{tabular}{@{}*{7}{c}@{}}
+\multicolumn{7}{@{}l}{\textbf{Marginal}：10 号研究对象}\\
+\toprule
+id & int & event & stime & tx & num & size\\
+\midrule
+10 & 1 & 1 & 12 & 0 & 1 & 1\\
+10 & 2 & 1 & 16 & 0 & 1 & 1\\
+10 & 3 & 0 & 18 & 0 & 1 & 1\\
+10 & 4 & 0 & 18 & 0 & 1 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+上面的 Marginal 方法数据格式包含四行数据，而 10 号研究对象在 CP、分层 CP 和 Gap Time 方法中只有三行数据。
+之所以这里有 4 行数据，是因为在 Marginal 方法中，每个研究对象都被认为处于所有可能发生的失效的风险之中，不论这个研究对象实际经历了多少次事件（实际失效次数 $\le$ 可能的失效次数）。
+
+因为膀胱癌数据中考虑的最多失效次数是 4（例如 15 号和 26 号），所以只失效了两次的 10 号研究对象还要另加两行数据，对应于这个研究对象本来可能发生的另外两次失效。
+\begin{keybox}
+膀胱癌数据：最多（可能的）失效次数＝4。所以 10 号研究对象（以及其他所有研究对象）都有 4 行数据。
+\end{keybox}
+
+\paragraph{三种 SC 方法的根本区别。}这三种 SC 方法（分层 CP、Gap Time 和 Marginal）的根本区别在于：对第一次事件之后的各次事件所对应的层，风险集如何确定。
+\begin{itemize}
+  \item \textbf{Gap Time}：到第一次事件的时间不影响第二次或之后事件的风险集的构成。换句话说，决定谁处于风险中的“时钟”在每次事件发生后重新归零。
+  \item \textbf{分层 CP}：到第一次事件的时间会影响之后事件的风险集的构成。
+  \item \textbf{Marginal}：第 $k$ 次事件（$k=1,2,\ldots$）的风险集由自入组研究以来处于第 $k$ 次事件风险中的人组成。
+\end{itemize}
+
+\paragraph{一个小例子：Molly、Holly 和 Polly。}例如，假设 Molly（M）、Holly（H）和 Polly（P）是下面数据集中仅有的三个研究对象。Molly 接受治疗（tx＝1），Holly 和 Polly 接受安慰剂（tx＝0）。三人都在不同时间发生复发事件。另外，Polly 经历了三次事件，而 Molly 和 Holly 经历了两次。
+\begin{table}[htbp]
+\centering
+\caption{Molly、Holly、Polly 的复发事件数据（时间单位：天）}
+\label{tab:c8-mhp}
+\small
+\begin{tabular}{@{}c c c c c c@{}}
+\toprule
+ID & 状态 & 层 & 开始 & 结束 & tx\\
+\midrule
+M & 1 & 1 & 0 & 100 & 1\\
+M & 1 & 2 & 100 & 105 & 1\\
+H & 1 & 1 & 0 & 30 & 0\\
+H & 1 & 2 & 30 & 50 & 0\\
+P & 1 & 1 & 0 & 20 & 0\\
+P & 1 & 2 & 20 & 60 & 0\\
+P & 1 & 3 & 60 & 85 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+表~\ref{tab:c8-mhp-sets}(a) 说明使用分层 CP 方法时第 1 层和第 2 层的风险集如何随时间变化。对第 2 层，直到 $t=20$ 之前风险集中都没有研究对象；$t=20$ 时 Polly 最早发生第一次事件，于是开始处于第二次事件的风险中。Holly 在 $t=30$ 进入风险集。
+所以在 $t=50$ 最早的第二次事件发生时，风险集包含 Holly 和 Polly。Molly 直到 $t=100$ 才处于发生第二次事件的风险中。$t=60$ 时的风险集只包含 Polly，因为 Holly 已在 $t=50$ 发生了第二次事件。
+$t=105$ 时的风险集只包含 Molly，因为 Holly 和 Polly 在 $t=105$ 之前都已发生了第二次事件。
+
+表~\ref{tab:c8-mhp-sets}(b) 说明使用 Gap Time 方法时风险集如何随时间变化。注意第 1 层的数据与分层 CP 相同。然而对第 2 层，在 $t=0$ 时三个研究对象都处于第二次事件的风险中；在 $t=5$，即 Molly 第一次事件后 5 天发生第二次事件时，三人也都在风险集中。
+$t=20$ 时的风险集包含 Holly 和 Polly，因为 Molly 在 $t=20$ 之前已发生了第二次事件。$t=40$ 时的风险集只包含 Polly，因为 Molly 和 Holly 在 $t=40$ 之前都已发生了第二次事件。
+
+接下来考虑 Marginal 方法（表~\ref{tab:c8-mhp-sets}(c)）。对第 1 层，数据又与分层 CP 相同。然而对第 2 层，在 $t=0$ 时以及 $t=50$ Holly 发生第二次事件时，三个研究对象都处于第二次事件的风险中。
+$t=60$ 时的风险集包含 Molly 和 Polly，因为 Holly 已在 $t=50$ 发生了第二次事件。$t=105$ 时的风险集只包含 Molly，因为 Holly 和 Polly 在 $t=60$ 之前都已发生了第二次事件。
+
+\begin{table}[htbp]
+\centering
+\caption{Molly、Holly、Polly 在三种 SC 方法下的风险集}
+\label{tab:c8-mhp-sets}
+\small
+\begin{tabular}{@{}r c l @{\hspace{2.5em}} r c l@{}}
+\multicolumn{6}{@{}l}{(a) 分层 CP}\\
+\toprule
+\multicolumn{3}{@{}c}{第 1 层} & \multicolumn{3}{c@{}}{第 2 层}\\
+\cmidrule(r{2.5em}){1-3}\cmidrule{4-6}
+$t_{(f)}$ & $n_f$ & $R(t_{(f)})$ & $t_{(f)}$ & $n_f$ & $R(t_{(f)})$\\
+\midrule
+0 & 3 & \{M, H, P\} & 20 & 1 & \{P\}\\
+20 & 3 & \{M, H, P\} & 30 & 2 & \{H, P\}\\
+30 & 2 & \{M, H\} & 50 & 2 & \{H, P\}\\
+100 & 1 & \{M\} & 60 & 1 & \{P\}\\
+ & & & 105 & 1 & \{M\}\\
+\bottomrule
+\addlinespace[1.2em]
+\multicolumn{6}{@{}l}{(b) Gap Time}\\
+\toprule
+\multicolumn{3}{@{}c}{第 1 层} & \multicolumn{3}{c@{}}{第 2 层}\\
+\cmidrule(r{2.5em}){1-3}\cmidrule{4-6}
+$t_{(f)}$ & $n_f$ & $R(t_{(f)})$ & $t_{(f)}$ & $n_f$ & $R(t_{(f)})$\\
+\midrule
+0 & 3 & \{M, H, P\} & 0 & 3 & \{M, H, P\}\\
+20 & 3 & \{M, H, P\} & 5 & 3 & \{M, H, P\}\\
+30 & 2 & \{M, H\} & 20 & 2 & \{H, P\}\\
+100 & 1 & \{M\} & 40 & 1 & \{P\}\\
+\bottomrule
+\addlinespace[1.2em]
+\multicolumn{6}{@{}l}{(c) Marginal}\\
+\toprule
+\multicolumn{3}{@{}c}{第 1 层} & \multicolumn{3}{c@{}}{第 2 层}\\
+\cmidrule(r{2.5em}){1-3}\cmidrule{4-6}
+$t_{(f)}$ & $n_f$ & $R(t_{(f)})$ & $t_{(f)}$ & $n_f$ & $R(t_{(f)})$\\
+\midrule
+0 & 3 & \{M, H, P\} & 0 & 3 & \{M, H, P\}\\
+20 & 3 & \{M, H, P\} & 50 & 3 & \{M, H, P\}\\
+30 & 2 & \{M, H\} & 60 & 2 & \{M, P\}\\
+100 & 1 & \{M\} & 105 & 1 & \{M\}\\
+\bottomrule
+\addlinespace[1.2em]
+\multicolumn{6}{@{}l}{(d) Marginal 的第 3 层（注：H 在 $t=85$ 之前已删失）}\\
+\toprule
+$t_{(f)}$ & $n_f$ & $R(t_{(f)})$ & & & \\
+\midrule
+0 & 3 & \{M, H, P\} & & & \\
+85 & 2 & \{M, P\} & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+因为 Polly 经历了三次事件，这个例子还有第三层，我们只对 Marginal 方法描述它。
+用 Marginal 方法时，三个研究对象在入组时（$t=0$）都被认为处于第三次事件的风险中，尽管 Molly 和 Holly 实际上只经历了两次事件。在 $t=85$ Polly 发生第三次事件时，随访在 $t=50$ 结束的 Holly 已不在风险集中；风险集仍包括 Molly，因为 Molly 的随访持续到 $t=105$（表~\ref{tab:c8-mhp-sets}(d)）。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/c8_mhp_risksets}
+\caption{第 2 层（第 2 次事件）的风险集：三种 SC 方法下 Molly、Holly、Polly“处于风险中”的时间段（补充图）。粗线为处于第 2 次事件风险中的时段，圆点为第 2 次事件；每条竖虚线标出一个失效时间及当时的风险集人数 $n$，与表~\ref{tab:c8-mhp-sets} 第 2 层的各行一一对应。}
+\label{fig:c8-mhp-risksets}
+\end{figure}
+
+\paragraph{Marginal 方法的基本思想。}Marginal 方法背后的基本思想是：它允许把每一次失效看作一个单独的过程。因此，Marginal 方法不仅允许研究者把失效的先后次序看作所关心的不同事件（即不同的层），也允许不同的失效代表同一研究对象可能发生的不同类型的事件。
+\begin{keybox}[基本思想（Marginal 方法）]
+每一次失效都看作一个单独的过程。允许按以下变量分层：
+\begin{itemize}
+  \item 失效次序；
+  \item 不同的失效类型（例如 1 期与 2 期癌症）。
+\end{itemize}
+\end{keybox}
+
+\paragraph{三种方法都用分层 Cox 模型。}这三种方法虽然在数据格式和确定风险集的方式上不同，但都使用分层 Cox PH 模型进行分析。这使得能够用拟合 SC 模型的标准程序（例如 SAS 的 PHREG、Stata 的 stcox、SPSS 的 coxreg、R 的 coxph）来完成分析。
+
+因此，三种 SC 方法所用的模型形式相同。例如，适合我们一直在演示的膀胱癌数据的无交互作用 SC 模型为
+\begin{equation}
+h_g(t,\mathbf X)=h_{0g}(t)\exp[\beta\,\mathrm{tx}+\gamma_1\,\mathrm{num}+\gamma_2\,\mathrm{size}],\qquad g=1,2,3,4 .
+\label{eq:c8-sc-noint}
+\end{equation}
+
+\paragraph{两类 SC 模型。}正如第 5 章关于分层 Cox 方法所述，如果分层变量与放入模型的预测变量之间存在交互作用，那么无交互作用的分层 Cox 模型就不合适。因此，需要评价交互作用版本的 SC 模型是否更合适，通常用似然比检验来做（无交互作用模型 vs 交互作用模型，通常用 LR 检验比较）。
+
+对膀胱癌数据，我们给出 SC 交互作用模型的两个等价版本。第一个版本把数据分成 4 个单独的模型，每层一个：
+\begin{equation}
+\text{版本 1：}\quad h_g(t,\mathbf X)=h_{0g}(t)\exp[\beta_g\,\mathrm{tx}+\gamma_{1g}\,\mathrm{num}+\gamma_{2g}\,\mathrm{size}],\qquad g=1,2,3,4 .
+\label{eq:c8-sc-int1}
+\end{equation}
+第二个版本包含分层变量与模型中 3 个预测变量的乘积项。因为有 4 层，分层变量用 3 个哑变量 $Z_1^*$、$Z_2^*$ 和 $Z_3^*$ 来定义：
+\begin{align}
+\text{版本 2：}\quad h_g(t,\mathbf X)=h_{0g}(t)\exp\bigl[&\beta\,\mathrm{tx}+\gamma_1\,\mathrm{num}+\gamma_2\,\mathrm{size}\nonumber\\
+&+\delta_{11}(Z_1^*\times\mathrm{tx})+\delta_{12}(Z_2^*\times\mathrm{tx})+\delta_{13}(Z_3^*\times\mathrm{tx})\nonumber\\
+&+\delta_{21}(Z_1^*\times\mathrm{num})+\delta_{22}(Z_2^*\times\mathrm{num})+\delta_{23}(Z_3^*\times\mathrm{num})\nonumber\\
+&+\delta_{31}(Z_1^*\times\mathrm{size})+\delta_{32}(Z_2^*\times\mathrm{size})+\delta_{33}(Z_3^*\times\mathrm{size})\bigr].
+\label{eq:c8-sc-int2}
+\end{align}
+比较交互作用与无交互作用 SC 模型的 LR 检验，在两个版本下的零假设分别为
+\begin{align*}
+H_0\ (\text{版本 1})&:\ \beta_1=\beta_2=\beta_3=\beta_4\equiv\beta;\ \gamma_{11}=\gamma_{12}=\gamma_{13}=\gamma_{14}\equiv\gamma_1;\ \gamma_{21}=\gamma_{22}=\gamma_{23}=\gamma_{24}\equiv\gamma_2;\\
+H_0\ (\text{版本 2})&:\ \delta_{11}=\delta_{12}=\delta_{13}=\delta_{21}=\delta_{22}=\delta_{23}=\delta_{31}=\delta_{32}=\delta_{33}=0 .
+\end{align*}
+LR 检验的自由度为 9。
+
+即使似然比检验发现无交互作用的 SC 模型更合适，研究者仍可能希望使用交互作用 SC 模型，以便得到并评价每一层不同的风险比。换句话说，如果使用无交互作用模型，就不可能在每一层内分离出预测变量（例如 tx）的效应，只能估计一个预测变量对生存的总效应。
+\begin{keybox}
+无论 LR 检验的结果如何，都可以使用交互作用 SC 模型：
+\begin{itemize}
+  \item 它允许每一层有各自的 tx 风险比；
+  \item 如果用无交互作用 SC 模型，就只能估计 tx 的总效应。
+\end{itemize}
+\end{keybox}
+
+\paragraph{仍建议使用稳健估计。}对每种 SC 方法，与 CP 方法一样，建议使用稳健估计（式~\eqref{eq:c8-sandwich}）来调整回归系数估计值的方差，以考虑同一研究对象各观察之间的相关。稳健估计量的一般形式与 CP 方法相同，但由于各方法使用的数据格式不同，会给出不同的数值结果。
+
+\begin{notebox}[补充理解：四种方法一览]
+下表把四种方法放在一起比较。文献中它们还有另外的名字：CP 方法常称为 Andersen--Gill（AG）模型；分层 CP 和 Gap Time 合称 Prentice--Williams--Peterson（PWP）模型，分别是 PWP 的“总时间”与“间隔时间”版本；Marginal 方法常称为 WLW 模型。
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.11\linewidth} p{0.2\linewidth} p{0.26\linewidth} p{0.33\linewidth}@{}}
+\toprule
+方法 & 时间从哪里算 & 谁处于第 $k$ 次事件的风险中 & R（\texttt{survival} 包）\\
+\midrule
+CP（AG） & 入组 & 所有仍在随访的人，不分第几次 & \texttt{Surv(start, stop, event)} \texttt{+ cluster(id)}\\
+分层 CP & 入组 & 已发生 $k-1$ 次事件、尚未发生第 $k$ 次的人 & 同上，再加 \texttt{+ strata(int)}\\
+Gap Time & 上一次事件 & 已发生 $k-1$ 次事件的人，时钟归零 & \texttt{Surv(stop - start, event)} \texttt{+ strata(int) + cluster(id)}\\
+Marginal & 入组 & 所有人，不论此前发生过几次 & 每人 $K$ 行；\texttt{Surv(stime, event)} \texttt{+ strata(int) + cluster(id)}\\
+\bottomrule
+\end{tabular}
+\end{center}
+直观地说：CP 方法问“一个人在某时刻发生\textbf{任何一次}事件的风险”；分层 CP 与 Gap Time 问“\textbf{在已经发生了 $k-1$ 次之后}，发生第 $k$ 次的风险”（条件于前面的事件）；Marginal 方法问“从入组起，\textbf{到第 $k$ 次事件}的时间”（不条件于前面的事件）。
+图~\ref{fig:c8-mhp-risksets} 把 Molly、Holly、Polly 的例子画成了时间线，可以直接看出三种 SC 方法第 2 层的风险集为什么不同。
+\end{notebox}
+
+% ------------------------------------------------------------------
+\subsection{膀胱癌研究的例子（续）}
+\label{sec:c8-bladder2}
+现在给出并比较用我们介绍过的全部四种方法——CP、分层 CP、Gap Time 和 Marginal——分析膀胱癌研究复发事件数据的 SAS 结果。
+
+表~\ref{tab:c8-four-hr} 给出用这四种方法拟合的无交互作用 Cox PH 模型中 tx 变量的回归系数及相应的风险比（即 $\exp(\hat\beta)$）。CP 方法所用的模型是标准的 Cox PH 模型，另外三个模型是按事件次序分层的 SC 模型。
+
+\begin{table}[htbp]
+\centering
+\caption{膀胱癌数据中 tx 的估计 $\beta$ 与 HR}
+\label{tab:c8-four-hr}
+\small
+\begin{tabular}{@{}l S[table-format=-1.3] l@{}}
+\toprule
+模型 & {$\hat\beta$} & $\widehat{\HR}=\exp(\hat\beta)$\\
+\midrule
+CP & -0.407 & 0.666 ($=1/1.50$)\\
+SCP & -0.334 & 0.716 ($=1/1.40$)\\
+GT & -0.270 & 0.763 ($=1/1.31$)\\
+M & -0.580 & 0.560 ($=1/1.79$)\\
+\bottomrule
+\multicolumn{3}{@{}l}{\footnotesize CP＝计数过程，SCP＝分层 CP，GT＝Gap Time，M＝Marginal}
+\end{tabular}
+\end{table}
+
+从这个表可以看出，暴露变量 tx 效应的风险比在四种方法之间有一定差别，其中 Marginal 模型给出的结果（0.560，$=1/1.79$）与其他三种方法（CP：0.666，$=1/1.50$；SCP：0.716，$=1/1.40$；GT：0.763，$=1/1.31$）差别较大。
+
+表~\ref{tab:c8-four-se} 同样只针对暴露变量 tx，给出用每种方法的无交互作用模型得到的回归系数、稳健标准误、非稳健标准误以及相应的 Wald 统计量 $P$ 值。
+
+\begin{table}[htbp]
+\centering
+\caption{膀胱癌数据无交互作用模型中 tx 的估计 $\beta$、$\mathrm{SE}(\beta)$ 与 $P$ 值}
+\label{tab:c8-four-se}
+\small
+\begin{tabular}{@{}l S[table-format=-1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+模型 & {$\hat\beta$} & {SE(NR)} & {SE(R)} & {$P$(NR)} & {$P$(R)}\\
+\midrule
+CP & -0.407 & 0.200 & 0.242 & .042 & .092\\
+SCP & -0.334 & 0.216 & 0.197 & .122 & .090\\
+GT & -0.270 & 0.208 & 0.208 & .195 & .194\\
+M & -0.580 & 0.201 & 0.303 & .004 & .056\\
+\bottomrule
+\multicolumn{6}{@{}l}{\footnotesize NR＝非稳健，R＝稳健，$P$＝Wald $P$ 值}
+\end{tabular}
+\end{table}
+
+非稳健与稳健的标准误和 $P$ 值在各方法中都有一定差别，而且没有明确的规律表明非稳健的结果总是比相应的稳健结果高或低。例如：
+\[
+\text{CP：}P(\mathrm{NR})=.042<P(\mathrm{R})=.092;\qquad \text{SCP：}P(\mathrm{NR})=.122>P(\mathrm{R})=.090;
+\]
+\[
+\text{GT：}P(\mathrm{NR})=.195\approx P(\mathrm{R})=.194 .
+\]
+表~\ref{tab:c8-four-se} 中的 $P$ 值是用标准的 Wald 检验 $Z$ 统计量或卡方统计量计算的，后者在 tx 无效应的零假设下服从自由度为 1 的卡方分布：
+\[
+Z=\hat\beta/\mathrm{SE}(\hat\beta)\ \Leftrightarrow\ Z^2=[\hat\beta/\mathrm{SE}(\hat\beta)]^2,\qquad Z\sim N(0,1),\ Z^2\sim\chi^2_{1\,\mathrm{df}}\quad\text{在 }H_0:\beta=0\text{ 下}.
+\]
+
+\paragraph{交互作用 SC 模型。}表~\ref{tab:c8-int-sc} 同样只针对暴露变量 tx，给出（除 CP 方法外）使用 SC 模型的三种方法的交互作用与无交互作用 SC 模型的回归系数估计值及稳健标准误。
+
+\begin{table}[htbp]
+\centering
+\caption{膀胱癌数据交互作用 SC 模型中 tx 的估计 $\beta$ 与稳健 $\mathrm{SE}(\beta)$}
+\label{tab:c8-int-sc}
+\small
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+ & \multicolumn{4}{c}{交互作用 SC 模型} & 无交互作用\\
+\cmidrule(lr){2-5}
+ & 第 1 层 & 第 2 层 & 第 3 层 & 第 4 层 & \\
+模型 & $\hat\beta_1$ (SE) & $\hat\beta_2$ (SE) & $\hat\beta_3$ (SE) & $\hat\beta_4$ (SE) & $\hat\beta$ (SE)\\
+\midrule
+CP & -- & -- & -- & -- & $-.407$ (.242)\\
+SCP & $-.518$ (.308) & $-.459$ (.441) & $.117$ (.466) & $-.041$ (.515) & $-.334$ (.197)\\
+GT & $-.518$ (.308) & $-.259$ (.402) & $.221$ (.620) & $-.195$ (.628) & $-.270$ (.208)\\
+M & $-.518$ (.308) & $-.619$ (.364) & $-.700$ (.415) & $-.651$ (.490) & $-.580$ (.303)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+注意，对三种 SC 建模方法中的每一种，四个层以及无交互作用模型的 $\beta$ 估计值和相应标准误都各不相同。例如，用分层 CP 方法时，第 1 层到第 4 层以及无交互作用模型的系数估计值分别是 $-0.518$、$-0.459$、$0.117$、$-0.041$ 和 $-0.334$。
+各层结果不同是意料之中的，因为它们来自拟合交互作用 SC 模型（式~\eqref{eq:c8-sc-int1}），而这个模型按定义就允许各层有不同的回归系数（下标 $g$ 允许每层有不同的回归系数）。
+
+还要注意，对第 1 层，分层 CP、Gap Time 和 Marginal 三种方法的 $\beta$ 估计值及其标准误完全相同（分别为 $-0.518$ 和 0.308）。这是意料之中的，因为如 10 号研究对象所示，三种 SC 方法第 1 层的生存时间信息是相同的，直到第 2 层才开始不同：
+\begin{center}
+\small
+\begin{tabular}{@{}l *{8}{c}@{}}
+\toprule
+ & id & int & event & start & stop & tx & num & size\\
+\midrule
+分层 CP & 10 & 1 & 1 & 0 & 12 & 0 & 1 & 1\\
+Gap Time & 10 & 1 & 1 & 0 & 12 & 0 & 1 & 1\\
+\midrule
+ & id & int & event & \multicolumn{2}{c}{stime} & tx & num & size\\
+\midrule
+Marginal & 10 & 1 & 1 & \multicolumn{2}{c}{12} & 0 & 1 & 1\\
+\bottomrule
+\multicolumn{9}{@{}l}{\footnotesize 注：int＝层号}
+\end{tabular}
+\end{center}
+虽然 Marginal 方法的数据格式不需要（开始，结束）两列，但第 1 层（以及所有其他层）的开始时间都是 0，结束时间由 stime 列给出。换句话说，对 10 号研究对象的第 1 层，开始时间为 0、结束时间为 12，与这个研究对象的分层 CP 和 Gap Time 数据相同。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/c8_bladder_forest}
+\caption{膀胱癌数据中 tx 的风险比及稳健 95\% 置信区间（补充图，由表~\ref{tab:c8-four-se}、表~\ref{tab:c8-int-sc} 与第 X 节的输出算出）。左：各种方法的无交互作用模型；右：交互作用 SC 模型的各层估计，第 1 层三种方法完全重合。}
+\label{fig:c8-forest}
+\end{figure}
+
+\paragraph{哪种方法最好？对 tx 的结论是什么？}因此，根据上面关于膀胱癌研究分析的全部信息，我们要问：
+\begin{enumerate}
+  \item 四种复发事件分析方法中哪一种最好？
+  \item 在控制 num 和 size 后，关于 tx 的估计效应，我们得出什么结论？
+\end{enumerate}
+
+第 1 个问题的答案也许最好表述为：“要看情况！”尽管如此，如果研究者不想区分同一研究对象的各次复发事件，而希望得到关于 tx 效应的总体结论，那么 CP 方法看来相当合适，本研究就是如此。
+\begin{keybox}[四种方法中哪一种最好？要看情况！]
+\begin{itemize}
+  \item CP：不想区分复发事件的次序，希望得到总效应；
+  \item 若事件次序重要：从 3 种 SC 方法中选择——
+  \begin{itemize}
+    \item 分层 CP：使用复发事件自研究入组算起的时间；
+    \item Gap Time：使用从前一次事件到下一次复发事件的时间；
+    \item Marginal：把各层看作代表不同的事件类型。
+  \end{itemize}
+  \item 分层 CP 与 Marginal 之间（选择很微妙）：建议选分层 CP，除非各层代表不同的事件类型。
+\end{itemize}
+\end{keybox}
+然而，如果研究者想按事件发生的次序（即按层号）区分 tx 的效应，那么应优先选用三种 SC 方法之一。那么，选哪一种呢？
+
+如果研究目标是利用每次复发事件自研究入组以来的发生时间，来评价研究对象发生某一特定次序（即由层号定义）的事件的风险，那么分层 CP 方法较好。
+
+如果所关心的时间区间是从前一次事件到下一次复发事件的时间（重新从 0 计时），而不是从研究入组到每次复发事件的时间，那么 Gap Time 方法较好。
+
+最后，如果研究者想把不同次序发生的事件看作不同类型的事件，例如不同的疾病状况，那么建议使用 Marginal 方法。
+
+我们（作者）认为在分层 CP 和 Marginal 方法之间作选择相当微妙。只要不同的层并不明显代表不同的事件类型，我们更倾向于分层 CP。然而，如果各层明显表示不同的事件过程，我们会建议使用 Marginal 方法。
+
+总之，根据上面的讨论，我们认为 CP 方法是分析膀胱癌数据可以接受的方法。如果必须从三种 SC 方法中选一种作为替代，我们会选分层 CP 方法，特别是因为定义各层的复发事件次序并不明显区分出不同的疾病过程。
+
+\paragraph{对 tx 的结论。}表~\ref{tab:c8-cp-scp} 小结了 CP 和分层 CP 两种方法关于治疗变量（tx）在调整控制变量 num 和 size 后的效应的结果。我们只报告无交互作用模型的结果，因为分层 CP 方法的交互作用 SC 模型（用 LR 检验）被发现与无交互作用模型没有显著差别。
+\begin{keybox}
+结论基于 CP 和分层 CP 方法的结果。
+\end{keybox}
+
+\begin{table}[htbp]
+\centering
+\caption{膀胱癌数据：两种方法的无交互作用模型的结果比较}
+\label{tab:c8-cp-scp}
+\small
+\begin{tabular}{@{}l c c@{}}
+\toprule
+ & 计数过程 & 分层 CP\\
+\midrule
+参数估计值 & $-0.407$ & $-0.334$\\
+稳健标准误 & 0.2418 & 0.1971\\
+Wald 卡方 & 2.8338 & 2.8777\\
+$P$ 值 & 0.0923 & 0.0898\\
+风险比 & 0.667 & 0.716\\
+95\% 置信区间 & (0.414, 1.069) & (0.486, 1.053)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+两种方法的结果相当相似。tx 对膀胱癌的生存似乎有一个较小的效应：$\widehat{\HR}(\mathrm{CP})=0.667=1/1.50$，$\widehat{\HR}(\mathrm{SCP})=0.716=1/1.40$。这一效应处于不显著的边缘（双侧检验）：$P(\mathrm{CP})=.09=P(\mathrm{SCP})$。风险比的 95\% 置信区间相当宽，表明效应的估计不精确。
+
+因此，总的来说，这些结果表明：根据对膀胱癌数据的复发事件生存分析，没有强有力的证据表明 tx 有效（在控制 num 和 size 之后）。
+
+\begin{notebox}[补充理解：为什么 Marginal 方法的 HR 离得最远？]
+Marginal 方法中，每个人从入组起就处于第 2、3、4 次复发的风险中。于是“到第 4 次复发的时间”这一层里，安慰剂组那些复发快的人会很早就“完成”第 4 次复发，而治疗组的人可能根本还没开始复发——这一层比较的其实是两组\textbf{累积}复发速度的差别，前几次复发上的治疗效应会一层层叠加进来。
+所以 Marginal 方法第 2--4 层的 HR 都在 0.5 左右，比分层 CP 和 Gap Time（只比较“已经复发了 $k-1$ 次的人”）更偏离 1（图~\ref{fig:c8-forest} 右）。这并不说明哪种方法“对”，而是它们回答的问题不同。
+\end{notebox}
+
+% ------------------------------------------------------------------
+\subsection{使用共享脆弱的参数方法}
+\label{sec:c8-frailty}
+上一节我们比较了用四种分析方法分析膀胱癌研究复发事件数据得到的结果。这些方法都使用 Cox 模型，并且都纳入了稳健标准误，以调整同一研究对象各结局之间的相关。
+
+本节介绍一种分析复发事件数据的参数方法，它包含一个脆弱成分。具体地说，我们用膀胱癌数据集演示一个含 gamma 分布共享脆弱成分的 Weibull PH 模型。数据格式与计数过程方法相同。建议读者先复习第 7 章，特别是 Weibull 模型（第 VI 节）和脆弱模型（第 XII 节）两节。
+\begin{keybox}[现在介绍一种参数方法]
+\begin{itemize}
+  \item Weibull PH 模型；
+  \item gamma 共享脆弱成分；
+  \item 膀胱癌数据集，数据格式与计数过程方法相同。
+\end{itemize}
+\end{keybox}
+
+我们用第 $i$ 个研究对象以其脆弱 $\alpha_i$ 为条件发生任何一次（复发）结局的风险来定义这个模型。脆弱是作用在风险函数 $h(t\mid\mathbf X_i)$ 上的乘法随机效应，假定服从均值为 1、方差为 theta（$\theta$）的 gamma 分布。我们假定 $h(t\mid\mathbf X_i)$ 服从 Weibull 分布：
+\begin{equation}
+h_i(t\mid\alpha_i,\mathbf X_i)=\alpha_i\,h(t\mid\mathbf X_i),\qquad \alpha_i\sim\mathrm{gamma}(\mu=1,\ \mathrm{var}=\theta),
+\label{eq:c8-frail}
+\end{equation}
+其中 $h(t\mid\mathbf X_i)=\lambda_ipt^{p-1}$（Weibull），$\lambda_i=\exp(\beta_0+\beta_1\mathrm{tx}_i+\beta_2\mathrm{num}_i+\beta_3\mathrm{size}_i)$。
+
+\paragraph{加入共享脆弱。}模型中加入脆弱，是为了考虑由未观测到的、研究对象特有的因素造成的变异，这些因素是模型中其他预测变量没有考虑到的。这些未观测到的研究对象特有因素可能是研究对象内部相关的一个来源。
+我们用\term{共享脆弱}{shared frailty}这个术语表示：观察按研究对象聚类，每个聚类（即研究对象）共享同一个脆弱水平。
+\begin{itemize}
+  \item 考虑未观测到的因素：研究对象特有的；相关的一个来源；观察按研究对象聚类。
+\end{itemize}
+
+\paragraph{稳健标准误与共享脆弱的区别。}在前面几节中，我们用稳健方差估计量调整系数估计值的标准误，以考虑研究对象内部的相关。共享脆弱不仅仅是一种调整，它还被构建进模型之中，可能影响系数的估计值及其标准误。
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.42\linewidth} p{0.42\linewidth}@{}}
+\toprule
+稳健标准误 & 共享脆弱\\
+\midrule
+调整标准误 & 构建进模型\\
+不影响系数估计值 & 可能影响系数估计值及其标准误\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{模型输出。}模型的输出（用 Stata 第 10 版得到）如表~\ref{tab:c8-frail-out} 所示。在模型中加入脆弱（共享的或非共享的）会使输出多出一个参数估计值（theta，即脆弱的方差）。
+对 theta$\,=0$ 的似然比检验（输出底部）给出统计上显著的 $p$ 值 0.003，提示脆弱成分对模型有贡献，存在研究对象内部的相关。
+
+\begin{table}[htbp]
+\centering
+\caption{Weibull 回归（PH 形式），gamma 共享脆弱：膀胱癌数据}
+\label{tab:c8-frail-out}
+\small
+\begin{tabular}{@{}l S[table-format=-1.3] S[table-format=1.3] S[table-format=-1.2] S[table-format=1.3]@{}}
+\toprule
+\multicolumn{5}{@{}l}{对数似然 $=-184.73658$}\\
+\midrule
+\_t & {Coef.} & {Std.\,Err.} & {$z$} & {$P>|z|$}\\
+\midrule
+tx & -.458 & .268 & -1.71 & 0.087\\
+num & .184 & .072 & 2.55 & 0.011\\
+size & -.031 & .091 & -0.34 & 0.730\\
+\_cons & -2.952 & .417 & -7.07 & 0.000\\
+\midrule
+/ln\_p & -.119 & .090 & -1.33 & 0.184\\
+/ln\_the & -.725 & .516 & -1.40 & 0.160\\
+\midrule
+p & .888 & .080 & & \\
+1/p & 1.13 & .101 & & \\
+theta & .484 & .250 & & \\
+\midrule
+\multicolumn{5}{@{}l}{theta$\,=0$ 的似然比检验：chibar2(01)$\,=7.34$，Prob $\ge$ chibar2 $=0.003$}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Weibull 形状参数 $p$ 的估计值为 0.888，因为 $\hat p<1$，提示风险随时间略有下降。然而，对 $\ln(p)=0$（或等价地 $p=1$）的 Wald 检验给出不显著的 $p$ 值 0.184。
+
+\paragraph{比较风险比。}比较同一脆弱水平、并控制其他协变量的两个人，治疗效应的估计风险比 0.633 是通过对 tx 的估计系数（$-0.458$）取指数得到的。这个估计风险比及其 95\% 置信区间，与用计数过程方法加 Cox 模型和稳健标准误得到的相应结果相近：
+\begin{align*}
+\text{含脆弱的 Weibull 模型：}\quad&\widehat{\HR}(\mathrm{tx})=\exp(-0.458)=0.633,\\
+&95\%\ \mathrm{CI}=\exp[-0.458\pm1.96(0.268)]=(0.374,\ 1.070);\\
+\text{Cox 模型的计数过程方法：}\quad&\widehat{\HR}(\mathrm{tx})=\exp(-0.407)=0.667,\\
+&\text{tx 的 HR 的 95\% CI（稳健）}=(0.414,\ 1.069).
+\end{align*}
+
+\paragraph{脆弱模型中 HR 的解释。}对脆弱模型估计的风险比，另一种解释是把一个人与他自己比较。换句话说，这个风险比描述的是：如果一个人使用了治疗而不是安慰剂，对他自己的风险（即条件风险）会有什么影响。
+\begin{itemize}
+  \item 比较 $\alpha$ 相同的两个人；
+  \item 把一个人与他自己比较：如果这个人用了治疗而不是安慰剂，效应如何？
+\end{itemize}
+
+\begin{notebox}[补充理解：共享脆弱的似然，以及 chibar2 的 $P$ 值]
+同一个病人的各行共享一个 $\alpha_i$。以 $\alpha_i$ 为条件，他所有区间的似然是
+\[
+\prod_j\bigl[\alpha_ih(t_{ij1})\bigr]^{\delta_{ij}}\exp\{-\alpha_iC_i\},\qquad C_i=\sum_j\bigl[H(t_{ij1})-H(t_{ij0})\bigr],
+\]
+$C_i$ 是他整个随访期的累积风险。对 gamma 分布的 $\alpha_i$ 积分，得到
+\[
+L_i=\prod_j h(t_{ij1})^{\delta_{ij}}\cdot\frac{\Gamma(1/\theta+D_i)}{\Gamma(1/\theta)}\,\theta^{D_i}\,(1+\theta C_i)^{-(1/\theta+D_i)},\qquad D_i=\sum_j\delta_{ij}.
+\]
+最后一个因子说明：事件次数 $D_i$ 越多的人，“透露”出的脆弱越大——这正是共享脆弱捕捉研究对象内部相关的方式。
+本讲义 \texttt{code/ch8\_frailty.py} 按这个似然直接求极大，结果与表~\ref{tab:c8-frail-out} 完全一致（对数似然 $-184.73658$，$\hat\theta=0.484$，$\hat p=0.888$）。
+
+theta 的检验统计量叫 chibar2(01)，是因为 $\theta=0$ 落在参数空间的边界上（方差不能为负），零假设下 LR 统计量服从“一半是 0、一半是 $\chi^2_1$”的混合分布，所以 $P=\tfrac12\Pr(\chi^2_1>7.34)=\tfrac12(0.0067)=0.003$。
+\end{notebox}
+
+% ------------------------------------------------------------------
+\subsection{第二个例子}
+\label{sec:c8-amd}
+现在用一个新例子演示复发事件生存数据的分析。我们考虑\term{年龄相关眼病研究}{Age-Related Eye Disease Study, AREDS}数据的一个子集。AREDS 是由美国国家眼科研究所资助、关于年龄相关性黄斑变性（AMD）临床病程的一项长期、多中心、前瞻性研究（见 AREDS Research Group, 2003）。
+
+除了收集自然史数据外，AREDS 还包含一项临床试验，评价大剂量抗氧化剂和锌对 AMD 进展的效应。我们考虑的数据子集由 43 名患者组成，他们在因基线状况（黄斑变性）被随访期间发生了眼部事件。
+\begin{keybox}[年龄相关眼病研究（AREDS）]
+结局：年龄相关性黄斑变性（AMD）。临床试验：评价大剂量抗氧化剂和锌治疗对 AMD 进展的效应。$n=43$（这里分析的数据子集）。暴露：tx＝1 治疗，0 安慰剂；随访 8 年。
+\end{keybox}
+
+所关心的暴露变量是治疗组（tx）：随机分配到口服抗氧化剂、锌和维生素 C 组合的患者编码为 1，分配到安慰剂的编码为 0。患者被随访 8 年。
+
+每名患者可能经历两次事件。第一次事件定义为在预定复查时测得的视力评分突然降到 50 以下（即视力差）。视力评分定义为在 4 米距离上能读出标准视力表上的字母数，分数越高视力越好。
+第二次事件被看作第一次事件的后续阶段，定义为临床上进展的、严重阶段的黄斑变性。因此，研究对象必须先经历第一次事件，才能经历第二次事件。
+\begin{itemize}
+  \item 第一次事件：视力评分 $<50$（即视力差）；
+  \item 第二次事件：临床上进展的、严重阶段的黄斑变性。
+\end{itemize}
+
+现在介绍用四种复发事件生存分析方法分析这些数据的结果。每种分析都控制了两个协变量 age 和 sex，所以每个模型都包含 tx、age 和 sex 三个变量。
+
+计数过程（CP）模型、以及三种分层 Cox（SC）方法所用的无交互作用和交互作用 SC 模型如下：
+\begin{align}
+\text{CP 模型：}\quad &h(t,\mathbf X)=h_0(t)\exp[\beta\,\mathrm{tx}+\gamma_1\,\mathrm{age}+\gamma_2\,\mathrm{sex}];\nonumber\\
+\text{无交互作用 SC 模型：}\quad &h_g(t,\mathbf X)=h_{0g}(t)\exp[\beta\,\mathrm{tx}+\gamma_1\,\mathrm{age}+\gamma_2\,\mathrm{sex}],\quad g=1,2;\nonumber\\
+\text{交互作用 SC 模型：}\quad &h_g(t,\mathbf X)=h_{0g}(t)\exp[\beta_g\,\mathrm{tx}+\gamma_{1g}\,\mathrm{age}+\gamma_{2g}\,\mathrm{sex}],\quad g=1,2.
+\label{eq:c8-amd-models}
+\end{align}
+
+表~\ref{tab:c8-amd-coef} 比较了四种方法中治疗变量（tx）的系数估计值及其稳健标准误。对除计数过程方法以外的三种方法，表中同时给出“交互作用”和“无交互作用”分层 Cox 模型的结果。
+
+\begin{table}[htbp]
+\centering
+\caption{控制 age 和 sex 后治疗变量（tx）的参数估计值与稳健标准误比较（黄斑变性数据）}
+\label{tab:c8-amd-coef}
+\small
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+ & \multicolumn{2}{c}{“交互作用”分层 Cox 模型} & “无交互作用”SC 模型\\
+\cmidrule(lr){2-3}
+模型 & 第 1 层 $\hat\beta_1$ (SE) & 第 2 层 $\hat\beta_2$ (SE) & $\hat\beta$ (SE)\\
+\midrule
+计数过程 & n/a & n/a & $-0.174$ (0.104)\\
+SCP & $-0.055$ (0.286) & $-0.955$ (0.443) & $-0.306$ (0.253)\\
+GT & $-0.055$ (0.286) & $-1.185$ (0.555) & $-0.339$ (0.245)\\
+Marginal & $-0.055$ (0.286) & $-0.861$ (0.465) & $-0.299$ (0.290)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+注意，三种 SC 方法中 $\beta_1$ 的系数估计值及其标准误完全相同。不论考虑的是哪个数据集，第一层总是如此。
+三种 SC 方法中 $\beta_2$ 的系数估计值如预期的那样有所不同。我们稍后再回到这些结果。
+
+对三种 SC 方法，比较“无交互作用”与“交互作用”SC 模型的 LR 检验都显著（$P<.0001$）（细节未给出），表明对每种方法，交互作用模型都比无交互作用模型更合适。
+\begin{keybox}
+（根据 LR 检验结果）交互作用 SC 模型优于无交互作用 SC 模型。
+\end{keybox}
+
+表~\ref{tab:c8-amd-infer} 只针对分层 CP 和 Marginal 两种方法，小结关于治疗变量（tx）效应的统计推断结果。
+
+我们没有在这里纳入 CP 的结果，因为所考虑的两次事件类型差别很大，特别是在疾病的严重程度上，而 CP 方法把两次事件看作相同的重复。我们也没有考虑 Gap Time 方法，因为研究者更可能关心的是从基线入组研究起的生存时间，而不是从第一次事件到第二次事件的生存时间“间隔”。
+
+由于前面指出，与相应的无交互作用 SC 模型相比，交互作用 SC 模型显著，我们这里把注意力放在每一层（即每次事件）分别的治疗（tx）效应上。
+
+\begin{table}[htbp]
+\centering
+\caption{分层 CP 与 Marginal 方法得到的治疗变量（tx）结果比较（黄斑变性数据）}
+\label{tab:c8-amd-infer}
+\small
+\begin{tabular}{@{}l l c c@{}}
+\toprule
+ & & 分层 CP & Marginal\\
+\midrule
+估计值 & $\hat\beta_1$ & $-0.0555$ & $-0.0555$\\
+ & $\hat\beta_2$ & $-0.9551$ & $-0.8615$\\
+ & $\hat\beta$ & $-0.306$ & $-0.2989$\\
+\addlinespace
+稳健标准误 & $\mathrm{SE}(\hat\beta_1)$ & 0.2857 & 0.2857\\
+ & $\mathrm{SE}(\hat\beta_2)$ & 0.4434 & 0.4653\\
+ & $\mathrm{SE}(\hat\beta)$ & 0.2534 & 0.2902\\
+\addlinespace
+Wald 卡方 & $H_0:\beta_1=0$ & 0.0378 & 0.0378\\
+ & $H_0:\beta_2=0$ & \textbf{4.6395} & \textbf{3.4281}\\
+ & $H_0:\beta=0$ & 1.4569 & 1.0609\\
+\addlinespace
+$P$ 值 & $H_0:\beta_1=0$ & 0.8458 & 0.8478\\
+ & $H_0:\beta_2=0$ & \textbf{0.0312} & \textbf{0.0641}\\
+ & $H_0:\beta=0$ & 0.2274 & 0.3030\\
+\addlinespace
+风险比 & $\exp(\hat\beta_1)$ & 0.946 & 0.946\\
+ & $\exp(\hat\beta_2)$ & \textbf{0.385} & \textbf{0.423}\\
+ & $\exp(\hat\beta)$ & 0.736 & 0.742\\
+\addlinespace
+95\% 置信区间 & $\exp(\hat\beta_1)$ & (0.540, 1.656) & (0.540, 1.656)\\
+ & $\exp(\hat\beta_2)$ & \textbf{(0.161, 0.918)} & \textbf{(0.170, 1.052)}\\
+ & $\exp(\hat\beta)$ & (0.448, 1.210) & (0.420, 1.310)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+根据检验治疗对至第一次事件的生存的效应（即 $H_0:\beta_1=0$）的 Wald 统计量及相应 $P$ 值，分层 CP 和 Marginal 两种方法给出相同的结果：估计的治疗效应（$\widehat{\HR}=0.946=1/1.06$）既无实际意义也不显著（$P=0.85$）。
+
+对于表示临床上严重阶段黄斑变性的第二次事件，分层 CP 方法的 Wald 统计量 $P$ 值为 0.03，在 .05 水平上显著；而 Marginal 方法相应的 $P$ 值为 0.06，在 .05 水平上处于不显著的边缘。
+
+用分层 CP 方法，治疗效应的估计 HR 为 $\widehat{\HR}=0.385=1/2.60$，其 95\% 置信区间相当宽，但不包含无效值 1。用 Marginal 方法，估计 HR 为 $\widehat{\HR}=0.423=1/2.36$，置信区间也很宽，但包含 1。
+\begin{center}
+\small
+\begin{tabular}{@{}l c c @{\hspace{3em}} l c c@{}}
+\toprule
+\multicolumn{3}{@{}l}{第一次事件} & \multicolumn{3}{l@{}}{第二次事件}\\
+\cmidrule(r{3em}){1-3}\cmidrule{4-6}
+ & SCP & Marginal & & SCP & Marginal\\
+\midrule
+$\widehat{\HR}$ & 0.946 & 0.946 & $\widehat{\HR}$ & 0.385 & 0.423\\
+$P$ 值 & 0.85 & 0.85 & $P$ 值 & 0.03 & 0.06\\
+ & & & 95\% CI & (0.16, 0.92) & (0.17, 1.05)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+因此，根据上面的结果，无论用分层 CP 还是 Marginal 方法分析，大剂量抗氧化剂和锌治疗对减少视力评分降到 50 以下（即第一次事件）看来都没有效果。
+
+然而，有证据表明，治疗对防止（即不发生）更严重的第二次黄斑变性事件有临床上中等程度、统计上显著的效应。这一结论在分层 CP 分析中比在 Marginal 分析中得到更多支持。
+\begin{keybox}
+关于第一次事件的结论：没有治疗效应；分层 CP 与 Marginal 方法相同。\\
+关于第二次事件的结论：有临床上中等程度、统计上显著的治疗效应；分层 CP 与 Marginal 方法相近，但分层 CP 方法的支持更强。
+\end{keybox}
+
+\paragraph{分层 CP 与 Marginal 方法的比较。}尽管两种方法的结论相近，仍需要对这些数据比较这两种方法。事实上，如果两种方法的结果差别很大，就必须在它们之间作出选择。（如果结果不同会怎样？）
+
+然而，我们作者觉得即使对这个例子，作出这样的决定也很困难。如果研究者假定没有第一次事件就不会发生第二次事件，那么分层 CP 方法看来是合适的。若是这样，只对（即条件于）经历了第一次事件的研究对象考虑至第二次事件的生存时间就很重要。
+
+另一方面，如果认为每个研究对象无论是否经历第一次事件都处于第二次事件的风险中，那么 Marginal 方法看来是合适的。于是第二次事件被看作与第一次事件分开的（即不以第一次事件为条件的）事件，所以需要像 Marginal 方法那样纳入所有研究对象至第二次事件的生存时间。
+\begin{keybox}
+\textbf{推荐分层 CP}，如果可以假定没有第一次事件就不会发生第二次事件 $\Rightarrow$ 应考虑以经历第一次事件为条件的至第二次事件的生存时间。\\[2pt]
+\textbf{推荐 Marginal}，如果可以假定每个研究对象无论是否发生过第一次事件都处于第二次事件的风险中 $\Rightarrow$ 第二次事件被看作单独的事件，即不以第一次事件为条件 $\Rightarrow$ 应考虑所有研究对象至第二次事件的生存时间。
+\end{keybox}
+对黄斑变性数据这个例子，我们认为 Marginal 方法更有说服力。然而一般来说，在全部四种方法中作选择往往并不是一目了然的，需要仔细考虑每种方法可能得出的不同解释。
+
+% ------------------------------------------------------------------
+\subsection{有复发事件时的生存曲线}
+\label{sec:c8-curves}
+大多数生存分析——无论是否涉及回归模型（例如 Cox PH）——的一个重要目标，是画出并解释／比较不同组的生存曲线。我们此前介绍了绘制经验生存曲线的 Kaplan--Meier（KM）方法（第 2 章），也介绍了如何为 Cox PH 模型得到调整生存曲线（第 3、4 章）。
+
+此前的讨论只考虑了一次（非复发）事件发生的生存数据。那么，有复发事件时该如何得到生存图呢？
+
+答案是：有复发事件时，只有每次着眼于一个特定次序的事件，生存图才有意义。也就是说，我们可以画至第一次事件的生存曲线、至第二次事件的生存曲线，等等：
+\[
+S_1(t)\text{：第 1 次事件},\quad S_2(t)\text{：第 2 次事件},\quad\ldots,\quad S_k(t)\text{：第 }k\text{ 次事件}.
+\]
+
+\paragraph{至第一次事件的生存。}对至第一次事件的生存，生存曲线描述的是研究对象发生第一次事件的时间超过某一指定时间的概率。这样的图实质上忽略了研究对象在第一次事件之后可能发生的任何复发事件：
+\[
+S_1(t)=\Pr(T_1>t),\qquad T_1=\text{直到第 1 次事件发生的生存时间（忽略之后的复发事件）}.
+\]
+
+\paragraph{至第二次事件的生存。}对至第二次事件的生存，生存曲线描述的是研究对象发生第二次事件的时间超过某一指定时间的概率：$S_2(t)=\Pr(T_2>t)$，其中 $T_2$＝直到第 2 次事件发生的生存时间。这样的图有两种可能的版本：
+\begin{itemize}
+  \item \textbf{分层（Stratified）}：使用从第一次事件到第二次事件发生的生存时间，因此把数据集限制为只包括经历过第一次事件的研究对象，记为 $T_{2c}$；
+  \item \textbf{边际（Marginal）}：使用从研究入组到第二次事件发生的生存时间，不管是否发生过第一次事件，记为 $T_{2m}$。
+\end{itemize}
+
+\paragraph{至第 $k$ 次事件的生存（$k\ge2$）。}类似地，对至第 $k$ 次事件的生存，生存曲线描述的是研究对象发生第 $k$ 次事件的时间超过某一指定时间的概率：$S_k(t)=\Pr(T_k>t)$，其中 $T_k$＝直到第 $k$ 次事件发生的生存时间。
+与至第二次事件的生存一样，这样的图也有分层和边际两种可能的版本：
+\begin{itemize}
+  \item 分层：$T_{kc}$＝从第 $k-1$ 次到第 $k$ 次事件的时间，把数据限制为有 $k-1$ 次事件的研究对象；
+  \item 边际：$T_{km}$＝从研究入组到第 $k$ 次事件的时间，忽略此前的事件。
+\end{itemize}
+
+\paragraph{Molly、Holly、Polly 的例子。}现在回到前面介绍过的三个研究对象 Molly（M）、Holly（H）和 Polly（P）的小数据集（表~\ref{tab:c8-mhp}），演示复发事件数据的这类生存图。
+
+至第一次事件的生存图 $S_1(t)$ 由三种 SC 分析方法中任何一种的第 1 层数据格式得到（表~\ref{tab:c8-mhp-km}(a)）。回忆 $m_f$ 和 $q_f$ 表示在 $t_{(f)}$ 时的失效数和删失数。最后一列的生存概率用 KM 乘积极限公式计算。
+
+至第二次事件的分层生存图由 Gap Time 方法的第 2 层数据格式得到，我们把这条生存曲线记为 $S_{2c}(t)$（表~\ref{tab:c8-mhp-km}(b)）。注意这里的生存概率与上一个表相同；然而，两个表中的失效时间 $t_{(f)}$ 不同。
+
+至第二次事件的边际生存图由 Marginal 方法的第 2 层数据格式得到，我们把这条生存曲线记为 $S_{2m}(t)$（表~\ref{tab:c8-mhp-km}(c)）。同样，这里的最后一列与前两个表相同，但三个表中的失效时间 $t_{(f)}$ 又各不相同。
+
+\begin{table}[htbp]
+\centering
+\caption{Molly、Holly、Polly 数据的三条生存曲线的推导}
+\label{tab:c8-mhp-km}
+\small
+\begin{tabular}{@{}r c c c l c@{}}
+\multicolumn{6}{@{}l}{(a) 推导 $S_1(t)$：第 1 层}\\
+\toprule
+$t_{(f)}$ & $n_f$ & $m_f$ & $q_f$ & $R(t_{(f)})$ & $S_1(t_{(f)})$\\
+\midrule
+0 & 3 & 0 & 0 & \{M, H, P\} & 1.00\\
+20 & 3 & 1 & 0 & \{M, H, P\} & 0.67\\
+30 & 2 & 1 & 0 & \{M, H\} & 0.33\\
+100 & 1 & 1 & 0 & \{M\} & 0.00\\
+\bottomrule
+\addlinespace[1em]
+\multicolumn{6}{@{}l}{(b) 推导 $S_{2c}(t)$：第 2 层（分层，GT）}\\
+\toprule
+$t_{(f)}$ & $n_f$ & $m_f$ & $q_f$ & $R(t_{(f)})$ & $S_{2c}(t_{(f)})$\\
+\midrule
+0 & 3 & 0 & 0 & \{M, H, P\} & 1.00\\
+5 & 3 & 1 & 0 & \{M, H, P\} & 0.67\\
+20 & 2 & 1 & 0 & \{H, P\} & 0.33\\
+40 & 1 & 1 & 0 & \{P\} & 0.00\\
+\bottomrule
+\addlinespace[1em]
+\multicolumn{6}{@{}l}{(c) 推导 $S_{2m}(t)$：第 2 层（边际）}\\
+\toprule
+$t_{(f)}$ & $n_f$ & $m_f$ & $q_f$ & $R(t_{(f)})$ & $S_{2m}(t_{(f)})$\\
+\midrule
+0 & 3 & 0 & 0 & \{M, H, P\} & 1.00\\
+50 & 3 & 1 & 0 & \{M, H, P\} & 0.67\\
+60 & 2 & 1 & 0 & \{M, P\} & 0.33\\
+105 & 1 & 1 & 0 & \{M\} & 0.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+与上面三个数据格式对应的生存图见图~\ref{fig:c8-mhp-km}。
+
+图~\ref{fig:c8-mhp-km}(a) 显示第一次事件的生存概率，忽略之后的事件。时间零点的风险集包含全部三个研究对象。曲线在 $t=20$ 从 $S_1(t)=1$ 降到 $S_1(t)=0.67$，在 $t=30$ 再降到 $S_1(t)=0.33$，在最晚的第一次事件发生的 $t=100$ 降到 $S_1(t)=0$。
+
+图~\ref{fig:c8-mhp-km}(b) 显示用从第一次事件到第二次事件的生存时间得到的第二次事件的分层 GT 生存概率。因为三个研究对象都发生过第一次事件，时间零点的风险集同样包含全部三个研究对象。生存概率 1、0.67、0.33 和 0 也与图~\ref{fig:c8-mhp-km}(a) 相同。
+不过，这张图与前一张不同，因为生存概率画在不同的生存时间上（图~\ref{fig:c8-mhp-km}(b) 中是 $t=5$、20、40，而不是图~\ref{fig:c8-mhp-km}(a) 中的 $t=20$、30、100）。
+
+图~\ref{fig:c8-mhp-km}(c) 显示用从研究入组到第二次事件、忽略第一次事件的生存时间得到的第二次事件的边际生存概率。生存概率 1、0.67、0.33 和 0 再次与图~\ref{fig:c8-mhp-km}(a)、(b) 相同。不过，这张图与前两张不同，因为生存概率画在不同的生存时间上（图~\ref{fig:c8-mhp-km}(c) 中是 $t=50$、60、105）。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.31\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c8_fig81_book}
+\caption{$S_1(t)$：至第 1 次事件的生存}
+\end{subfigure}\hfill
+\begin{subfigure}{0.31\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c8_fig82_book}
+\caption{$S_{2c}(t)$：至第 2 次事件（分层 GT）}
+\end{subfigure}\hfill
+\begin{subfigure}{0.31\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c8_fig83_book}
+\caption{$S_{2m}(t)$：至第 2 次事件（边际）}
+\end{subfigure}
+
+\vspace{0.6em}
+\begin{subfigure}{0.82\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/c8_mhp_km}
+\caption{三条曲线画在同一坐标中（重绘）}
+\end{subfigure}
+\caption{Molly、Holly、Polly 复发事件数据（$n=3$）的生存图。(a)--(c) 为原图，横轴为时间（天）；(d) 按表~\ref{tab:c8-mhp-km} 重绘：三条曲线的高度完全相同，只是“台阶”落在不同的时间上。}
+\label{fig:c8-mhp-km}
+\end{figure}
+
+\begin{notebox}[补充理解：复发事件数据上的 KM 曲线不能直接画]
+一个常见的错误是把 CP 格式的全部行直接丢进 KM 程序。这时一个人复发后仍留在风险集中，“在 $t$ 时失效的人数／风险集人数”估计的是\textbf{任何一次}事件的瞬时发生率，而乘积 $\prod(1-m_f/n_f)$ 不再是任何一个时间变量 $T$ 的生存概率——它既不是到第 1 次事件的生存，也不是到“下一次”事件的生存（测验第 2 题 m、n 小题讨论的正是这一点）。
+所以本节强调：每次只针对一个次序的事件，先把数据整理成“每人一行”的普通生存数据（$T_1$、$T_{2c}$ 或 $T_{2m}$），再用 KM 公式。
+若真想描述“平均每人到 $t$ 时累计发生了几次事件”，应使用\textbf{平均累积函数}（mean cumulative function）$\sum_{t_{(f)}\le t}m_f/n_f$，它正是 CP 格式下的 Nelson--Aalen 估计，可以超过 1。
+\end{notebox}
+
+% ------------------------------------------------------------------
+\subsection{小结}
+\label{sec:c8-summary}
+我们介绍了分析复发事件生存数据的四种方法：计数过程（CP）、分层 CP、Gap Time 和 Marginal。
+
+这些方法在确定风险集的方式和数据格式上不同。四种方法都使用拟合 Cox PH 模型的标准计算机程序，后三种方法需要分层 Cox 模型，按所发生的不同事件分层。
+\begin{keybox}[4 种方法]
+\begin{itemize}
+  \item 确定风险集的方式不同；
+  \item 数据格式不同；
+  \item 都使用标准的 Cox 模型程序；
+  \item 后三种方法使用 SC 模型。
+\end{itemize}
+\end{keybox}
+
+当把复发事件看作相同时，通常使用的分析方法称为 CP 方法（相同的复发事件 $\Rightarrow$ CP 方法）。
+当复发事件涉及不同疾病类别、和／或事件次序被认为重要时，分析就需要在三种 SC 方法中作选择。
+
+CP 方法的数据格式要求每个研究对象每次复发事件有一行数据，列出该随访区间的开始时间和结束时间。这与没有复发事件的数据所用的标准格式不同，后者每个研究对象只有一行数据，只列出结束（生存）时间。
+
+分层 CP 方法使用与 CP 方法完全相同的（开始，结束）数据格式，只是分层 CP 所用的模型是 SC PH 模型，而不是不分层的 PH 模型。
+
+Gap Time 方法也使用（开始，结束）数据格式，但开始值总是 0，结束值是自前一次事件以来的时间区间长度。这里的模型也是 SC 模型。
+
+Marginal 方法使用标准的（非复发事件）数据格式，而不是（开始，结束）格式。Marginal 方法背后的基本思想是：它允许把每一次失效看作一个单独的过程。
+
+对每种 SC 方法，与 CP 方法一样，建议使用稳健估计来调整回归系数估计值的方差，以考虑同一研究对象各观察之间的相关。
+
+\paragraph{应用 1：膀胱癌研究。}我们考虑了上述各种方法的两个应用。首先，我们比较了用全部四种方法分析一项膀胱癌研究数据的结果，该研究涉及 86 名患者，每人随访时间长短不一，最长 64 个月。
+
+所分析的重复事件是经尿道手术切除后膀胱癌肿瘤的复发。每次复查时发现的新肿瘤都被切除。86 名研究对象中有 14 人（约 16\%）经历了 4 次事件。
+
+所关心的暴露变量是药物治疗状态（tx，0＝安慰剂，1＝用噻替派治疗）。有两个协变量：肿瘤的初始数目（num）和肿瘤的初始大小（size）。
+
+CP 方法被认为适合这些数据，其结果表明，在控制 num 和 size 后，没有强有力的证据表明 tx 有效（$\widehat{\HR}=0.67$，$P=.09$，95\% CI：0.414, 1.069）。
+
+\paragraph{另一种参数方法。}我们还介绍了用含脆弱成分的参数模型（见第 7 章）分析复发事件数据的另一种方法。具体地说，用膀胱癌数据集拟合了一个含 gamma 分布脆弱的 Weibull PH 模型。所得的估计 HR 和置信区间与计数过程的结果相当相似。
+
+\paragraph{应用 2：临床试验。}第二个应用考虑了一项临床试验数据的一个子集（$n=43$），该试验评价大剂量抗氧化剂和锌对年龄相关性黄斑变性（AMD）进展的效应。患者被随访 8 年。
+所关心的暴露变量是治疗组（tx）。考虑的协变量是 age 和 sex。
+
+每名患者可能经历两次事件。第一次事件定义为视力评分突然降到 50 以下。第二次事件被看作第一次事件的后续阶段，定义为临床上进展的、严重阶段的黄斑变性。
+
+因为两次事件类型差别很大，而且主要关心的是从基线起的生存，我们只关注了分层 CP 和 Marginal 两种方法的结果。
+对每种方法，交互作用 SC 模型都比无交互作用模型更合适，因此需要对所研究的两次事件分别给出结果。
+
+第一次事件的结果表明，无论用分层 CP 还是 Marginal 方法分析，治疗对减少视力评分降到 50 以下（即第一次事件）都没有效果。
+然而，有证据表明，治疗对更严重的第二次黄斑变性事件有临床上中等程度、统计上显著的效应。
+
+对这些数据，在分层 CP 和 Marginal 方法之间的选择并不是一目了然的，尽管 Marginal 方法也许更合适，因为两次事件类型差别很大。
+不过一般来说，在全部四种方法中作选择，需要仔细考虑每种方法可能得出的不同解释。
+
+\paragraph{生存图。}有复发事件时，生存图每次针对一个次序的事件推导。对 $k\ge2$ 的至第 $k$ 次事件的生存，可以使用分层图或边际图，二者通常不同（分层：只包括有 $k-1$ 次事件的研究对象；边际：忽略此前的事件）。

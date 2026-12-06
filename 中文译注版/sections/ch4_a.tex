@@ -1,0 +1,318 @@
+% 第 4 章 (a)：导言、提纲、目标；I 背景；II 概述；III 图示法 1：log-log 图
+\subsection*{导言}
+\addcontentsline{toc}{subsection}{导言、简要提纲与学习目标}
+我们先简要回顾 Cox 比例风险（PH）模型的特征，然后概述检验 PH 假定的三种方法：\textbf{图示法}、\textbf{拟合优度（GOF）检验法}
+和\textbf{时依变量法}。
+
+接着我们逐一讨论这些方法，先从图示法开始。最常用的图示法是使用“log-log”生存曲线；第二种图示法是比较“观察的”与“期望的”生存曲线。
+
+GOF 方法用一个检验统计量或等价的 $P$ 值来评估 PH 假定是否显著不成立。我们举例说明这一检验，并介绍它的一些优缺点。
+
+最后，我们讨论在扩展的 Cox 模型中使用时依变量，作为检验 PH 假定的第三种方法。时依变量更详细的用法在第 6 章介绍。
+
+\paragraph{简要提纲。}
+\begin{center}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+小节 & 内容\\
+\midrule
+I & 背景\\
+II & 检验比例风险假定：概述\\
+III & 图示法 1：log-log 图\\
+IV & 图示法 2：观察 vs 期望图\\
+V & 拟合优度（GOF）检验法\\
+VI & 用时依协变量评估 PH 假定\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{学习目标。}学完本章后，读者应能够：
+\begin{enumerate}
+  \item 说出或识别评估 PH 假定的三种一般方法；
+  \item 概述如何用 log-log 生存曲线评估 PH 假定；
+  \item 概述如何用观察 vs 期望图评估 PH 假定；
+  \item 概述如何用 GOF 检验评估 PH 假定；
+  \item 概述如何用时依变量评估 PH 假定；
+  \item 给定生存数据或使用 Cox PH 模型的生存分析计算机输出，说明如何评估模型中一个或多个变量的 PH 假定，分别用：
+        (a) 图示法；(b) GOF 方法；(c) 含时依协变量的扩展 Cox 模型；
+  \item 给定生存分析数据或使用 Cox PH 模型的计算机输出，写出一个扩展 Cox 模型的公式，用来检验模型中一个或多个不随时间变化的变量的 PH 假定。
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\subsection{背景}
+本讲解介绍评估 Cox 模型比例风险（PH）假定的三种方法：图示法、拟合优度检验法，以及使用时依变量的方法。
+
+回忆上一章，Cox PH 模型的一般形式给出了解释变量取一组给定值（用黑体 $\mathbf X$ 表示）的个体在时间 $t$ 的风险表达式：
+\[
+h(t,\mathbf X)=h_0(t)\,e^{\sum_{i=1}^{p}\beta_iX_i},\qquad \mathbf X=(X_1,X_2,\ldots,X_p).
+\]
+Cox 模型公式说，时间 $t$ 的风险是两个量的乘积：第一个量 $h_0(t)$ 称为基线风险函数；第二个量是 $e$ 的 $\sum\beta_iX_i$ 次方，求和遍及 $p$ 个解释变量 $X$。
+
+这个公式有一个与 PH 假定有关的重要特征：基线风险是 $t$ 的函数但不涉及 $X$，而指数表达式涉及 $X$ 但不涉及 $t$。这里的 $X$ 称为不随时间变化的 $X$。
+
+不过，也可以考虑涉及 $t$ 的 $X$，这类 $X$ 称为时依变量。如果考虑时依变量，仍然可以使用 Cox 模型的形式，但这样的模型不再满足 PH 假定，称为扩展的 Cox 模型。我们将在第 6 章讨论扩展的 Cox 模型。
+
+由 Cox PH 模型，可以得到估计比较 $\mathbf X^*$ 与 $\mathbf X$ 两种取值的风险比的一般公式：
+\[
+\widehat{\HR}=\exp\Bigl[\sum_{i=1}^{p}\hat\beta_i(X_i^*-X_i)\Bigr].
+\]
+也可以由 Cox 模型得到调整生存曲线的表达式。比较两组并调整模型中其他变量的调整生存曲线，以及调整模型中所有 $X$ 的单条调整生存曲线，一般公式分别为
+\[
+\hat S(t,\mathbf X)=\bigl[\hat S_0(t)\bigr]^{\exp[\hat\beta_1E+\sum_{i\ne1}\hat\beta_i\bar X_i]},\qquad
+\hat S(t,\bar{\mathbf X})=\bigl[\hat S_0(t)\bigr]^{\exp[\sum_{i=1}^{p}\hat\beta_i\bar X_i]}.
+\]
+计算机软件用每个被调整的 $X$ 的均值来计算调整曲线。
+
+Cox PH 模型假定：比较任意两种预测变量取值的风险比不随时间变化。等价地说，一个个体的风险与任何其他个体的风险成比例，比例常数与时间无关：
+\[
+\frac{\hat h(t,\mathbf X^*)}{\hat h(t,\mathbf X)}=\hat\theta\ \ (\text{不随 }t\text{ 变化}),\qquad\text{即}\quad \hat h(t,\mathbf X^*)=\hat\theta\,\hat h(t,\mathbf X).
+\]
+
+如果所关心的预测变量两个或多个类别的风险函数图交叉，PH 假定就不成立。然而，即使风险函数不交叉，PH 假定也有可能不成立。
+因此，与其检查风险是否交叉，不如用其他方法来评估 PH 假定是否合理：
+\[
+\text{风险交叉}\Rightarrow\text{PH 不成立};\qquad \text{风险不交叉}\not\Rightarrow\text{PH 成立}.
+\]
+
+% ------------------------------------------------------------------
+\subsection{检验比例风险假定：概述}
+评估 PH 假定有三种一般方法：图示法、拟合优度检验和时依变量。下面依次简要概述每种方法，先从图示技术开始。
+
+\paragraph{图示技术。}图示技术有两种。最常用的一种是比较所研究变量不同类别（或类别组合）的估计 $-\ln(-\ln)$ 生存曲线，下一节会详细介绍这种曲线。
+曲线平行（例如比较男性与女性）表明 PH 假定成立，如图~\ref{fig:c4-overview}(a) 中对变量 Sex 所示。
+
+另一种图示方法是比较观察的与预测的生存曲线。观察曲线是在\textbf{不}把该变量放入 PH 模型的情况下，对所评估变量（比如 Sex）的各类别求得的；
+预测曲线则是把该变量放入 PH 模型后求得的。如果观察曲线与预测曲线接近，PH 假定就是合理的（图~\ref{fig:c4-overview}(b)）。
+
+\begin{figure}[htbp]
+\centering
+\origfig[0.34]{c4_overview_book}
+\caption{两种图示法的示意。上：$-\ln(-\ln)\hat S$ 曲线是否平行（Males＝男，Females＝女）；
+下：观察与预测曲线是否接近（实线＝男性预测曲线，模型中含性别；虚线＝男性观察曲线）。}
+\label{fig:c4-overview}
+\end{figure}
+
+\paragraph{拟合优度检验。}评估 PH 假定的第二种方法是\term{拟合优度（GOF）检验}{goodness-of-fit test}。这种方法给出大样本 $Z$ 或卡方统计量，
+可以对模型中的每个变量计算（同时调整模型中的其他变量）；对每个变量还给出一个由标准正态统计量得到的 $P$ 值，用来评估该变量的 PH 假定。
+不显著（即较大）的 $P$ 值，比如大于 0.10，提示 PH 假定合理；而较小的 $P$ 值，比如小于 0.05，提示所检验的变量不满足这一假定：
+\[
+P\text{ 值大}\ \Rightarrow\ \text{PH 成立（如 }P>0.10\text{）};\qquad P\text{ 值小}\ \Rightarrow\ \text{PH 不成立（如 }P<0.05\text{）}.
+\]
+
+\paragraph{时依协变量。}当用时依变量评估某个不随时间变化的变量的 PH 假定时，Cox 模型被扩展为包含乘积（即交互作用）项，这些项由所评估的变量与某个时间函数相乘构成。
+
+例如，如果要评估 Sex 的 PH 假定，可以把 Cox 模型扩展为除 Sex 之外再包含变量“Sex $\times\,t$”：
+\[
+h(t,\mathbf X)=h_0(t)\exp[\beta\,\mathrm{Sex}+\delta(\mathrm{Sex}\times t)],\qquad \delta\ne0\ \Rightarrow\ \text{PH 假定不成立}.
+\]
+如果乘积项的系数显著，就可以得出结论：Sex 不满足 PH 假定。
+
+GOF 方法对所评估的每个变量给出一个检验统计量。这种方法不像图示法那样主观，也不像时依变量法那样计算繁琐。
+然而，GOF 检验可能过于“笼统”（global），以至于检测不出其他两种方法可能观察到的偏离 PH 假定的具体形式。
+
+\begin{keybox}
+GOF：给出检验统计量；\quad 图示法：主观；\quad 时依变量法：计算繁琐；\quad GOF：笼统，可能检测不出偏离 PH 的具体形式。
+\end{keybox}
+
+% ------------------------------------------------------------------
+\subsection{图示法 1：log-log 图}
+检验 PH 假定的两种图示法是比较 log-log 生存曲线和比较观察 vs 期望生存曲线。我们先解释什么是 $\ln\ln$ 生存曲线以及如何使用它。
+
+log-log 生存曲线只是估计生存曲线的一种变换：对估计的生存概率取两次自然对数。数学上，我们把 log-log 曲线写成 $-\ln(-\ln\hat S)$。
+注意，像 $\hat S$ 这样的概率取对数后总是负数；由于只能对正数取对数，在取第二次对数之前要先把第一次对数取负。
+$-\ln(-\ln\hat S)$ 的值可正可负，二者都可以接受，因为我们不再取第三次对数。\footnote{$-\ln(-\ln\hat S)$ 的一种等价写法是 $-\ln\bigl(\int_0^t h(u)\dd u\bigr)$，
+其中 $\int_0^t h(u)\dd u$ 称为“累积风险”函数。这一结果来自把生存函数与风险函数联系起来的公式 $S(t)=\exp\bigl(-\int_0^t h(u)\dd u\bigr)$（见第 1 章式~\eqref{eq:c1-S-from-h}）。}
+
+例如，估计生存概率 0.54 经变换后的 log-log 值为 0.484；类似地，生存曲线上的点 0.25 变换后的 $\ln\ln$ 值为 $-0.327$。
+注意，由于生存曲线通常画成阶梯函数，log-log 曲线也画成阶梯函数。
+
+为说明 log-log 值的计算，假设从估计生存概率 0.54 出发。它的 log-log 变换是 $-\ln(-\ln0.54)$，即 $-\ln(0.616)$，因为 $-\ln(0.54)=0.616$。
+再继续，$-\ln(0.616)=0.484$，因为 $\ln(0.616)=-0.484$。所以 $-\ln(-\ln0.54)=0.484$。
+
+再举一个例子，如果估计生存概率为 0.25，那么 $-\ln(-\ln0.25)=-\ln(1.386)=-0.327$。
+
+注意，估计生存曲线的 $y$ 轴刻度在 0 与 1 之间，而相应的 $\ln(\ln)$ 曲线的刻度在 $-\infty$ 与 $+\infty$ 之间。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.66\linewidth]{figures/c4_transform}
+\caption{$-\ln(-\ln\hat S)$ 变换：$\hat S$ 越接近 1，变换值越大；文中的两个数值例子标在曲线上}
+\label{fig:c4-transform}
+\end{figure}
+
+\paragraph{为什么平行意味着 PH？}下面说明为什么可以通过评估 log-log 曲线是否平行来评估 PH 假定。为此，必须先写出 Cox PH 模型的 log-log 公式。
+
+我们从与 Cox PH 模型风险函数相对应的生存曲线公式出发。回忆任何风险函数与其相应的生存函数之间都有数学关系，因此可以得到 Cox PH 模型的生存曲线公式：
+\[
+S(t,\mathbf X)=\bigl[S_0(t)\bigr]^{e^{\sum_{i=1}^{p}\beta_iX_i}},
+\]
+其中 $S_0(t)$ 表示与基线风险函数 $h_0(t)$ 相对应的基线生存函数。
+
+log-log 公式要求对这个生存函数取两次对数。第一次取对数得到
+\[
+\ln S(t,\mathbf X)=e^{\sum_{i=1}^{p}\beta_iX_i}\,\ln S_0(t).
+\]
+由于 $S(t,\mathbf X)$ 表示生存概率，对任何 $t$ 和任何指定的向量 $\mathbf X$，它的值都在 0 与 1 之间。而 0 与 1 之间任何数的自然对数都是负数，
+所以 $\ln S(t,\mathbf X)$ 和 $\ln S_0(t)$ 都是负数。这就是为什么在第二次取对数之前，必须在这个表达式前面加一个负号——负数没有对数。
+
+因此，第二次取对数时，要求 $-\ln S(t,\mathbf X)$ 的对数。经过一些代数运算，这个表达式可以改写成两项之和：一项是 $\beta_iX_i$ 的线性和，另一项是基线生存函数取负对数后的对数：
+\[
+\ln\bigl[-\ln S(t,\mathbf X)\bigr]=\ln\Bigl[e^{\sum\beta_iX_i}\bigr]+\ln\bigl[-\ln S_0(t)\bigr]
+=\sum_{i=1}^{p}\beta_iX_i+\ln\bigl[-\ln S_0(t)\bigr].
+\]
+第二个对数可正可负，而且不会再取对数，所以其实不必再加第二个负号。不过为了一致起见，常见的做法是在第二个对数前也加一个负号，得到
+\begin{equation}
+-\ln\bigl[-\ln S(t,\mathbf X)\bigr]=-\sum_{i=1}^{p}\beta_iX_i-\ln\bigl[-\ln S_0(t)\bigr].
+\label{eq:c4-loglog}
+\end{equation}
+不过，有些软件包不用第二个负号。
+
+现在考虑 $\mathbf X$ 向量的两种不同取值，对应两个不同的个体 $\mathbf X_1=(X_{11},\ldots,X_{1p})$ 与 $\mathbf X_2=(X_{21},\ldots,X_{2p})$。
+这两个个体相应的 log-log 曲线为
+\[
+\ln\bigl[-\ln S(t,\mathbf X_1)\bigr]=\sum\beta_iX_{1i}+\ln\bigl[-\ln S_0(t)\bigr],\qquad
+\ln\bigl[-\ln S(t,\mathbf X_2)\bigr]=\sum\beta_iX_{2i}+\ln\bigl[-\ln S_0(t)\bigr].
+\]
+用第一条 log-log 曲线减去第二条，得到
+\begin{equation}
+\ln\bigl[-\ln S(t,\mathbf X_1)\bigr]-\ln\bigl[-\ln S(t,\mathbf X_2)\bigr]=\sum_{i=1}^{p}\beta_i(X_{1i}-X_{2i}).
+\label{eq:c4-diff}
+\end{equation}
+这个表达式是两个个体相应预测变量取值之差的线性和。注意基线生存函数被消掉了，所以两条 log-log 曲线之差是一个\textbf{不涉及时间 $t$} 的表达式。
+
+用代数也可以把上式写成：个体 $\mathbf X_1$ 的 log-log 生存曲线等于个体 $\mathbf X_2$ 的 log-log 曲线加上一个与 $t$ 无关的线性和项：
+\[
+-\ln\bigl[-\ln S(t,\mathbf X_1)\bigr]=-\ln\bigl[-\ln S(t,\mathbf X_2)\bigr]+\sum_{i=1}^{p}\beta_i(X_{2i}-X_{1i}).
+\]
+上式说明：如果使用 Cox PH 模型，并把个体的估计 log-log 生存曲线画在同一张图上，两条曲线会近似平行。两条曲线之间的距离是涉及预测变量取值之差的线性表达式，它不涉及时间。
+一般而言，如果两条曲线之间的垂直距离恒定，两条曲线就是平行的。
+
+log-log 生存曲线在 Cox PH 模型下的平行性，为我们提供了一种评估 PH 假定的图示方法。也就是说，\textbf{如果一组预测变量适合用 PH 模型，那么不同个体的 log-log 生存曲线经验图应当近似平行}。
+
+\begin{notebox}[补充理解：横轴用 $t$ 还是 $\ln t$？]
+式~\eqref{eq:c4-diff} 说的是两条曲线在\textbf{每一个} $t$ 处的垂直距离相同，这与横轴怎样刻度无关。所以很多软件（如 R 的 \texttt{plot(fit, fun="cloglog")}、
+SAS 的 \texttt{LLS} 图）把横轴画成 $\ln t$，看起来曲线会更接近直线（若数据服从 Weibull 分布则恰为直线，见第 7 章），但“是否平行”的判断不受影响。
+本章的图横轴用 $t$，纵轴用 $-\ln(-\ln\hat S)$。
+\end{notebox}
+
+\paragraph{经验图。}所谓经验图，是指画出基于 Kaplan--Meier（KM）估计、不假定任何 Cox 模型的 log-log 生存曲线。另一种做法是画调整过的 log-log 生存曲线：
+对那些已被认为满足 PH 假定的预测变量进行调整，但所评估的预测变量本身不放进 PH 模型。即在 $-\ln[-\ln\hat S]$ 中：
+\begin{enumerate}
+  \item $\hat S$ 是 KM 曲线；或
+  \item $\hat S$ 是调整生存曲线，调整的是满足 PH 假定的预测变量，所评估的预测变量不包含在模型中。
+\end{enumerate}
+
+举例来说，考虑白血病患者临床试验中治疗组与安慰剂组的比较，生存时间是直到患者脱离缓解的周数。这项研究中关心的两个预测变量是治疗组状态（1＝安慰剂，0＝治疗），
+记为 Rx，以及 log 白细胞计数（log WBC），后者被作为混杂因素考虑。
+
+含这两个预测变量的 Cox PH 模型的形式为 $h(t,\mathbf X)=h_0(t)\exp[\beta_1\mathrm{Rx}+\beta_2\log\mathrm{WBC}]$。要评估这两个变量中的一个或两个是否满足 PH 假定，
+需要比较这些变量各类别的 log-log 生存曲线。
+
+一种策略是\textbf{逐个}考察变量。对 Rx 变量，就是画出治疗组与安慰剂组的 log-log KM 曲线并评估是否平行。如果两条曲线近似平行（如图~\ref{fig:c4-sketch} 上图），
+就得出结论：Rx 变量满足 PH 假定。如果两条曲线相交或以其他方式不平行，就得出结论：这个变量不满足 PH 假定。
+
+对 log WBC 变量，需要把它分成若干类别——比如低、中、高——然后比较三个类别的 log-log KM 曲线图。在图~\ref{fig:c4-sketch} 下图的示意中，
+三条 log-log Kaplan--Meier 曲线明显不平行，表明 log WBC 不满足 PH 假定。
+
+\begin{figure}[htbp]
+\centering
+\origfig[0.32]{c4_sketch_book}
+\caption{逐个变量的策略（示意）：上为 Rx（Treatment＝治疗，Placebo＝安慰剂），下为 log WBC（Low/Medium/High＝低/中/高）}
+\label{fig:c4-sketch}
+\end{figure}
+
+\paragraph{缓解数据的实际结果。}上面的例子只是比较 log-log 曲线时可能出现的几种情况的示意。对含 42 名白血病患者的实际数据集，每个变量单独的计算机结果见图~\ref{fig:c4-loglog-km}。
+（计算机附录给出了用 Stata、SAS、SPSS 和 R 得到的类似输出。）
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.2\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c4_loglog_km_book}
+\caption{原图}
+\end{subfigure}\hfill
+\begin{subfigure}{0.78\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/c4_loglog_km}
+\caption{按缓解数据重绘}
+\end{subfigure}
+\caption{缓解数据的 log-log KM 曲线：(a) 按 Rx；(b) 按 log WBC（低 $\le2.30$，中 2.31–3.00，高 $>3.00$）；(c) 按性别}
+\label{fig:c4-loglog-km}
+\end{figure}
+
+我们先看按治疗 Rx 分组的 log-log KM 曲线。注意两条 log-log 曲线大致平行，表明单独考虑时 Rx 变量满足 PH 假定。
+
+再看按 log WBC 分组的 log-log KM 曲线，这里把这个变量分为低（2.3 以下）、中（2.3 到 3 之间）、高（3 以上）三组。注意在 8 周之前
+有一些不平行的迹象，但总体上三条曲线大致平行。因此这些图提示：单独考虑时，log WBC 变量或多或少满足 PH 假定。
+
+作为第三个例子，考虑缓解数据中按性别分组的 log-log KM 图。注意两条曲线明显相交，因而明显不平行。所以单独考虑时，性别变量似乎不满足 PH 假定，
+因此不应直接放入含另外两个变量 Rx 和 log WBC 的 Cox PH 模型中。
+
+\paragraph{log-log 方法的问题。}上面的例子提示，用这种图示法评估 PH 假定存在一些问题。主要问题是如何判断“\textbf{多平行才算平行}”。
+对给定的数据集，这个判断可能相当主观，尤其是当研究规模比较小的时候。我们建议采用\textbf{保守策略}：除非有很强的不平行证据，否则假定 PH 假定成立。
+
+另一个问题是如何对 log WBC 这样的连续变量分类。如果分的类别多，每一类中的数据就会“变稀”，难以比较不同的曲线。
+（而且，把变量分成三组的一种分法，可能与另一种三组分法给出不同的图形。）
+
+对连续变量分类时，我们建议类别数尽量少（例如两三类），类别的选择尽可能有意义，并且各类人数大体均衡（例如用三分位数）。
+
+除了上面两个问题，使用 log-log 生存图的另一个问题是如何\textbf{同时}评估多个变量的 PH 假定。
+
+同时比较的一种策略是：把所有变量分别分类，构成类别组合，然后把所有组合的 log-log 曲线画在同一张图上。
+
+这种策略的缺点是：随着组合数增加（哪怕只是中等程度），数据又会变稀。而且，即使每个组合类别的人数足够，也常常难以确定是哪些变量造成了可能发现的不平行。
+
+作为这种策略的例子，再用缓解数据同时考虑 Rx 和 log WBC。由于 Rx 有两类、log WBC 有三类，共得到六个组合类别：低 log WBC 的治疗者、低 log WBC 的安慰剂者、中 log WBC 的治疗者，等等。
+
+图~\ref{fig:c4-six} 是六个 Rx 与 log WBC 组合各自的 log-log 曲线。注意六条曲线之间有好几个交点，因此这些结果提示：同时考虑 Rx 和 log WBC 时，PH 假定不成立。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.32\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c4_six_book}
+\caption{原图}
+\end{subfigure}\hfill
+\begin{subfigure}{0.64\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/c4_loglog_six}
+\caption{按缓解数据重绘（括号内为各组人数）}
+\end{subfigure}
+\caption{Rx 与 log WBC 六个组合的 log-log KM 曲线}
+\label{fig:c4-six}
+\end{figure}
+
+然而，用来估计这些曲线的样本量相当小：从第 4 组（Rx＝1，log WBC＝低）的 4 名研究对象到第 6 组（Rx＝1，log WBC＝高）的 12 名研究对象，整个研究的规模为 42。
+因此对这项小研究而言，用六条 log-log 曲线评估 PH 假定所提供的信息是不可靠的。
+
+\paragraph{调整的 log-log 曲线。}同时考虑多个预测变量的另一种图示策略是：在调整已假定满足 PH 假定的其他预测变量后，评估某个预测变量的 PH 假定。
+这时不用 Kaplan--Meier 曲线，而是比较\textbf{调整后的} log-log 生存曲线。
+
+举例来说，再次考虑缓解数据和预测变量 Rx 与 log WBC。要评估调整 log WBC 后 Rx 的 PH 假定，就比较两个治疗类别的调整 log-log 生存曲线，
+其中每条调整曲线都由一个以 log WBC 为预测变量的 PH 模型导出。计算调整生存曲线时，需要按治疗分层，在每层中拟合一个 PH 模型，
+然后把 log WBC 的总均值代入每层的估计生存曲线公式，得到调整生存概率。
+
+对缓解数据，调整 log WBC 后两个治疗组的估计 log-log 生存曲线见图~\ref{fig:c4-adj}(a)。注意这两条曲线大致平行，表明治疗满足 PH 假定。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/c4_loglog_adj}
+\caption{缓解数据的调整 log-log 曲线（重绘）：(a) Rx 两组，调整 log WBC（取总均值 2.93）；(b) log WBC 三组，调整 Rx（取 Rx＝0.5）；
+(c) 两性别，调整 Rx 与 log WBC。每幅图都按所评估的变量分层拟合 Cox 模型，被评估的变量本身不进入模型。}
+\label{fig:c4-adj}
+\end{figure}
+
+作为另一个例子，考虑调整治疗状态（Rx）变量后 log WBC 三个类别的调整 log-log 生存曲线。这时调整生存概率使用 Rx 的总均值，即 0.5——42 名研究对象中安慰剂组所占比例
+（即一半研究对象的 Rx＝1）。
+
+调整治疗状态后的三条 log-log 曲线见图~\ref{fig:c4-adj}(b)。虽然其中两条曲线在随访早期相交，但总体上并不提示强烈偏离平行，表明调整治疗状态后 log WBC 的 PH 假定是合理的。
+
+作为第三个例子，仍用缓解数据，在模型中调整治疗状态和 log WBC 后评估性别的 PH 假定。这需要用一个同时含治疗状态与 log WBC 的 PH 模型，分别求男性和女性的 log-log 生存曲线。
+调整时，在估计生存概率公式中使用治疗的总均值和 log WBC 的总均值。
+
+调整治疗与 log WBC 后，性别的估计 log-log 生存曲线见图~\ref{fig:c4-adj}(c)。这两条曲线明显交叉，表明调整治疗与 log WBC 后，性别不满足 PH 假定。
+
+\begin{notebox}[补充理解：为什么调整曲线必须用“分层”来求？]
+如果把 Sex 直接放进 Cox 模型，再代入 Sex＝0 与 Sex＝1 求两条调整曲线，由于模型本身就假定了 PH，两条 log-log 曲线\textbf{必然}平行（相差 $\hat\beta_{\mathrm{Sex}}$）——
+这就成了循环论证，什么也检验不出来（本章测验第 2 题正是这个陷阱）。所以要评估哪个变量，就按哪个变量\textbf{分层}，让各层有各自的基线风险，
+其余变量照常放进模型。这样各层 log-log 曲线的形状由数据决定，是否平行才有意义。这种“分层 Cox 模型”正是第 5 章的主题。
+\end{notebox}
+
+至此，我们介绍并举例说明了检验 PH 假定的两种图示法中的一种，即使用 log-log 生存图。下一节介绍另一种方法：比较“观察的”与“期望的”生存曲线。

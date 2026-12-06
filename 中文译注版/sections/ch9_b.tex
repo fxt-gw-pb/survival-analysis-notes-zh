@@ -1,0 +1,447 @@
+% 第 9 章 (b)：VI 累积发生率曲线（CIC）；VII 条件概率曲线（CPC）
+\subsection{累积发生率曲线（CIC）}
+\label{sec:c9-cic}
+我们前面（第 1 章及以后）讨论过用生存曲线 $S(t)$ 来汇总（亚）组随时间的生存经历。Kaplan--Meier（KM）方法（第 2 章），也称为乘积极限法，是估计生存曲线的一种广泛使用的经验方法。
+KM 的一个推广版本可以与回归（例如 Cox）模型一起使用，估计考虑了协变量的调整生存曲线（第 3 章）。到目前为止，这些生存曲线都只针对只有一种所关心的事件类型（没有竞争风险）的情形。
+
+当考虑竞争风险时，KM 生存曲线可能不像只有一种风险时那样有信息量。
+
+\paragraph{一个假想研究。}考虑下面的假想情形：对 100 名（比如前列腺）癌症患者随访 5 个月。假设从随访开始第 3 个月时，100 人中有 99 人死于 CVD；到第 5 个月，剩下的 1 人死于前列腺癌：
+\begin{center}
+\small
+\begin{tabular}{@{}c c l@{}}
+\toprule
+生存时间（月） & 死亡人数 & 死因\\
+\midrule
+3 & 99 & CVD\\
+5 & 1 & 癌症\\
+\bottomrule
+\end{tabular}
+\end{center}
+研究的目标是确定癌症死亡的特定原因生存经历，CVD 死亡被看作删失。
+
+表~\ref{tab:c9-hypo-a}(a) 汇总了这项假想研究的生存经历。前五列依次是有序失效时间区间序号（$f$）、失效时间（$t_f$）、风险集人数（$n_f$）、失效人数（$m_f$），以及每个失效时间的删失人数（$q_f$），这里假定在某个时间死于 CVD 的研究对象在该时间被删失。最后一列给出每个失效时间癌症特定原因的 KM 生存概率 $S_{Ca}(t_f)$。
+
+\begin{table}[htbp]
+\centering
+\caption{假想生存数据（100 人）：原始数据与两种敏感性分析}
+\label{tab:c9-hypo-a}
+\small
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}c c c c c c @{\hspace{1.6em}} c c c c @{\hspace{1.6em}} c c c c@{}}
+\toprule
+ & & \multicolumn{4}{c}{(a) 原始数据} & \multicolumn{4}{c}{(b) 敏感性分析 A} & \multicolumn{4}{c}{(c) 敏感性分析 B}\\
+\cmidrule(r{1.6em}){3-6}\cmidrule(r{1.6em}){7-10}\cmidrule{11-14}
+$f$ & $t_f$ & $n_f$ & $m_f$ & $q_f$ & $S_{Ca}(t_f)$ & $n_f$ & $m_f$ & $q_f$ & $S_{Ca}(t_f)$ & $n_f$ & $m_f$ & $q_f$ & $S_{Ca}(t_f)$\\
+\midrule
+0 & 0 & 100 & 0 & 0 & 1 & 100 & 0 & 0 & 1 & 100 & 0 & 0 & 1\\
+1 & 3 & 100 & 0 & 99 & 1 & 100 & 0 & 0 & 1 & 100 & 0 & 0 & 1\\
+2 & 5 & 1 & 1 & -- & 0 & 100 & 100 & 0 & 0 & 100 & 1 & 99 & 0.99\\
+\bottomrule
+\multicolumn{14}{@{}p{0.95\linewidth}@{}}{\footnotesize $S_{Ca}(t_f)$ 为 KM 估计。A：99 名 CVD 死亡者假定在 $t=5$ 死于癌症；B：99 名 CVD 死亡者假定活过 $t=5$。}
+\end{tabular}
+\end{table}
+
+从这个表可以看到，第 5 个月时风险集中只有 1 个研究对象，而这个研究对象在第 5 个月失效。在存活到第 5 个月的条件下活过第 5 个月的条件概率为 $(1-1)/1=0$，所以第 5 个月的 KM 生存概率为 0：
+\begin{gather*}
+\Pr(T>5\mid T\ge5)=(1-1)/1=0,\\
+\mathrm{KM}_{Ca}:\ S_{Ca}(t=5)=S(t=3)\times\Pr(T>5\mid T\ge5)=1\times0=0 .
+\end{gather*}
+因此，在存在（CVD 这一）竞争风险时使用 $\mathrm{KM}_{Ca}$ 曲线，提示第 5 个月的癌症死亡风险为 1，即 $1-S_{Ca}(t=5)$。然而，由于 99 名患者死于 CVD 而不是癌症，最初 100 名研究对象中死于癌症的比例是 $1/100=.01$，这个“风险”非常小，与基于 KM 的“风险”1 形成鲜明对比：
+\[
+\mathrm{KM}_{Ca}=0\ \Rightarrow\ \mathrm{Risk}_{Ca}(T\le5)=1-0=1;\qquad \text{然而}\quad \frac{1\text{ 例癌症死亡}}{100\text{ 名初始研究对象}}=0.01\ (\text{很小}).
+\]
+
+这时一个自然的问题是：在第 3 个月死于 CVD 的 99 名患者中，如果他们没有死于 CVD，会有多少人到第 5 个月死于癌症？
+遗憾的是，我们永远无法回答这个问题，因为死于 CVD 的人一旦死亡就无法再观察（这是不可观察的）。
+
+但我们可以考虑一种敏感性类型的分析，看看在某些替代情形下会怎样。例如，假设第 3 个月死于 CVD 的全部 99 名研究对象，如果没有死于 CVD，都会在第 5 个月死于癌症。同样假定第 100 名研究对象像原来一样存活到第 5 个月、然后立即死亡。这种情形的生存经历见表~\ref{tab:c9-hypo-a}(b)。注意第 5 个月的 KM 生存概率为 0，与原始数据集得到的值相同。
+
+表~\ref{tab:c9-hypo-a}(a) 和 (b) 给出相同的 5 个月生存概率（＝0），原因是 KM 方法假定\textbf{独立}删失。对原始数据（表~\ref{tab:c9-hypo-a}(a)），独立删失要求在第 3 个月被删失的人与第 5 个月仍在风险集中的人有相同的可能在第 5 个月死于癌症。
+因为第 5 个月风险集中的那一个人实际上死于癌症，所以 KM 方法就假定所有被看作删失的 99 名 CVD 死亡者都会在第 5 个月成为癌症死亡者，这正是表~\ref{tab:c9-hypo-a}(b) 所表示的：
+\begin{keybox}
+KM 方法假定非信息性（即独立）删失 $\Rightarrow$ $\Pr(T>5\mid\text{在第 3 月删失})=\Pr(T>5\mid\text{存活到第 5 月})=0$ $\Rightarrow$ 99 名 CVD 死亡者在第 5 月都会成为癌症死亡。
+\end{keybox}
+
+现在考虑另一种版本（B）的敏感性分析。假设第 3 个月死于 CVD 的全部 99 名研究对象，如果没有死于 CVD，都\textbf{不会}在第 5 个月死于癌症。同样假定第 100 名研究对象存活到第 5 个月、然后立即死亡。这种情形的生存经历见表~\ref{tab:c9-hypo-a}(c)。
+
+第 5 个月的 KM 生存概率为 0.99（即接近 1），与原始数据集得到的 0（表~\ref{tab:c9-hypo-a}(a)）非常不同。
+如果把注意力放在 $1-S(t)$ 而不是 $S(t)$ 上，敏感性分析 B 提示 5 个月的癌症死亡风险为 0.01（即 $1-0.99$）：$\mathrm{Risk}_{Ca}(T\le5)=1-0.99=0.01$。
+
+由此可见，由实际数据算出的基于 KM 的风险 1（表~\ref{tab:c9-hypo-a}(a)）与表~\ref{tab:c9-hypo-a}(c) 中算出的基于 KM 的风险 .01 很不相同，而后者来自一个不使用实际数据的敏感性分析。
+然而要注意，癌症死亡的“风险”.01 也可以直接从实际数据得到：把 CVD 死亡者看作癌症的幸存者。也就是说，.01 是所有研究对象中实际发生癌症死亡的比例，不管其他人是否死于 CVD。这个比例就是所谓\term{边际概率}{marginal probability}的一个例子。
+
+\paragraph{哪一个更有信息量？}那么，这两个“风险”估计（1 与 .01）哪一个更有信息量呢？实际上，它们以不同的方式各有信息量。
+\begin{itemize}
+  \item 从癌症\textbf{治疗效用}的角度看，“风险”.01 是有信息量的：在这些数据中，考虑竞争风险后，需要接受癌症治疗的患者比例相当小。
+  \item 另一方面，与生存概率 0 对应的“风险”1，在竞争风险独立的前提下，从\textbf{病因学}的角度是有信息量的：例如，没有死于 CVD 的癌症患者预计会在 5 个月内死于癌症，即癌症患者活过 5 个月不太可能。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/c9_hypo100}
+\caption{100 人假想研究中癌症死亡的两种“风险”（补充图）。把 CVD 死亡当作删失的 $1-\mathrm{KM}$ 在第 5 个月跳到 1；癌症的累积发生率（CIC）只有 0.01，CVD 的 CIC 为 0.99，两者之和等于实际死亡的比例。}
+\label{fig:c9-hypo100}
+\end{figure}
+
+\paragraph{要点。}上面这个例子的要点是：有竞争风险时，KM 生存曲线可能不太有信息量，因为它建立在关于竞争风险的独立性假定之上，而这个假定无法验证：
+\begin{itemize}
+  \item 需要关于竞争风险的独立性假定；
+  \item 独立性假定无法验证。
+\end{itemize}
+
+这促成了针对竞争风险数据的、替代 KM 的方法。其中一种替代方法称为\textbf{累积发生率曲线（CIC）}，它使用上面介绍的边际概率（Kalbfleisch and Prentice, 1980）。
+在最简单的情形下，如果只有一种风险，CIC 就是 $(1-\mathrm{KM})$。然而，有竞争风险时，CIC 由特定原因风险函数推导而来，给出存在竞争事件时某一事件“边际概率”的估计，并且不需要竞争风险独立的假定。
+\begin{keybox}
+只有一种风险：$\mathrm{CIC}=1-\mathrm{KM}$。有竞争风险时的 CIC：由特定原因风险函数推导；估计存在竞争风险时的边际概率；不需要独立性假定。
+\end{keybox}
+
+这样的边际概率对临床医生在成本效益分析中很有意义，在这类分析中用风险概率来评价治疗效用。例如，由表~\ref{tab:c9-hypo-a}(a) 的假想数据得到的癌症 5 个月边际概率 0.01，说明癌症治疗的效用很小。
+
+\paragraph{构造 CIC 的步骤。}怎样构造 CIC 呢？
+\begin{enumerate}
+  \item 首先估计在所关心事件发生的有序时间点 $t_f$ 上的风险。这个风险估计就是 $t_f$ 时发生的事件数除以 $t_f$ 时处于风险中的人数（类似于 KM 估计）。可以写成
+  \[
+  \hat h_c(t_f)=m_{cf}/n_f,
+  \]
+  其中 $m_{cf}$ 表示 $t_f$ 时风险 $c$ 的事件数，$n_f$ 表示该时刻处于风险中的研究对象数。因此，在任一特定时刻，$m_{cf}/n_f$ 是因风险 $c$ 失效的研究对象的估计比例。
+  \item 要能在 $t_f$ 时失效，研究对象必须“还在场”，即他必须活过前一个发生失效的时间。活过前一个时间 $t_{f-1}$ 的概率记为 $S(t_{f-1})$，其中 $S(t)$ 表示\textbf{总}生存曲线，而不是特定原因生存曲线 $S_c(t)$。这里必须考虑“总”生存，因为研究对象必须活过所有其他竞争事件。
+  \item 在 $t_f$ 时因事件类型 $c$ 失效的概率（即发生率）就是活过前一时间段的概率乘以 $\hat h_c(t_f)$：
+  \[
+  \hat I_c(t_f)=\hat S(t_{f-1})\,\hat h_c(t_f).
+  \]
+  \item 事件类型 $c$ 在 $t_f$ 时的累积发生率（$\mathrm{CIC}_c$）就是到 $t_f$ 为止（即从 $f'=1$ 到 $f'=f$）、对事件类型 $c$ 的所有失效时间把这些发生率值累加起来：
+  \begin{equation}
+  \mathrm{CIC}_c(t_f)=\sum_{f'=1}^{f}\hat I_c(t_{f'})=\sum_{f'=1}^{f}\hat S(t_{f'-1})\,\hat h_c(t_{f'}).
+  \label{eq:c9-cic}
+  \end{equation}
+\end{enumerate}
+
+\paragraph{CIC 与 $1-\mathrm{KM}_c$ 的区别。}虽然如前所述，没有竞争风险时 CIC 等于 $1-\mathrm{KM}$，但有竞争风险时，公式~\eqref{eq:c9-cic} 中的 $\mathrm{CIC}_c(t_f)$ 不同于 $1-\mathrm{KM}_c$。
+具体地说，CIC 公式~\eqref{eq:c9-cic} 使用的是\textbf{总}生存函数 $S(t)$，它除了所关心的事件类型之外，把竞争风险事件也算作失效。相反，$1-\mathrm{KM}_c$ 的公式使用的是事件类型特定的生存函数 $S_c(t)$，它把竞争风险的失效当作删失观察；这个公式被称为\textbf{删失法}（Arriagada et al., 1992）：
+\[
+1-\mathrm{KM}_c=\sum_{f'=1}^{f}\hat S_c(t_{f'-1})\,\hat h_c(t_{f'})\qquad(\text{删失法}).
+\]
+
+\begin{derivationbox}[补充推导：为什么 $1-\mathrm{KM}_c$ 也能写成这种求和形式？]
+设 $\hat S_c$ 是把其他死因当删失的 KM 估计，则 $\hat S_c(t_{f'})=\hat S_c(t_{f'-1})[1-\hat h_c(t_{f'})]$，所以每一步的下降量是 $\hat S_c(t_{f'-1})-\hat S_c(t_{f'})=\hat S_c(t_{f'-1})\hat h_c(t_{f'})$。把下降量从 $f'=1$ 累加到 $f$，就得到 $1-\hat S_c(t_f)$。
+两个公式唯一的差别是“还在场”的概率：CIC 用总生存 $\hat S$（其他死因的死亡也会让人“不在场”），删失法用 $\hat S_c$（假装其他死因的死者仍然可能死于 $c$）。因为 $\hat S\le\hat S_c$，所以总有 $\mathrm{CIC}_c\le1-\mathrm{KM}_c$：删失法会\textbf{高估}因 $c$ 失效的比例。
+\end{derivationbox}
+
+\paragraph{CIC 计算的例子。}我们通过一个例子说明 CIC 的计算。考虑另一项假想研究，涉及 24 名接受放疗（XRT）治疗头颈癌的患者。患者可能死于该病（癌症），可能死于其他原因，或者在分析时仍然存活。数据如下（生存时间，月）：
+\begin{itemize}
+  \item 死于该病：0.7, 3, 4.9, 6, 6, 6.9, 10, 10.8, 17.1, 20.3；
+  \item 死于其他原因：1.5, 2.8, 3.8, 4.7, 7, 10, 10, 11.2；
+  \item 删失：3.2, 7.6, 10, 11, 15, 24.4。
+\end{itemize}
+事件类型“死于癌症（即 ca）”的累积发生率曲线 $\mathrm{CIC}_{ca}$ 所需的计算见表~\ref{tab:c9-cic-calc}。
+
+\begin{table}[htbp]
+\centering
+\caption{CIC 的计算：假想数据}
+\label{tab:c9-cic-calc}
+\small
+\begin{tabular}{@{}r r r S[table-format=1.3] c S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+$t_f$ & $n_f$ & $m_f$ & {$\hat h_{ca}(t_f)$} & $\hat S(t_{f-1})$ & {$\hat I_{ca}(t_f)$} & {$\mathrm{CIC}_{ca}(t_f)$}\\
+\midrule
+0 & 24 & 0 & 0 & -- & 0 & 0\\
+0.7 & 24 & 1 & 0.042 & 1.000 & 0.042 & 0.042\\
+1.5 & 23 & 0 & 0 & 0.958 & 0 & 0.042\\
+2.8 & 22 & 0 & 0 & 0.916 & 0 & 0.042\\
+3.0 & 21 & 1 & 0.048 & 0.875 & 0.042 & 0.083\\
+3.2 & 20 & 0 & 0 & 0.833 & 0 & 0.083\\
+3.8 & 19 & 0 & 0 & 0.833 & 0 & 0.083\\
+4.7 & 18 & 0 & 0 & 0.789 & 0 & 0.083\\
+4.9 & 17 & 1 & 0.059 & 0.745 & 0.044 & 0.127\\
+6 & 16 & 2 & 0.125 & 0.702 & 0.088 & 0.215\\
+6.9 & 14 & 1 & 0.071 & 0.614 & 0.044 & 0.259\\
+7.0 & 13 & 0 & 0 & 0.570 & 0 & 0.259\\
+7.6 & 12 & 0 & 0 & 0.526 & 0 & 0.259\\
+10 & 11 & 1 & 0.091 & 0.526 & 0.048 & 0.307\\
+10.8 & 7 & 1 & 0.143 & 0.383 & 0.055 & 0.361\\
+11.0 & 6 & 0 & 0 & 0.328 & 0 & 0.361\\
+11.2 & 5 & 0 & 0 & 0.328 & 0 & 0.361\\
+15 & 4 & 0 & 0 & 0.262 & 0 & 0.361\\
+17.1 & 3 & 1 & 0.333 & 0.262 & 0.087 & 0.449\\
+\textbf{20.3} & 2 & 1 & 0.5 & 0.175 & 0.087 & \bfseries 0.536\\
+24.4 & 1 & 0 & 0 & 0.087 & 0 & 0.536\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+从表中可以看到，CIC 的最高概率 0.536 出现在 $t=20.3$ 个月，即最后一个观察到的事件发生时。因此，在考虑其他死因这一竞争风险的情况下，到第 20.3 个月为止癌症死亡的累积风险（即边际概率）约为 53.6\%。
+
+因为 CIC 曲线描述的是“累积发生率”，所以曲线在 $t=0$ 时从 0 开始，是一个非递减函数，一直到个体随访的最晚时间（$t=24.4$）。图~\ref{fig:c9-hypo24} 给出 $\mathrm{CIC}_{ca}$ 和 $1-\mathrm{KM}_{ca}$ 的图形。注意 $1-\mathrm{KM}_{ca}$ 高估了事件类型“死于癌症（ca）”的失效概率。
+
+\begin{derivationbox}[补充推导：表~\ref{tab:c9-cic-calc} 中第 10 个月这一行是怎么来的]
+第 10 个月同时发生 1 例癌症死亡、2 例其他死亡和 1 例删失，此时风险集有 $n_f=11$ 人。
+\begin{itemize}
+  \item $\hat h_{ca}(10)=1/11=0.091$；
+  \item “还在场”的概率 $\hat S(t_{f-1})$ 是到 7.6 个月为止的\textbf{全死因} KM：$0.570\times(12/12)=0.526$（7.6 个月是删失，不改变 $\hat S$）；
+  \item $\hat I_{ca}(10)=0.526\times0.091=0.048$，$\mathrm{CIC}_{ca}(10)=0.259+0.048=0.307$；
+  \item 下一行的 $\hat S(t_{f-1})$：第 10 个月共有 3 例死亡（任何死因），$0.526\times(1-3/11)=0.383$；删失的那 1 人只让下一时刻的 $n_f$ 从 11 降到 7，不改变 $\hat S$。
+\end{itemize}
+\end{derivationbox}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.32\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c9_cic_hypo_book}
+\caption{$\mathrm{CIC}_{ca}$ 与 $1-\mathrm{KM}_{ca}$（原图）}
+\end{subfigure}\hfill
+\begin{subfigure}{0.32\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c9_cpc_hypo_book}
+\caption{$\mathrm{CPC}_{ca}$（原图）}
+\end{subfigure}
+
+\vspace{0.5em}
+\begin{subfigure}{\linewidth}\centering
+\includegraphics[width=0.92\linewidth]{figures/c9_hypo24}
+\caption{按表~\ref{tab:c9-cic-calc} 与表~\ref{tab:c9-cpc-calc} 重绘，另加其他死因的 $\mathrm{CIC}_{oth}$（灰色点线）}
+\end{subfigure}
+\caption{24 名头颈癌放疗患者的假想数据：累积发生率与条件概率。原图横轴为月（Month），纵轴为死亡比例（proportion dying）。}
+\label{fig:c9-hypo24}
+\end{figure}
+
+\paragraph{CIC 小结。}因此，正如这个例子所示，CIC 估计的“边际概率”不使用乘积极限（即 KM）公式。此外，CIC 的计算目前没有包含在主流的商业统计软件中。
+\begin{keybox}[CIC 小结]
+\begin{itemize}
+  \item 给出边际概率；
+  \item 不使用乘积极限公式；
+  \item 没有包含在主流商业统计软件中（例如 SAS、STATA、SPSS）。
+\end{itemize}
+\end{keybox}
+
+如前所述，计算 CIC 不需要竞争风险独立的假定，这与需要这个假定的 KM 生存曲线不同。
+
+尽管如此，CIC 确实要求总风险是所有风险类型各自风险之和（Kalbfleisch and Prentice, 1980）：
+\[
+h(t)=h_{c1}(t)+h_{c2}(t)+\cdots+h_{ck}(t),
+\]
+其中 $h(t)$ 为总风险，$h_c(t)$ 为事件类型 $c$ 的风险。不过，只要竞争风险是互斥的、事件不重复发生，即任一时刻只能发生一种且只有一种事件、并且在整个时间上只发生一次，这个假定就会满足。
+
+\begin{notebox}[补充理解：各死因的 CIC 加起来是什么？]
+因为每个人最终只会因一种原因失效，到时刻 $t$ 为止，“已因癌症死亡”“已因 CVD 死亡”“已因其他原因死亡”“仍然存活”这四种状态互斥且穷尽，所以
+\[
+\mathrm{CIC}_{Ca}(t)+\mathrm{CIC}_{CVD}(t)+\mathrm{CIC}_{OTH}(t)+S(t)=1,
+\]
+其中 $S(t)$ 是全死因 KM。由公式~\eqref{eq:c9-cic} 可以直接验证：每一步各 $\hat I_c$ 之和 $=\hat S(t_{f-1})\sum_cm_{cf}/n_f$，正好等于全死因 KM 在这一步的下降量。图~\ref{fig:c9-stacked} 把 Byar 数据两组的各死因 CIC 叠起来画，顶上剩下的灰色部分就是仍存活的概率。
+若改用 $1-\mathrm{KM}_c$，三条曲线之和会超过实际死亡的比例——这就是“删失法”高估的直观表现。
+\end{notebox}
+
+\paragraph{比较两组或多组的 CIC。}Gray（1988）提出了比较两条或多条 CIC 的检验。这个检验类似于 log-rank 检验，不需要独立性假定；但这个检验不调整协变量。
+\begin{itemize}
+  \item 有可用的统计检验（Gray, 1988）；类似于 log-rank 检验；不需要独立性假定；不调整协变量。
+\end{itemize}
+
+图~\ref{fig:c9-byar-cic}(a) 给出本章第 III 节介绍的 Byar 数据中两种治疗的 CIC。用 Gray 检验比较图中的两条 CIC，发现两条曲线有显著差别（$\chi^2=6.6$，df$\,=1$，$P=0.01$）。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.36\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c9_byar_cic_book}
+\caption{癌症死亡的累积发生率（原图）}
+\end{subfigure}\hspace{1.5em}
+\begin{subfigure}{0.33\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c9_byar_cpc_book}
+\caption{癌症死亡的累积条件概率（原图）}
+\end{subfigure}
+
+\vspace{0.5em}
+\begin{subfigure}{\linewidth}\centering
+\includegraphics[width=0.92\linewidth]{figures/c9_byar_cic}
+\caption{按 Byar 数据（502 人）重绘}
+\end{subfigure}
+\caption{Byar 数据两种治疗的癌症死亡 CIC 与 CPC。原图 (a) 中粗线为安慰剂或 0.2 mg DES，细线为 1.0 或 5.0 mg DES；横轴为自随机化起的月数（Months from randomisation）。原图 (b) 下方注明 Pepe--Mori 检验 $p=.01$。}
+\label{fig:c9-byar-cic}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/c9_byar_stacked}
+\caption{Byar 数据两组各死因的累积发生率叠加图（补充图）。每个时刻的四块高度之和等于 1。}
+\label{fig:c9-stacked}
+\end{figure}
+
+\paragraph{用 PH 模型得到 CIC 时需要独立性。}到目前为止，我们介绍的 CIC 没有考虑校正协变量的（Cox PH）模型。然而，如果在计算 CIC 的中间步骤中用 PH 模型来得到各个竞争风险的风险比估计值，就需要竞争风险相互独立。无论如何，不管竞争风险是否独立，CIC 在治疗效用方面都有有意义的解释。
+
+\paragraph{Fine 与 Gray 的模型。}Fine 和 Gray（1999）给出了在比例风险假定下用协变量对 CIC 建模的方法。他们把 CIC 曲线称为\term{部分分布函数}{subdistribution function}。已有软件可以拟合这类模型（Accord, 1997）。
+
+Fine 和 Gray 提出的 CIC 模型类似于 Cox PH 模型，但对任一失效类型，它建模的是由 CIC 导出的风险函数（也称为\term{部分分布风险}{subdistribution hazard}）。拟合这些模型的结果，在预测变量效应方面的解释，与竞争风险数据的（标准）Cox PH 模型方法类似：
+\begin{itemize}
+  \item 使用由 CIC 定义的风险函数；
+  \item 预测变量的效应（例如 HR）有类似的解释。
+\end{itemize}
+
+Fine 和 Gray 方法中事件类型 $c$ 的（部分分布）风险函数 $h_{c,\mathrm{CIC}}(t)$ 定义如下：
+\begin{equation}
+h_{c,\mathrm{CIC}}(t)=\lim_{\Delta t\to0}\frac{\Pr(t\le T_c<t+\Delta t\mid B)}{\Delta t},\qquad B=\{T_c>t\ \text{或}\ T_{c'}\le t,\ c'\ne c\}.
+\label{eq:c9-sdhaz}
+\end{equation}
+这个基于 CIC 的函数，给出的是在考虑了此前已发生的所有事件类型（包括竞争风险）之后，以时刻 $t$ 时余下的风险集为基础、特定原因事件在时刻 $t$ 的风险率。
+
+在上面的风险公式中，条件符号（$\mid$）右边由 $B$ 定义的表达式，以研究对象活过时刻 $t$ 而未发生事件类型 $c$（即对事件类型 $c$ 的生存 $>t$），或者在时刻 $t$ 或之前因另一种事件类型（例如 $c'$）失效为条件；这考虑了时刻 $t$ 之前所有事件类型的发生。
+
+$h_{c,\mathrm{CIC}}(t)$ 的一个等价的数学表达式为
+\[
+h_{c,\mathrm{CIC}}(t)=\frac{\dd\,\mathrm{CIC}_c(t)/\dd t}{1-\mathrm{CIC}_c(t)},
+\]
+其中 $\dd\,\mathrm{CIC}_c(t)/\dd t$ 是事件类型 $c$ 的 CIC 函数在时刻 $t$ 的导数。
+
+这个 $h_{c,\mathrm{CIC}}(t)$ 的表达式，类似于没有竞争风险时风险函数 $h(t)$ 的表达式（见第 7 章第 II 节）。后一种情形下，$h(t)$ 等于概率密度函数 $f(t)$ 除以生存函数 $S(t)$：
+\[
+h(t)=\frac{f(t)}{S(t)},\qquad f(t)=\lim_{\Delta t\to0}\frac{\Pr[t\le T<t+\Delta t]}{\Delta t}.
+\]
+为了把这个类比说得更清楚：$h_{c,\mathrm{CIC}}(t)$ 公式分子中的 $\dd\,\mathrm{CIC}_c(t)/\dd t$ 对应于 $h(t)$ 分子中的密度函数 $f(t)$。注意 $f(t)$ 等于 $\dd F(t)/\dd t$，其中 $F(t)$ 是累积分布函数；换句话说，$h_{c,\mathrm{CIC}}(t)$ 中 $\mathrm{CIC}_c(t)$ 的导数对应于 $F(t)$ 的导数，也就是 $h(t)$ 表达式中的 $f(t)$。
+
+此外，没有竞争风险时 $S(t)$ 等于 $1-F(t)$，它类似于 $h_{c,\mathrm{CIC}}(t)$ 的分母 $1-\mathrm{CIC}_c(t)$。不过严格地说，$1-\mathrm{CIC}_c(t)$ 并不直接等价于事件类型 $c$ 的生存曲线，因为 $\mathrm{CIC}_c(t)$ 的公式把其他事件类型的发生当作失效，而不是删失观察（它用的是总生存 $S(t)$，而不是事件类型 $c$ 的生存 $S_c(t)$）。
+\begin{center}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+竞争风险 & 无竞争风险\\
+\midrule
+$h_{c,\mathrm{CIC}}(t)$ & $h(t)$\\
+$\dd\,\mathrm{CIC}_c(t)/\dd t$ & $f(t)=\dd F(t)/\dd t$，$F(t)=\Pr(T\le t)$\\
+$1-\mathrm{CIC}_c(t)$ & $S(t)=1-F(t)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Fine 和 Gray 提出的 CIC 模型如下。这个模型类似于 Cox 模型，只是它考虑的是部分分布风险函数 $h_{c,\mathrm{CIC}}(t)$ 而不是风险函数 $h(t)$：
+\begin{equation}
+h_{c,\mathrm{CIC}}(t)=h_{0c,\mathrm{CIC}}(t)\exp\Bigl[\sum_{i=1}^p\gamma_iX_i\Bigr].
+\label{eq:c9-fg}
+\end{equation}
+这里的模型对所建模的部分分布风险满足 PH 假定，即一般的 HR 公式与 Cox 模型基本相同，只是 Cox PH 模型中的 $\beta$ 在 Fine 和 Gray 模型中换成了 $\gamma$：
+\[
+\HR_{c,\mathrm{CIC}}(\mathbf X^*,\mathbf X)=\exp\Bigl[\sum_{i=1}^p\gamma_i(X_i^*-X_i)\Bigr],\qquad\text{类似于}\qquad \HR_{\text{Cox PH}}(\mathbf X^*,\mathbf X)=\exp\Bigl[\sum_{i=1}^p\beta_i(X_i^*-X_i)\Bigr].
+\]
+Fine 和 Gray 模型可以推广，以允许不满足 PH 的变量，包括随时间变化的变量（“扩展的”Fine 和 Gray 模型）。
+
+\paragraph{Byar 数据的 Fine--Gray 模型。}对 Byar 数据，以癌症死亡为所关心事件类型拟合的 Fine 和 Gray CIC 模型见表~\ref{tab:c9-fg}，下面再列出使用标准竞争风险 Cox PH 模型方法的表~\ref{tab:c9-ca}。
+
+\begin{table}[htbp]
+\centering
+\caption{Byar 数据癌症死亡的编辑过的输出：Fine 与 Gray 的 CIC 方法（CVD 与其他死亡为竞争风险）}
+\label{tab:c9-fg}
+\small
+\begin{tabular}{@{}l c S[table-format=-1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+变量 & DF & {Coef} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,Ratio}\\
+\midrule
+Rx & 1 & -0.414 & 0.171 & 0.015 & 0.661\\
+Age & 1 & -0.112 & 0.145 & 0.440 & 0.894\\
+Wt & 1 & 0.088 & 0.146 & 0.547 & 1.092\\
+PF & 1 & 0.126 & 0.260 & 0.628 & 1.135\\
+Hx & 1 & -0.256 & 0.182 & 0.160 & 0.774\\
+HG & 1 & 0.321 & 0.191 & 0.093 & 1.379\\
+SZ & 1 & 0.841 & 0.207 & 0.000 & 2.318\\
+SG & 1 & 1.299 & 0.198 & 0.000 & 3.665\\
+\midrule
+\multicolumn{6}{@{}l}{$-2\log L=1662.766546$}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+虽然两个输出中相应的系数估计值和标准误不同，但两者大体上相当相似。例如，Rx 的估计系数在表~\ref{tab:c9-fg} 中为 $-0.414$，在表~\ref{tab:c9-ca} 中为 $-0.550$。相应的风险比估计值分别为 0.661（$=1/1.513$）和 0.577（$=1/1.733$）。因此，对这些数据，用 Fine 和 Gray 方法得到的关联强度稍弱，不过两个风险比都在统计上显著：
+\begin{center}
+\small
+\begin{tabular}{@{}l c c@{}}
+\toprule
+ & Fine 与 Gray CIC（表~\ref{tab:c9-fg}） & 标准 Cox PH（表~\ref{tab:c9-ca}）\\
+\midrule
+$\hat\beta_{\mathrm{Rx}}$ & $-0.414$ & $-0.550$\\
+$\widehat{\HR}_{\mathrm{Rx}}$ & 0.661（$=1/1.513$） & 0.577（$=1/1.733$）\\
+$P$ 值 & 0.015 & 0.001\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{notebox}[补充理解：特定原因 HR 与部分分布 HR 回答的是不同问题]
+\begin{itemize}
+  \item \textbf{特定原因 HR}（表~\ref{tab:c9-ca}，0.577）：在\textbf{仍然活着}的人当中，治疗使癌症死亡的瞬时速率降为原来的 0.58 倍。它描述的是“病因学”意义上的效应，与其他死因的发生快慢无关。
+  \item \textbf{部分分布 HR}（表~\ref{tab:c9-fg}，0.661）：它的风险集里\textbf{保留了已死于其他原因的人}（式~\eqref{eq:c9-sdhaz} 中的 $T_{c'}\le t$），所以直接对应于 $\mathrm{CIC}_{Ca}$ 的高低：HR $<1$ 意味着治疗组的癌症累积发生率曲线较低。它描述的是“治疗效用”意义上的效应。
+\end{itemize}
+癌症的 CIC 既取决于癌症死亡的速率，也取决于有多少人“还活着、有机会死于癌症”，而后者又受治疗对 CVD 死亡（升高，表~\ref{tab:c9-cvd}）和其他死亡（降低，表~\ref{tab:c9-other}）的作用影响。所以部分分布 HR 把这些作用都混在一起，不必等于特定原因 HR；本例中它（0.661）比特定原因 HR（0.577）更接近 1。两个数都对，只是回答的问题不同：问“治疗是否作用于癌症的发生机制”看前者，问“治疗组最终有多少人死于癌症”看后者。
+\end{notebox}
+
+\begin{notebox}[补充理解：现在用 R 就能完成本节的全部计算]
+原书出版时这些方法还不在主流软件中，现在 R 的 \texttt{survival} 包已经内置：
+\begin{itemize}
+  \item 各死因的 CIC：\texttt{survfit(Surv(time, factor(cause)) \textasciitilde{} Rx, data = d)}（多状态 Aalen--Johansen 估计，就是公式~\eqref{eq:c9-cic}），图~\ref{fig:c9-byar-cic}(c)、图~\ref{fig:c9-stacked} 的结果与它一致；
+  \item Fine--Gray 模型：先用 \texttt{finegray(Surv(time, factor(cause)) \textasciitilde{} ., data = d, etype = "1")} 构造带权重的数据，再用 \texttt{coxph(Surv(fgstart, fgstop, fgstatus) \textasciitilde{} \ldots, weights = fgwt)} 拟合；
+  \item Gray 检验与 \texttt{crr()} 回归：\texttt{cmprsk} 包的 \texttt{cuminc()} 与 \texttt{crr()}。
+\end{itemize}
+本讲义用 \texttt{finegray} 复算表~\ref{tab:c9-fg}，系数和风险比与表中完全一致，标准误略有差别（Rx 为 0.169），来自方差估计方法的不同。
+\end{notebox}
+
+% ------------------------------------------------------------------
+\subsection{条件概率曲线（CPC）}
+\label{sec:c9-cpc}
+另一种竞争风险方法称为累积条件概率，即 \textbf{CPC}。在 $(1-\mathrm{KM})$ 和 CIC 之外，CPC 提供了存在竞争风险时事件失效风险的第三种汇总测量。简单地说，$\mathrm{CPC}_c$ 是在个体到时刻 $t$ 为止没有经历任何其他竞争风险的条件下，到时刻 $t$ 为止经历事件 $c$ 的概率：
+\[
+\mathrm{CPC}_c=\Pr(T_c\le t\mid T\ge t),
+\]
+其中 $T_c$＝事件 $c$ 发生的时间，$T$＝任何竞争风险事件发生的时间。
+
+对事件类型 $c$，CPC 定义为 $\mathrm{CIC}_c$ 除以 $(1-\mathrm{CIC}_{c'})$，其中 $\mathrm{CIC}_{c'}$ 是风险 $c$ 以外的风险（即所有其他风险合在一起）的累积发生率：
+\begin{equation}
+\mathrm{CPC}_c=\mathrm{CIC}_c/(1-\mathrm{CIC}_{c'}).
+\label{eq:c9-cpc}
+\end{equation}
+
+CPC 曲线的图形可以由 CIC 曲线得到，Pepe--Mori（1993）和 Lunn（1998）研究过 CPC 曲线。Pepe--Mori 提出了比较两条 CPC 曲线的检验；Lunn（1998）把这个检验推广到 $g$ 组，并允许分层。
+
+\paragraph{CPC 计算的例子。}我们用前面介绍的、24 名接受放疗（XRT）治疗头颈癌（ca）的假想研究数据来说明 CPC 的计算。对这些数据，$\mathrm{CIC}_{ca}$ 的计算已在前面的表~\ref{tab:c9-cic-calc} 中给出，其下方是 $\mathrm{CIC}_{ca}$ 曲线的图形。
+表~\ref{tab:c9-cpc-calc} 给出事件类型“死于癌症”的 CPC 计算。$\mathrm{CPC}_{ca}$ 曲线的图形见图~\ref{fig:c9-hypo24}(b)、(c) 右。
+
+\begin{table}[htbp]
+\centering
+\caption{CPC 的计算：假想数据}
+\label{tab:c9-cpc-calc}
+\small
+\begin{tabular}{@{}r r S[table-format=1.3] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+$t_f$ & $n_f$ & {$\mathrm{CIC}_{ca}(t_f)$} & {$\mathrm{CIC}_{oth}(t_f)$} & {$\mathrm{CPC}_c=\mathrm{CIC}_c/(1-\mathrm{CIC}_{c'})$}\\
+\midrule
+0 & 24 & 0 & 0 & 0\\
+0.7 & 24 & 0.042 & 0 & 0.042\\
+1.5 & 23 & 0.042 & 0.042 & 0.043\\
+2.8 & 22 & 0.042 & 0.083 & 0.045\\
+3.0 & 21 & 0.083 & 0.083 & 0.091\\
+3.2 & 20 & 0.083 & 0.083 & 0.091\\
+3.8 & 19 & 0.083 & 0.127 & 0.095\\
+4.7 & 18 & 0.083 & 0.171 & 0.101\\
+4.9 & 17 & 0.127 & 0.171 & 0.153\\
+6 & 16 & 0.215 & 0.171 & 0.259\\
+6.9 & 14 & 0.259 & 0.171 & 0.312\\
+7.0 & 13 & 0.259 & 0.215 & 0.330\\
+7.6 & 12 & 0.259 & 0.215 & 0.330\\
+\textbf{10} & 11 & 0.307 & 0.311 & \bfseries 0.445\\
+10.8 & 7 & 0.361 & 0.311 & 0.524\\
+11.0 & 6 & 0.361 & 0.311 & 0.524\\
+11.2 & 5 & 0.361 & 0.376 & 0.579\\
+15 & 4 & 0.361 & 0.376 & 0.579\\
+17.1 & 3 & 0.449 & 0.376 & 0.719\\
+\textbf{20.3} & 2 & 0.536 & 0.376 & \bfseries 0.860\\
+24.4 & 1 & 0.536 & 0.376 & 0.860\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+从 $\mathrm{CPC}_{ca}$ 曲线可以看到，例如，在第 10 个月，在没有发生其他类型事件的条件下死于癌症的概率为 0.445。类似地，在第 20.3 个月，在没有发生其他类型事件的条件下死于癌症的概率为 0.860。
+
+\begin{derivationbox}[补充推导：第 10 个月的 CPC]
+由表~\ref{tab:c9-cpc-calc}，$\mathrm{CIC}_{ca}(10)=0.307$，$\mathrm{CIC}_{oth}(10)=0.311$，所以
+\[
+\mathrm{CPC}_{ca}(10)=\frac{0.307}{1-0.311}=\frac{0.307}{0.689}=0.445 .
+\]
+分母 $1-\mathrm{CIC}_{oth}$ 是“到第 10 个月还没有死于其他原因”的概率。CPC 把这部分人当作分母，所以它总是大于等于 CIC；当其他死因很常见时（本例到第 20 个月 $\mathrm{CIC}_{oth}=0.376$），两者相差很大（0.860 对 0.536）。
+\end{derivationbox}
+
+\paragraph{Byar 数据的例子。}回到本章第 III 节最初介绍的 Byar 数据集，图~\ref{fig:c9-byar-cic}(b) 给出比较两种 DES 治疗的 CPC 曲线。这些曲线给出的是：在患者到某一特定时刻仍然存活、有机会发生该事件的条件下，在该时刻之前因前列腺癌而发生事件（死亡）的概率。
+（注：Fine 和 Gray 的方法还没有推广到在回归框架下对 CPC 建模。）
+
+Pepe--Mori 检验显示这两条 CPC 曲线有显著差别（$p=.01$）。

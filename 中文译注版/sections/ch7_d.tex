@@ -1,0 +1,373 @@
+% 第 7 章 (d)：详细提纲、练习、测验、答案
+\subsection*{详细提纲（复习用）}
+\addcontentsline{toc}{subsection}{详细提纲、练习与测验}
+\begin{enumerate}[label=\Roman*.,leftmargin=2.4em]
+  \item \textbf{概述}
+    A. 参数生存模型：(i) 结局假定服从设定的分布；(ii) 常用软件（SAS 和 Stata）支持 Weibull、指数（Weibull 的特例）、log-logistic、对数正态和广义 gamma 分布；(iii) 与不设定基线风险和生存函数的 Cox 模型形成对比。
+  \item \textbf{概率密度函数与风险函数、生存函数的关系}
+    A. 若风险 $h(t)$、生存 $S(t)$ 或概率密度 $f(t)$ 中任一函数已知，另外两个函数就可以确定。
+    B. 若设定 $f(t)$，则 $S(t)=\int_t^{\infty}f(u)\,\dd u$。
+    C. 若设定 $S(t)$，则 $h(t)=(-\dd[S(t)]/\dd t)/S(t)$，$f(t)=-\dd[S(t)]/\dd t$。
+    D. 若设定 $h(t)$，则 $S(t)=\exp(-\int_0^th(u)\,\dd u)$，$f(t)=h(t)S(t)$。
+  \item \textbf{指数模型的例子}
+    A. 指数模型中风险是常数（即不是时间的函数）：(i) 比 HR 为常数的 PH 假定更强。
+    B. 指数 PH 模型（一个预测变量 $X_1$）：(i) 用风险表示：$h(t)=\lambda$，$\lambda=\exp(\beta_0+\beta_1X_1)$；(ii) 风险比：$\HR(X_1=1\text{ vs }X_1=0)=\exp(\beta_1)$。
+  \item \textbf{加速失效时间假定}
+    A. 基本假定：(i) AFT——协变量的效应相对于生存时间是乘法的；(ii) PH——协变量的效应相对于风险是乘法的。
+    B. 加速因子（$\gamma$）是 AFT 模型中的关键关联测量：(i) 加速因子是对应于任何固定 $S(t)$ 值的生存时间之比，即 $t_A/t_B$，其中 A、B 表示满足 $S(t_A)=S(t_B)$ 的两个个体；
+       (ii) $S_2(t)=S_1(\gamma t)$：与第 2 组的生存函数 $S_2(t)$ 相比，第 1 组的生存函数 $S_1(t)$ 被拉长（或收缩）了 $\gamma$ 倍。
+    C. AFT 的例子：(i) 据说狗变老的速度是人的 7 倍，$S_D(t)=S_H(7t)$。
+  \item \textbf{再论指数模型的例子}
+    A. 指数 AFT 模型（一个预测变量 $X_1$）：(i) 用生存表示：$S(t)=\exp(-\lambda t)$，$\lambda=\exp[-(\alpha_0+\alpha_1X_1)]$；(ii) 用时间表示：$t=[-\ln S(t)]\times\exp(\alpha_0+\alpha_1X_1)$；(iii) 加速因子（$X_1=1$ vs $X_1=0$）：$\gamma=\exp(\alpha_1)$。
+    B. 指数 PH 模型就是指数 AFT 模型（只是参数化不同）：(i) $\beta_j=-\alpha_j$，$\beta_j$ 与 $\alpha_j$ 分别是第 $j$ 个协变量的 PH 与 AFT 参数；(ii) $\gamma>1$（$X_1=1$ vs $X_1=0$）意味着 $X_1=1$ 对生存有利；(iii) $\HR>1$（$X_1=1$ vs $X_1=0$）意味着 $X_1=1$ 对生存有害。
+    C. 指数模型是 Weibull 模型的特例：(i) 评价指数模型是否合适的图示方法在 Weibull 例子一节中介绍。
+  \item \textbf{Weibull 模型的例子}
+    A. Weibull 模型的 PH 形式（一个预测变量 $X_1$）：(i) 用风险表示：$h(t)=\lambda pt^{p-1}$，$\lambda=\exp(\beta_0+\beta_1X_1)$；(ii) 风险比：$\HR(X_1=1\text{ vs }X_1=0)=\exp(\beta_1)$；
+       (iii) Weibull 风险是单调的，方向由形状参数 $p$ 的值决定：a. $p>1$ 风险随时间增加；b. $p=1$ 风险为常数（指数模型）；c. $p<1$ 风险随时间减少。
+    B. 评价 Weibull 模型是否合适的图示方法：(i) 对每种协变量模式，把 Kaplan--Meier 生存估计值的 log 负 log 对时间的对数作图：a. 若 Weibull 假定正确，图形应是斜率为 $p$ 的直线；b. 若指数假定正确，图形应是斜率为 1（$p=1$）的直线；c. 若图形是平行直线，Weibull 的 PH 和 AFT 假定是合理的。
+    C. Weibull 模型的 AFT 形式（一个预测变量 $X_1$）：(i) 用生存表示：$S(t)=\exp(-\lambda t^{p})=\exp[-(\lambda^{1/p}t)^{p}]$，$\lambda^{1/p}=\exp[-(\alpha_0+\alpha_1X_1)]$；(ii) 用时间表示：$t=[-\ln S(t)]^{1/p}\times\exp(\alpha_0+\alpha_1X_1)$；(iii) 加速因子（$X_1=1$ vs $X_1=0$）：$\gamma=\exp(\alpha_1)$。
+    D. Weibull PH 模型就是 Weibull AFT 模型（只是参数化不同）：(i) Weibull 模型独有的性质（指数是 $p=1$ 的特例）；(ii) $\beta_j=-\alpha_jp$，$\beta_j$ 与 $\alpha_j$ 分别是第 $j$ 个协变量的 PH 与 AFT 参数。
+  \item \textbf{log-logistic 模型的例子}
+    A. log-logistic 风险函数：$h(t)=\lambda pt^{p-1}/(1+\lambda t^{p})$：(i) $p\le1$ 风险随时间减少；(ii) $p>1$ 风险随时间先增后减（单峰）。
+    B. 评价 log-logistic 模型是否合适的图示方法：(i) 对每种协变量模式，把（用 KM 估计的）生存的 log 比数对时间的对数作图：a. 若 log-logistic 假定正确，图形应是斜率为 $-p$ 的直线；b. 若图形是平行直线，log-logistic 的比例比数（PO）和 AFT 假定是合理的。
+    C. log-logistic AFT 模型（一个预测变量 $X_1$）：(i) 用生存表示：$S(t)=1/(1+\lambda t^{p})=1/(1+(\lambda^{1/p}t)^{p})$，$\lambda^{1/p}=\exp(-(\alpha_0+\alpha_1X_1))$；(ii) 用时间表示：$t=[S(t)^{-1}-1]^{1/p}\times\exp(\alpha_0+\alpha_1X_1)$；(iii) 加速因子（$X_1=1$ vs $X_1=0$）：$\gamma=\exp(\alpha_1)$。
+    D. log-logistic 比例比数（PO）模型（一个预测变量 $X_1$）：(i) 用生存表示：$S(t)=1/(1+\lambda t^{p})$，$\lambda=\exp(\beta_0+\beta_1X_1)$；(ii) 到时间 $t$ 发生事件的比数（失效比数）：$(1-S(t))/S(t)=\lambda t^{p}$；(iii) 活过 $t$ 的比数（生存比数）：$S(t)/(1-S(t))=1/(\lambda t^{p})$；
+       (iv) 失效比数比：$\mathrm{OR}(X_1=1\text{ vs }X_1=0)=\exp(\beta_1)$，a. PO 假定即比数比随时间不变；(v) 生存比数比：$\mathrm{SOR}(X_1=1\text{ vs }X_1=0)=\exp(-\beta_1)$，a. 生存比数比是失效比数比的倒数。
+    E. log-logistic AFT 模型就是 log-logistic PO 模型（只是参数化不同）：(i) log-logistic 模型不是比例风险（PH）模型；(ii) $\beta_j=-\alpha_jp$，$\beta_j$ 与 $\alpha_j$ 分别是第 $j$ 个协变量的 PO 与 AFT 参数，a. Stata 把形状参数参数化为 gamma $=1/p$。
+  \item \textbf{AFT 模型的更一般形式}
+    A. 一个预测变量（$X_1$）的一般形式：$\ln(T)=\alpha_0+\alpha_1X_1+\epsilon$。
+    B. 加入附加参数 $\sigma$：$\ln(T)=\alpha_0+\alpha_1X_1+\sigma\epsilon$。
+    C. 令 $\sigma=1/p$ $\Rightarrow$ $\ln(T)=\alpha_0+\alpha_1X_1+(1/p)\epsilon$。
+    D. 对 $\ln(T)$ 可加，对 $T$ 相乘：$T=\exp[\alpha_0+\alpha_1X_1+(1/p)\epsilon]=\exp[\alpha_0+\alpha_1X_1]\times\exp[(1/p)\epsilon]$。
+    E. 把 $\alpha_0$ 并入基线项：令 $T_0=\exp(\alpha_0)\exp[(1/p)\epsilon]$，于是 $T=\exp(\alpha_1X_1)\times T_0$。
+  \item \textbf{其他参数模型}
+    A. 广义 gamma 模型：(i) 附加的形状参数使分布形状更灵活；(ii) Weibull 和对数正态是特例。
+    B. 对数正态模型：(i) $\ln(T)$ 服从正态分布；(ii) 容纳 AFT 模型。
+    C. Gompertz 模型：(i) 是 PH 模型，不是 AFT 模型。
+    D. 把失效时间建模为可加模型：(i) 一个预测变量的可加模型：$T=\alpha_0+\alpha_1\mathrm{TRT}+\epsilon$（没有 log 连接）。
+    E. 对辅助参数建模：(i) 通常把形状参数 $p$ 看作固定常数；(ii) 可以把形状参数用预测变量和回归系数重新参数化。
+  \item \textbf{参数似然}
+    A. 各研究对象贡献的乘积（假定相互独立）。
+    B. 研究对象的贡献使用概率密度函数 $f(t)$：(i) 若在时间 $t$ 观测到事件，贡献 $f(t)$；(ii) 若被删失，对 $f(t)$ 积分：a. 在 $t$ 左删失，从 0 积分到 $t$；b. 在 $t$ 右删失，从 $t$ 积分到无穷；c. 区间删失，在删失区间上积分。
+  \item \textbf{区间删失数据}
+    A. 如果数据是区间删失的，二分类回归是另一种方法。
+    B. 二分类结局变量表示在研究对象随访的每个子区间内存活还是失效。
+    C. 使用二分类回归时要设定连接函数：(i) logistic 回归用 logit 连接；(ii) 互补 log--log 连接是 logistic 回归的替代。
+    D. 离散生存分析：(i) 至事件时间变量是离散的；(ii) 二分类回归可以按与区间删失数据类似的方式应用。
+  \item \textbf{脆弱模型}
+    A. 脆弱 $\alpha$ 是对风险函数的未观测到的乘法效应：(i) 以脆弱为条件的风险：$h(t\mid\alpha)=\alpha h(t)$；(ii) 以脆弱为条件的生存：$S(t\mid\alpha)=S(t)^{\alpha}$。
+    B. 脆弱假定服从均值为 1、方差为 $\theta$ 的某个分布 $g(\alpha)$：(i) 方差 $\theta$ 是从数据中估计的参数；(ii) Stata 和 R 软件提供 gamma 分布。
+    C. 用于解释影响生存的未观测到的个体水平因素：(i) 要区分个体水平风险与人群水平风险，PH 假定可能在个体水平成立而在人群水平不成立。
+    D. 共享脆弱模型允许个体共享同一个脆弱：(i) 作用类似于在线性回归中加入随机效应；(ii) 可以解释组内相关。
+  \item \textbf{小结}
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\subsection*{练习}
+判断第 1 至 5 题的对错（圈出 T 或 F）。
+\begin{enumerate}
+\item 比较暴露者与未暴露者（$E=1$ vs $E=0$）的加速因子，是他们的中位生存时间（到 $S(t)=0.5$ 的时间）之比，或更一般地，是他们到达任何固定的 $S(t)=q$ 值的时间之比。
+\item 令 $S_0(t)$ 为未暴露者（$E=0$）的生存函数，$S_1(t)$ 为暴露者（$E=1$）的生存函数。若 $S_0(t)=S_1(3t)$，那么未暴露者的中位生存时间是暴露者的 3 倍。
+\item Cox 比例风险模型是一个参数模型。
+\item 若在 Weibull 模型中加速失效时间（AFT）假定成立，那么比例风险假定也成立。
+\item log-logistic 模型假定风险为常数。
+\end{enumerate}
+
+第 6、7 题使用第 III 节和第 V 节给出的指数模型例子的输出（抄录如下）。这个例子使用缓解数据，治疗状态编码为 TRT＝1（试验性治疗）和 TRT＝0（安慰剂）。指数生存函数和风险函数分别为 $S(t)=\exp(-\lambda t)$ 和 $h(t)=\lambda$，
+其中 AFT 参数化为 $\lambda=\exp[-(\alpha_0+\alpha_1\mathrm{TRT})]$，PH 参数化为 $\lambda=\exp(\beta_0+\beta_1\mathrm{TRT})$。下面给出模型 AFT 和 PH 两种形式的输出。
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=1.3] S[table-format=1.3] S[table-format=1.2] S[table-format=1.2] @{\hspace{2em}} l S[table-format=-1.3] S[table-format=1.3] S[table-format=-1.2] S[table-format=1.2]@{}}
+\toprule
+\multicolumn{5}{@{}l}{AFT 形式：$\lambda=\exp[-(\alpha_0+\alpha_1\mathrm{TRT})]$} & \multicolumn{5}{l@{}}{PH 形式：$\lambda=\exp(\beta_0+\beta_1\mathrm{TRT})$}\\
+\cmidrule(r{2em}){1-5}\cmidrule{6-10}
+\_t & {Coef.} & {Std.\,Err.} & {$z$} & {$p>|z|$} & \_t & {Coef.} & {Std.\,Err.} & {$z$} & {$p>|z|$}\\
+\midrule
+trt & 1.527 & .398 & 3.83 & 0.00 & trt & -1.527 & .398 & -3.83 & 0.00\\
+\_cons & 2.159 & .218 & 9.90 & 0.00 & \_cons & -2.159 & .218 & -9.90 & 0.00\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[resume]
+\item 本章已说明，在指数模型中，给定固定的 $S(t)$ 值，至事件时间为 $t=[-\ln S(t)]\times(1/\lambda)$。用模型 AFT 形式的输出，估计治疗组（TRT＝1）和安慰剂组（TRT＝0）的中位生存时间（周）。
+\item 用模型 PH 形式的输出，估计治疗组（TRT＝1）和安慰剂组（TRT＝0）的中位生存时间。注意第 6、7 题的答案相同，说明指数模型的 AFT 和 PH 形式只是同一个模型的不同参数化。
+\end{enumerate}
+
+第 8 至 11 题涉及用退伍军人管理局肺癌试验数据拟合的 log-logistic AFT 模型。所关心的暴露是治疗状态 TX（标准＝1，试验＝2），控制变量为体能状态（PERF）、病程（DD）、年龄（AGE）和既往治疗（PRIORTX）。这些预测变量在脆弱模型一节中用过。结局是至死亡的时间（天）。输出如下（log-logistic 回归，加速失效时间形式；$\ln L=-200.196$，LR chi2(5)＝61.31，Prob $>$ chi2＝0.0000）：
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.7] S[table-format=1.7] S[table-format=-1.2] S[table-format=1.3]@{}}
+\toprule
+\_t & {Coef.} & {Std.\,Err.} & {$z$} & {$p>|z|$}\\
+\midrule
+tx & -.054087 & .1863349 & -0.29 & 0.772\\
+perf & .0401825 & .0046188 & 8.70 & 0.000\\
+dd & .0042271 & .0095831 & 0.44 & 0.659\\
+age & .0086776 & .0092693 & 0.94 & 0.349\\
+priortx & .0032806 & .0225789 & 0.15 & 0.884\\
+\_cons & 1.347464 & .6964462 & 1.93 & 0.053\\
+\midrule
+/ln\_gam & -.4831864 & .0743015 & -6.50 & 0.000\\
+\midrule
+gamma & .6168149 & .0458303 & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[resume]
+\item 用 $S(t)$ 写出 AFT log-logistic 模型（注意 gamma $=1/p$）。
+\item 估计比较试验治疗与标准治疗（TX＝2 vs TX＝1）的加速因子 $\gamma$ 及其 95\% 置信区间，并解释你的答案。
+\item AFT log-logistic 模型也是比例比数模型。用输出估计比较试验治疗与标准治疗的比数比（死亡的比数），并估计比较试验治疗与标准治疗的生存比数比。
+\item Akaike 信息准则（AIC）是一种用来比较不同模型拟合的方法。本题用相同的 5 个预测变量比较三个模型：1. 不含脆弱的 Weibull 模型（即脆弱模型一节的模型 1）；2. 含脆弱成分的 Weibull 模型（即脆弱模型一节的模型 2）；3. 上面给出的 log-logistic 模型。
+下表列出了每个模型的对数似然统计量：
+\begin{center}
+\small
+\begin{tabular}{@{}l c c S[table-format=-3.3]@{}}
+\toprule
+模型 & 脆弱 & 参数个数 & {对数似然}\\
+\midrule
+1. Weibull & 无 & 7 & -206.204\\
+2. Weibull & 有 & 8 & -200.113\\
+3. log-logistic & 无 & 7 & -200.196\\
+\bottomrule
+\end{tabular}
+\end{center}
+本题的目标是计算每个模型的 AIC 统计量，并根据这一准则选择模型。AIC 统计量的计算公式为：$-2$ 对数似然 $+\,2p$（$p$ 为模型中的参数个数）。AIC 统计量越小，提示拟合越好。加上 2 乘以 $p$ 可以看作模型中加入无预测作用的参数时的惩罚。
+每个模型都含 5 个预测变量、一个截距和一个形状参数。模型 2 因为包含脆弱成分，多了一个方差参数（theta）。在 log-logistic 模型中加入脆弱成分时，对数似然没有变化（表中未列出）。
+
+注意，如果只比较模型 1 和模型 2，可以使用似然比检验，因为模型 1 嵌套（包含）在模型 2 之中。似然比检验被认为是比 AIC 更好的模型比较方法，但它不能用来比较 log-logistic 模型与另外两个模型，因为那个模型使用了不同的分布。
+
+根据 AIC，应选择三个模型中的哪一个？
+\end{enumerate}
+
+第 12 至 14 题涉及用退伍军人数据、以与第 8 至 10 题模型相同的五个预测变量拟合的广义 gamma 模型。广义 gamma 分布含两个形状参数（kappa 和 sigma），使风险的形状非常灵活。若 kappa＝1，模型退化为 $p=1/\text{sigma}$ 的 Weibull 分布；若 kappa＝0，模型退化为对数正态分布。
+输出如下（gamma 回归，加速失效时间形式；$\ln L=-200.626$，LR chi2(5)＝52.86，Prob $>$ chi2＝0.0000）：
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.4] S[table-format=1.4] S[table-format=-1.2] S[table-format=1.3]@{}}
+\toprule
+\_t & {Coef.} & {Std.\,Err.} & {$z$} & {$p>|z|$}\\
+\midrule
+tx & -.131 & .1908 & -0.69 & 0.491\\
+perf & .039 & .0051 & 7.77 & 0.000\\
+dd & .0004 & .0097 & 0.04 & 0.965\\
+age & .008 & .0095 & 0.89 & 0.376\\
+priortx & .004 & .0229 & 0.17 & 0.864\\
+\_cons & 1.665 & .7725 & 2.16 & 0.031\\
+\midrule
+/ln\_sig & .0859 & .0654 & 1.31 & 0.189\\
+/kappa & .2376 & .2193 & 1.08 & 0.279\\
+\midrule
+sigma & 1.0898 & .0714 & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[resume]
+\item 估计比较试验治疗与标准治疗（TX＝2 vs TX＝1）的加速因子 $\gamma$ 及其 95\% 置信区间。
+\item 用输出检验原假设：对这个模型，对数正态分布是合适的。
+\item 用相同的五个预测变量运行了一个对数正态模型（输出未列出），得到的参数估计值与上面广义 gamma 模型的非常相近。对数正态模型的对数似然值为 $-201.210$。比较广义 gamma 模型、对数正态模型和第 11 题中 log-logistic 模型的 AIC，并根据这一准则选择模型。
+注意：每个模型都含一个截距和五个预测变量。广义 gamma 分布另含两个形状参数，log-logistic 和对数正态分布各含一个形状参数（AIC 的进一步说明见第 11 题）。
+\end{enumerate}
+
+第 15 至 17 题涉及以缓解数据、治疗为唯一预测变量（TRT＝1 为试验治疗，TRT＝0 为安慰剂）的 Weibull 模型。在这个模型中，$\lambda$ 和 $p$ 都被建模为预测变量 TRT 的函数。模型可以用风险函数表示为 $h(t)=\lambda pt^{p-1}$，其中 $\lambda=\exp(\beta_0+\beta_1\mathrm{TRT})$，$p=\exp(\delta_0+\delta_1\mathrm{TRT})$。
+通常，Weibull 模型中的形状参数被假定在协变量的不同水平间不变（即 $\delta_1=0$）。这个模型在本章“其他参数模型”一节中讨论过。用 Stata 得到的输出如下（Weibull 回归，log relative-hazard 形式；$\ln L=-47.063396$，LR chi2(1)＝1.69，Prob $>$ chi2＝0.1941）：
+\begin{center}
+\small
+\begin{tabular}{@{}l l S[table-format=-1.3] S[table-format=1.3] S[table-format=-1.2] S[table-format=1.3]@{}}
+\toprule
+ & \_t & {Coef.} & {Std.\,Err.} & {$z$} & {$p>|z|$}\\
+\midrule
+\_t & trt & -1.682 & 1.374 & -1.22 & 0.221\\
+ & \_cons & -3.083 & .646 & -4.77 & 0.000\\
+\midrule
+ln\_p & trt & -.012 & .328 & -0.04 & 0.970\\
+ & \_cons & .315 & .174 & 1.82 & 0.069\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[resume]
+\item 虽然 $\lambda$ 的参数化与 PH Weibull 模型类似，但这个模型不是 PH 模型，因为形状参数 $p$ 在两个治疗组间不同。估计随访 10 周和 20 周后 TRT＝0 vs TRT＝1 的风险比，以说明这个模型不满足 PH 假定。
+\item 对假设 $\delta_1=0$（$\ln(p)$ 中治疗项的系数）进行统计检验。注意：若假定 $\delta_1=0$，这个模型就退化为本章第 VI 节中的 Weibull PH 模型例子。
+\item 考虑 TRT＝1 和 TRT＝0 的 Kaplan--Meier 生存估计值的 log 负 log 对时间对数的图。若 $\delta_1=0$，这个图应该是什么样子？
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\subsection*{测验}
+判断下列各题的对错（圈出 T 或 F）。
+\begin{enumerate}
+\item 加速失效时间模型和比例风险模型都是可加模型。
+\item 若生存函数已知，那么风险函数可以确定（反之亦然）。
+\item 若生存时间服从 Weibull 分布，那么 $\ln[-\ln S(t)]$ 对 $\ln(t)$ 的图应是一条直线。
+\item 若在 log-logistic 模型中加速失效时间（AFT）假定成立，那么比例风险假定也成立。
+\item 若暴露效应（暴露 vs 未暴露）的加速因子大于 1，那么暴露对生存有害。
+\item 令 $S_0(t)$ 为未暴露者（$E=0$）的生存函数，$S_1(t)$ 为暴露者（$E=1$）的生存函数。若 $\gamma$ 是比较 $E=1$ 与 $E=0$ 的加速因子，那么 $S_0(t)=S_1(\gamma t)$。
+\item 脆弱模型的设计目的，是提供一种解释未观测到的个体水平特征的方法。
+\item 如果在模型中加入 gamma 分布的脆弱成分，那么在模型输出中会看到一个额外的、关于脆弱方差的参数估计值。
+\item 若生存时间 $T$ 服从 Weibull 分布，那么 $\ln(T)$ 也服从 Weibull 分布。
+\item 若一名研究对象在 5 年后失访，那么该研究对象是左删失的。
+\end{enumerate}
+
+第 11 至 17 题涉及用“addicts”数据集运行的 Weibull 模型。所关心的预测变量是 CLINIC（编码为 1 或 2），表示为海洛因成瘾者提供服务的两家美沙酮诊所。协变量包括 DOSE（连续）表示美沙酮剂量（mg/天），PRISON（有入狱记录编码为 1，否则为 0），以及入狱--剂量乘积项（称为 PRISDOSE）。结局是直到退出诊所或被删失的时间（天）。
+Weibull 生存函数和风险函数分别为 $S(t)=\exp(-\lambda t^{p})$ 和 $h(t)=\lambda pt^{p-1}$，其中 AFT 参数化为 $1/\lambda^{1/p}=\exp(\alpha_0+\alpha_1\mathrm{CLINIC}+\alpha_2\mathrm{PRISON}+\alpha_3\mathrm{DOSE}+\alpha_4\mathrm{PRISDOSE})$，
+PH 参数化为 $\lambda=\exp(\beta_0+\beta_1\mathrm{CLINIC}+\beta_2\mathrm{PRISON}+\beta_3\mathrm{DOSE}+\beta_4\mathrm{PRISDOSE})$。模型 AFT 和 PH 两种形式的 Stata 输出如下（两者 $\ln L$ 均为 $-260.74854$）：
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.3] S[table-format=1.3] S[table-format=-2.2] S[table-format=1.3] @{\hspace{2em}} l S[table-format=-1.3] S[table-format=1.3] S[table-format=-1.2] S[table-format=1.3]@{}}
+\toprule
+\multicolumn{5}{@{}l}{加速失效时间形式} & \multicolumn{5}{l@{}}{log relative-hazard 形式}\\
+\cmidrule(r{2em}){1-5}\cmidrule{6-10}
+\_t & {Coef.} & {Std.\,Err.} & {$z$} & {$P>|z|$} & \_t & {Coef.} & {Std.\,Err.} & {$z$} & {$P>|z|$}\\
+\midrule
+clinic & .698 & .158 & 4.42 & 0.000 & clinic & -.957 & .213 & -4.49 & 0.000\\
+prison & .145 & .558 & 0.26 & 0.795 & prison & -.198 & .765 & -0.26 & 0.795\\
+dose & .027 & .006 & 4.60 & 0.000 & dose & -.037 & .008 & -4.63 & 0.000\\
+prisdose & -.006 & .009 & -0.69 & 0.492 & prisdose & .009 & .013 & 0.69 & 0.491\\
+\_cons & 3.977 & .376 & 10.58 & 0.000 & \_cons & -5.450 & .702 & -7.76 & 0.000\\
+\midrule
+/ln\_p & .315 & .068 & 4.67 & 0.000 & /ln\_p & .315 & .068 & 4.67 & 0.000\\
+\midrule
+p & 1.370467 & & & & p & 1.370467 & & & \\
+1/p & .729678 & & & & 1/p & .729678 & & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[resume]
+\item 估计比较 CLINIC＝2 与 CLINIC＝1 的加速因子及其 95\% 置信区间，并解释这个结果。
+\item 估计比较 CLINIC＝2 与 CLINIC＝1 的风险比及其 95\% 置信区间，并解释这个结果。
+\item 用模型 AFT 形式的输出结果，估计 PH Weibull 模型中 CLINIC 的系数。提示：Weibull PH 与 AFT 模型的系数有关系 $\beta_j=-\alpha_jp$（第 $j$ 个协变量）。
+\item 模型中加入乘积项 PRISDOSE，是为了考虑 CLINIC 对生存效应的潜在交互作用，还是潜在混杂？
+\item 用输出估计一名来自 CLINIC＝2、有入狱记录、美沙酮剂量为 50 mg/天的患者的中位生存时间。提示：对 Weibull 模型，使用关系 $t=[-\ln S(t)]^{1/p}\times(1/\lambda^{1/p})$。
+\item 用输出估计一名来自 CLINIC＝1、有入狱记录、美沙酮剂量为 50 mg/天的患者的中位生存时间。
+\item 第 15 题与第 16 题答案之比是多少？这个比值与加速因子有什么关系？
+\end{enumerate}
+
+第 18、19 题涉及上一组题（第 11 至 17 题）所用的 Weibull 模型（AFT 形式），唯一的区别是现在模型中加入了脆弱成分。假定脆弱服从均值为 1、方差为 theta 的 gamma 分布。下面的输出多了一个参数估计值（theta）（Weibull 回归，加速失效时间形式，gamma 脆弱；$\ln L=-260.74854$）：
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.8] S[table-format=1.7] S[table-format=-2.2] S[table-format=1.3]@{}}
+\toprule
+\_t & {Coef.} & {Std.\,Err.} & {$z$} & {$P>|z|$}\\
+\midrule
+clinic & .698 & .158 & 4.42 & 0.000\\
+prison & .145 & .558 & 0.26 & 0.795\\
+dose & .027 & .006 & 4.60 & 0.000\\
+prisdose & -.006 & .009 & -0.69 & 0.492\\
+\_cons & 3.977 & .376 & 10.58 & 0.000\\
+\midrule
+/ln\_p & .315 & .068 & 4.67 & 0.000\\
+\midrule
+p & 1.370467 & & & \\
+1/p & .729678 & & & \\
+theta & .00000002 & .0000262 & & \\
+\bottomrule
+\end{tabular}\\[3pt]
+{\footnotesize theta＝0 的似然比检验：chibar2(01)＝0.00，Prob$>=$chibar2＝1.000}
+\end{center}
+\begin{enumerate}[resume]
+\item 加入脆弱成分是否改变了其他任何参数估计值（theta 以外）？是否改变了对数似然？
+\item 对假设 $H_0$：theta＝0 的似然比检验给出 $p$ 值 1.0（输出底部），theta 的参数估计值基本为零。theta＝0 意味着什么？
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\subsection*{练习答案}
+\begin{solutionbox}[练习答案]
+\begin{enumerate}
+\item T
+\item F：未暴露者的中位生存时间是暴露者的 1/3。
+\item F：Cox 模型是半参数模型，在 Cox 模型中生存时间的分布不设定。
+\item T
+\item F：指数模型才假定风险为常数。
+\item $t=[-\ln S(t)]\times(1/\lambda)$，其中 $S(t)=0.5$，$1/\lambda=\exp(\alpha_0+\alpha_1\mathrm{TRT})$。
+TRT＝0：估计中位生存时间 $=[-\ln(0.5)]\exp(2.159)=6.0$ 周；TRT＝1：估计中位生存时间 $=[-\ln(0.5)]\exp(2.159+1.527)=27.6$ 周。
+\item $t=[-\ln S(t)]\times(1/\lambda)$，其中 $S(t)=0.5$，$\lambda=\exp(\beta_0+\beta_1\mathrm{TRT})\Rightarrow1/\lambda=\exp[-(\beta_0+\beta_1\mathrm{TRT})]$。
+TRT＝0：估计中位生存时间 $=[-\ln(0.5)]\exp[-(-2.159)]=6.0$ 周；TRT＝1：估计中位生存时间 $=[-\ln(0.5)]\exp[-(-2.159-1.527)]=27.6$ 周。
+\item $S(t)=1/(1+\lambda t^{p})$，其中 $1/\lambda^{1/p}=\exp(\alpha_0+\alpha_1\mathrm{TX}+\alpha_2\mathrm{PERF}+\alpha_3\mathrm{DD}+\alpha_4\mathrm{AGE}+\alpha_5\mathrm{PRIORTX})$。
+\item $\gamma=\dfrac{\exp[\alpha_0+\alpha_1(2)+\alpha_2\mathrm{PERF}+\alpha_3\mathrm{DD}+\alpha_4\mathrm{AGE}+\alpha_5\mathrm{PRIORTX}]}{\exp[\alpha_0+\alpha_1(1)+\alpha_2\mathrm{PERF}+\alpha_3\mathrm{DD}+\alpha_4\mathrm{AGE}+\alpha_5\mathrm{PRIORTX}]}=\exp(\alpha_1)$；
+$\hat\gamma=\exp(-0.054087)=0.95$，95\% CI $=\exp[-0.054087\pm1.96(0.1863349)]=(0.66,\ 1.36)$。点估计与 95\% CI 提示没有效应。
+\item log-logistic 比例比数（PO）模型与 AFT 模型的系数有关系 $\beta_1=-\alpha_1p=-\alpha_1/\text{gamma}$，$\beta_1$ 是 PO 模型中 TX 的系数。
+$\mathrm{OR}=\exp(-\alpha_1/\text{gamma})$，估计的 OR $=\exp(0.054087/0.6168149)=1.09$；估计的生存 OR $=1/[\exp(0.054087/0.6168149)]=0.92$。
+（试验治疗者“已死亡”的比数略高、生存比数略低，与 $\hat\gamma=0.95<1$ 的方向一致，但都不显著。）
+\item AIC 统计量按 $-2$ 对数似然 $+\,2p$ 计算（$p$ 为模型中的参数个数）。AIC 越小，提示拟合越好。各模型的 AIC 如下：
+\begin{center}
+\small
+\begin{tabular}{@{}l c c S[table-format=-3.3] S[table-format=3.3]@{}}
+\toprule
+模型 & 脆弱 & 参数个数 & {对数似然} & {AIC}\\
+\midrule
+1. Weibull & 无 & 7 & -206.204 & 426.408\\
+2. Weibull & 有 & 8 & -200.113 & 416.226\\
+3. log-logistic & 无 & 7 & -200.196 & 414.392\\
+\bottomrule
+\end{tabular}
+\end{center}
+根据 AIC，选择 log-logistic 模型，其 AIC 最小，为 414.392。
+\item $\gamma=\exp(\alpha_1)$（推导同第 9 题）；$\hat\gamma=\exp(-0.131)=0.88$，95\% CI $=\exp[-0.131\pm1.96(0.1908)]=(0.60,\ 1.28)$。
+\item 若 kappa＝0，广义 gamma 分布退化为对数正态分布。$H_0$：kappa＝0；Wald 检验统计量 $z=0.2376/0.2193=1.08$（来自输出），$p$ 值 0.279（来自输出）。
+结论：$p$ 值在 0.05 显著性水平下不显著，没有足够证据拒绝 $H_0$。对数正态分布可能是合适的。
+\item 广义 gamma、对数正态和 log-logistic 模型的 AIC 统计量如下：
+\begin{center}
+\small
+\begin{tabular}{@{}l c S[table-format=-3.3] S[table-format=3.3]@{}}
+\toprule
+模型 & 参数个数 & {对数似然} & {AIC}\\
+\midrule
+广义 gamma & 8 & -200.626 & 417.252\\
+对数正态 & 7 & -201.210 & 416.420\\
+log-logistic & 7 & -200.196 & 414.392\\
+\bottomrule
+\end{tabular}
+\end{center}
+与第 11 题一样，选择 log-logistic 模型，其 AIC 最小，为 414.392。
+\item $h(t)=\lambda pt^{p-1}$，$\lambda=\exp(\beta_0+\beta_1\mathrm{TRT})$，$p=\exp(\delta_0+\delta_1\mathrm{TRT})$。令 $\lambda_0=\exp[\beta_0+\beta_1(0)]$，$\lambda_1=\exp[\beta_0+\beta_1(1)]$，$p_0=\exp[\delta_0+\delta_1(0)]$，$p_1=\exp[\delta_0+\delta_1(1)]$；
+由输出算得 $\hat\lambda_0=0.0458$，$\hat\lambda_1=0.0085$，$\hat p_0=1.3703$，$\hat p_1=1.3539$。
+\[
+\HR(\mathrm{TRT}=0\text{ vs }\mathrm{TRT}=1)=\frac{\lambda_0p_0t^{p_0-1}}{\lambda_1p_1t^{p_1-1}},\qquad
+\widehat{\HR}(t)=\frac{(0.0458)(1.3703)t^{0.3703}}{(0.0085)(1.3539)t^{0.3539}};
+\]
+\[
+\widehat{\HR}(t=10)=\frac{(0.0458)(1.3703)(10^{0.3703})}{(0.0085)(1.3539)(10^{0.3539})}=5.66,
+\]
+\[
+\widehat{\HR}(t=20)=\frac{(0.0458)(1.3703)(20^{0.3703})}{(0.0085)(1.3539)(20^{0.3539})}=5.73 .
+\]
+第 10 周和第 20 周的治疗风险比估计值不同，说明这个模型中的风险不受成比例的约束。不过两个估计风险比只略有差别，提示 PH 假定可能是合理的。
+\item $H_0$：$\delta_1=0$；Wald 检验统计量 $z=-0.0123083/0.328174=-0.04$（来自输出），$p$ 值 0.970（来自输出）。结论：$p$ 值不显著，没有证据拒绝 $H_0$，PH 假定是合理的。
+\item 若 Weibull 假定满足，图形应是斜率为 $p$ 的直线。若 $\delta_1=0$，TRT＝1 和 TRT＝0 的斜率 $p$ 相同，两条直线平行。
+\end{enumerate}
+\end{solutionbox}
+
+\begin{notebox}[补充理解：练习 15 的模型在 R 中怎么拟合？]
+让 $p$ 随 TRT 变化，在 R 中只需在公式里加 \texttt{strata(trt)}：\texttt{survreg(Surv(t, d) \textasciitilde{} trt + strata(trt), dist = "weibull")}，每个层各估计一个 \texttt{Scale}（$=1/p$）。
+复算得 $\hat p_0=1/0.7297=1.3705$、$\hat p_1=1/0.7387=1.3537$，与上面由输出算出的 1.3703、1.3539 一致（差别只是舍入）；对数似然与 $p$ 相同的模型几乎没有差别，与第 16 题 $P=0.970$ 的结论一致。
+\end{notebox}
+
+\begin{solutionbox}[测验答案]
+\begin{enumerate}
+\item F：它们是乘法模型，只是在对数尺度上可加。
+\item T
+\item T
+\item F：若在 log-logistic 模型中 AFT 假定成立，那么成立的是比例比数假定。
+\item F：加速因子大于 1 提示暴露对生存有利。
+\item T
+\item T
+\item T
+\item F：$\ln(T)$ 服从极小值极值分布。
+\item F：该研究对象是右删失的。
+\item $\gamma=\dfrac{\exp[\alpha_0+\alpha_1(2)+\alpha_2\mathrm{PRISON}+\alpha_3\mathrm{DOSE}+\alpha_4\mathrm{PRISDOSE}]}{\exp[\alpha_0+\alpha_1(1)+\alpha_2\mathrm{PRISON}+\alpha_3\mathrm{DOSE}+\alpha_4\mathrm{PRISDOSE}]}=\exp(\alpha_1)$；
+$\hat\gamma=\exp(0.698)=2.01$，95\% CI $=\exp[0.698\pm1.96(0.158)]=(1.47,\ 2.74)$。
+加速因子的点估计（2.01）提示：CLINIC＝2 的患者生存时间（不再使用海洛因的时间）是 CLINIC＝1 的两倍。95\% 置信区间不包含无效值 1.0，表明 CLINIC＝2 与 CLINIC＝1 相比有统计上显著的保护效应。
+\item $\HR=\dfrac{\exp[\beta_0+\beta_1(2)+\beta_2\mathrm{PRISON}+\beta_3\mathrm{DOSE}+\beta_4\mathrm{PRISDOSE}]}{\exp[\beta_0+\beta_1(1)+\beta_2\mathrm{PRISON}+\beta_3\mathrm{DOSE}+\beta_4\mathrm{PRISDOSE}]}=\exp(\beta_1)$；
+$\widehat{\HR}=\exp(-0.957)=0.38$，95\% CI $=\exp[-0.957\pm1.96(0.213)]=(0.25,\ 0.58)$。
+点估计 0.38 提示：CLINIC＝2 的患者重新使用海洛因的风险降低到 CLINIC＝1 的 0.38 倍。或者从另一个角度：CLINIC＝1 的患者估计风险升高到 $\exp(+0.957)=2.60$ 倍。
+\item CLINIC 的 $\beta_1=-\alpha_1p$，所以 $\hat\beta_1=-(0.698)(1.370467)=-0.957$，与模型 PH 形式的输出一致。
+\item 乘积项 PRISDOSE 作为 CLINIC 对生存效应的潜在\textbf{混杂}因素放入模型。它不是效应修饰因子，因为在这个模型下，CLINIC 的风险比或加速因子不依赖于 PRISDOSE 的值：在风险比或加速因子的估计中，PRISDOSE 项会被约掉（见第 11、12 题）。另一方面，涉及 CLINIC 的乘积项才可能是潜在的效应修饰因子。
+\item 用模型的 AFT 形式：$1/\lambda^{1/p}=\exp(\alpha_0+\alpha_1\mathrm{CLINIC}+\alpha_2\mathrm{PRISON}+\alpha_3\mathrm{DOSE}+\alpha_4\mathrm{PRISDOSE})$。CLINIC＝2、PRISON＝1、DOSE＝50、PRISDOSE＝$1\times50=50$ 时的中位生存时间为
+\[
+t=[-\ln S(t)]^{1/p}\times\frac{1}{\lambda^{1/p}}=[-\ln(0.5)]^{1/p}\times\exp(\alpha_0+2\alpha_1+\alpha_2+50\alpha_3+50\alpha_4),
+\]
+代入输出中的参数估计值得 $\hat t(\text{中位数})\approx544.9$ 天。
+\item 用与上一题相同的方法，CLINIC＝1、PRISON＝1、DOSE＝50、PRISDOSE＝50 时的中位生存时间为 $t=[-\ln(0.5)]^{1/p}\times\exp(\alpha_0+1\alpha_1+\alpha_2+50\alpha_3+50\alpha_4)$，$\hat t(\text{中位数})\approx271.1$ 天。
+\item 中位生存时间之比为 $544.9/271.1=2.01$，这正是第 11 题算出的 CLINIC＝2 vs CLINIC＝1 的估计加速因子。注意：如果使用任何生存概率（即生存时间的任何分位数），而不仅仅是 $S(t)=0.5$（中位数），得到的比值都相同。
+\item 加入脆弱成分没有改变其他任何参数估计值，也没有改变对数似然 $-260.74854$。
+\item 如果脆弱的方差为零（theta＝0），那么脆弱对模型没有影响。方差为零意味着脆弱（$\alpha$）恒等于 1。脆弱定义为对风险的乘法随机效应 $h(t\mid\alpha)=\alpha h(t)$；若 $\alpha=1$，则 $h(t\mid\alpha)=h(t)$，就没有脆弱。
+\end{enumerate}
+\end{solutionbox}

@@ -1,0 +1,491 @@
+% 第 9 章 (c)：VIII 方法 2：LM 方法；IX 方法 2a：LMalt 方法；X 方法 1 与方法 2 的比较；XI 小结
+\subsection{方法 2：Lunn--McNeil（LM）方法}
+\label{sec:c9-lm}
+我们前面（第 IV 节）介绍了一种分析竞争风险数据的方法（称为方法 1），它用 Cox（PH）模型分别估计每种失效类型的风险及相应的风险比，除了没有因任何事件类型失效的人之外，还把其他（竞争）失效类型当作删失。
+
+现在介绍方法 2，称为 Lunn--McNeil（LM）方法。它只需拟合一个 Cox PH 模型，而不必对每种事件类型分别拟合模型（即上面的方法 1）。取决于放入模型的变量，这种方法可以给出与分别建模完全相同的结果。此外，LM 方法便于对竞争风险模型的各种特征做统计推断，而这些用方法 1 不便评价。
+\begin{keybox}[方法 2：LM 方法]
+\begin{itemize}
+  \item 使用单个 Cox（PH）模型；
+  \item 给出与方法 1 完全相同的结果；
+  \item 便于做方法 1 做不到的统计推断。
+\end{itemize}
+\end{keybox}
+
+\paragraph{增广数据。}要实施 LM 方法，必须对数据格式进行增广。如果有 $C$ 种竞争风险，就必须把原始数据复制 $C$ 次，每种失效类型一行，如表~\ref{tab:c9-lm-layout} 中生存时间为 $t_i$ 的第 $i$ 个研究对象所示。同时还要构造 $C$ 个哑变量 $D_1,D_2,D_3,\ldots,D_C$，如表中所示。
+状态变量 $e_c$（$c$ 从 1 到 $C$）在时刻 $t_i$ 发生事件类型 $c$ 时等于 1，否则等于 0。表中的 $X$ 表示所关心的预测变量，并且如表所示，它们在该研究对象的每一行中都相同。
+
+\begin{table}[htbp]
+\centering
+\caption{LM 方法中第 $i$ 个研究对象在时刻 $t_i$ 的增广数据}
+\label{tab:c9-lm-layout}
+\small
+\begin{tabular}{@{}c c c c c c c c c c c@{}}
+\toprule
+研究对象 & Stime & Status & $D_1$ & $D_2$ & $D_3$ & $\cdots$ & $D_C$ & $X_1$ & $\cdots$ & $X_p$\\
+\midrule
+$i$ & $t_i$ & $e_1$ & 1 & 0 & 0 & $\cdots$ & 0 & $X_{i1}$ & $\cdots$ & $X_{ip}$\\
+$i$ & $t_i$ & $e_2$ & 0 & 1 & 0 & $\cdots$ & 0 & $X_{i1}$ & $\cdots$ & $X_{ip}$\\
+$i$ & $t_i$ & $e_3$ & 0 & 0 & 1 & $\cdots$ & 0 & $X_{i1}$ & $\cdots$ & $X_{ip}$\\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & & $\vdots$ & $\vdots$ & & $\vdots$\\
+$i$ & $t_i$ & $e_C$ & 0 & 0 & 0 & $\cdots$ & 1 & $X_{i1}$ & $\cdots$ & $X_{ip}$\\
+\bottomrule
+\multicolumn{11}{@{}l}{\footnotesize $D_1,D_2,D_3,\ldots,D_C$：事件类型的指示变量}
+\end{tabular}
+\end{table}
+
+哑变量 $D_1,D_2,D_3,\ldots,D_C$ 是区分 $C$ 种竞争风险（即事件类型）的指示变量。因此，哑变量 $D_c$ 对事件类型 $c$ 等于 1，否则等于 0，$c=1,2,\ldots,C$。
+例如，对事件类型 1，$D_1=1$，$D_2=0$，$D_3=0$，…，$D_C=0$；对事件类型 2，$D_1=0$，$D_2=1$，$D_3=0$，…，$D_C=0$；对事件类型 3，$D_1=0$，$D_2=0$，$D_3=1$，…，$D_C=0$。
+
+表~\ref{tab:c9-lm-byar} 给出 Byar 数据集中 1、14、16 和 503 号研究对象的观察。CA、CVD 和 OTH 三列分别表示 $C=3$ 个哑变量 $D_1$、$D_2$ 和 $D_3$。最后三列 Rx、Age 和 Wt 给出八个预测变量中三个的值。
+
+\begin{table}[htbp]
+\centering
+\caption{用 LM 方法时 Byar 数据中 1、14、16、503 号研究对象的增广数据}
+\label{tab:c9-lm-byar}
+\small
+\begin{tabular}{@{}*{9}{c}@{}}
+\toprule
+研究对象 & Stime & Status & CA & CVD & OTH & Rx & Age & Wt\\
+\midrule
+1 & 72 & 0 & 1 & 0 & 0 & 0 & 1 & 2\\
+1 & 72 & 0 & 0 & 1 & 0 & 0 & 1 & 2\\
+1 & 72 & 0 & 0 & 0 & 1 & 0 & 1 & 2\\
+14 & 49 & 1 & 1 & 0 & 0 & 0 & 0 & 0\\
+14 & 49 & 0 & 0 & 1 & 0 & 0 & 0 & 0\\
+14 & 49 & 0 & 0 & 0 & 1 & 0 & 0 & 0\\
+16 & 3 & 0 & 1 & 0 & 0 & 1 & 2 & 1\\
+16 & 3 & 1 & 0 & 1 & 0 & 1 & 2 & 1\\
+16 & 3 & 0 & 0 & 0 & 1 & 1 & 2 & 1\\
+503 & 41 & 0 & 1 & 0 & 0 & 0 & 1 & 0\\
+503 & 41 & 0 & 0 & 1 & 0 & 0 & 1 & 0\\
+503 & 41 & 1 & 0 & 0 & 1 & 0 & 1 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+在这个表中，每个研究对象有三行数据，分别对应三种竞争风险：癌症死亡、CVD 死亡和其他死亡。1 号研究对象的生存时间（Stime）为 72，14 号为 49，16 号为 3，503 号为 41。
+从 Status 列和事件（即 CA、CVD、OTH）列可以看出：1 号被删失，14 号死于癌症，16 号死于 CVD，503 号死于其他原因。
+1 号研究对象的预测变量 Rx、Age 和 Wt 的值分别为 0、1 和 2。这些值在该研究对象三行的最后三列中完全相同。类似地，16 号研究对象的 Rx、Age 和 Wt 分别为 1、2 和 1。
+
+\paragraph{一般的分层 Cox LM 模型。}要用增广数据通过 LM 方法得到与分别拟合模型（方法 1）完全相同的结果，需要一个\textbf{交互作用}版本的分层 Cox PH 模型。基于表~\ref{tab:c9-lm-layout} 的列标题变量的记号，这个模型的一般形式为
+\begin{align}
+h_g^*(t,\mathbf X)=h_{0g}^*(t)\exp\bigl[&\beta_1X_1+\beta_2X_2+\cdots+\beta_pX_p\nonumber\\
+&+\delta_{21}D_2X_1+\delta_{22}D_2X_2+\cdots+\delta_{2p}D_2X_p\nonumber\\
+&+\delta_{31}D_3X_1+\delta_{32}D_3X_2+\cdots+\delta_{3p}D_3X_p\nonumber\\
+&+\cdots\nonumber\\
+&+\delta_{C1}D_CX_1+\delta_{C2}D_CX_2+\cdots+\delta_{Cp}D_CX_p\bigr],\qquad g=1,2,\ldots,C .
+\label{eq:c9-lm}
+\end{align}
+回忆 $X_1,X_2,\ldots,X_p$ 表示所关心的 $p$ 个预测变量，$D_2,D_3,\ldots,D_C$ 是区分 $C$ 种事件类型的 $C-1$ 个哑变量。注意事件类型 1（$g=1$）是参照组，所以模型中省略了变量 $D_1$。
+因此，指数公式中第一行是各个 $X$，第二行是 $D_2$ 与每个 $X$ 的乘积项，依此类推，最后一行（第 $C$ 行）是 $D_C$ 与每个 $X$ 的乘积项。各层（$g=1,\ldots,C$）就是 $C$ 种事件类型。
+
+\paragraph{事件类型 1 的 LM 风险模型。}对事件类型 1（$g=1$），上面的分层 Cox 模型简化为下面的表达式。注意因为 $g=1$，哑变量 $D_2,D_3,\ldots,D_C$ 的值都为 0：
+\[
+h_1^*(t,\mathbf X)=h_{01}^*(t)\exp[\beta_1X_1+\beta_2X_2+\cdots+\beta_pX_p]\qquad(D_2=D_3=\cdots=D_C=0).
+\]
+因此，对 $g=1$，若 $X_1$ 是 (0,1) 变量，其他 $X$ 是协变量，并且模型中没有 $X_jX_1$ 形式的乘积项，那么调整协变量后 $X_1$ 效应的 HR 公式为 $\HR_{g=1}(X_1=1\text{ vs }X_1=0)=\exp[\beta_1]$。
+如果模型中有 $X_jX_1$ 形式的交互作用项，就需要改用第 3 章介绍的更一般的指数公式来得到调整 HR，即 $\HR_{g=1}(X_1=1\text{ vs }X_1=0)=\exp[\beta_1+\sum\beta_jX_j]$。
+
+\paragraph{事件类型 $g$（$>1$）的 LM 风险模型。}对任何大于 1 的 $g$，一般风险模型简化为只包含下标为 $g$ 的乘积项的风险函数公式，因为 $D_g=1$，而 $g'\ne g$ 时 $D_{g'}=0$：
+\begin{align*}
+h_g^*(t,\mathbf X)&=h_{0g}^*(t)\exp\bigl[\beta_1X_1+\beta_2X_2+\cdots+\beta_pX_p+\delta_{g1}X_1+\delta_{g2}X_2+\cdots+\delta_{gp}X_p\bigr]\\
+&=h_{0g}^*(t)\exp\bigl[(\beta_1+\delta_{g1})X_1+(\beta_2+\delta_{g2})X_2+\cdots+(\beta_p+\delta_{gp})X_p\bigr].
+\end{align*}
+（第二行是把同一预测变量的系数合并后的写法。）因此，对 $g>1$，若 $X_1$ 是 (0,1) 变量，其他 $X$ 是协变量，并且模型中没有 $X_jX_1$ 形式的乘积项，那么调整协变量后 $X_1$ 效应的 HR 公式为
+\[
+\HR_g(X_1=1\text{ vs }X_1=0)=\exp[(\beta_1+\delta_{g1})].
+\]
+如果模型含有 $X_jX_1$ 形式的乘积项，这个 HR 表达式同样需要修改：$\HR_g(X_1=1\text{ vs }X_1=0)=\exp[(\beta_1+\delta_{g1})+\sum(\beta_j+\delta_{gj})X_j]$。
+
+\paragraph{Byar 数据的 LM 模型。}现在用 Byar 数据说明上面一般的 LM 模型的构造。回忆用方法 1（分别建模），把 CVD 和其他死亡当作删失、对癌症死亡单独拟合模型时所用的 Cox 风险公式为
+\begin{multline*}
+h_{Ca}(t,\mathbf X)=h_{0Ca}(t)\exp[\beta_{1Ca}\mathrm{Rx}+\beta_{2Ca}\mathrm{Age}+\beta_{3Ca}\mathrm{Wt}+\beta_{4Ca}\mathrm{PF}\\
++\beta_{5Ca}\mathrm{Hx}+\beta_{6Ca}\mathrm{HG}+\beta_{7Ca}\mathrm{SZ}+\beta_{8Ca}\mathrm{SG}],
+\end{multline*}
+控制模型中其他变量后，Rx 变量效应的风险比公式为 $\HR_{Ca}(\mathrm{RX}=1\text{ vs }\mathrm{RX}=0)=\exp[\beta_{1Ca}]$。
+
+利用前面表~\ref{tab:c9-lm-layout} 给出的一般 LM 数据格式，纳入 $C=3$ 种事件类型的 Byar 数据分层 Cox LM 模型为
+\begin{align}
+h_g^*(t,\mathbf X)=h_{0g}^*(t)\exp\bigl[&\beta_1\mathrm{Rx}+\beta_2\mathrm{Age}+\cdots+\beta_8\mathrm{SG}\nonumber\\
+&+\delta_{21}D_2\mathrm{Rx}+\delta_{22}D_2\mathrm{Age}+\cdots+\delta_{28}D_2\mathrm{SG}\nonumber\\
+&+\delta_{31}D_3\mathrm{Rx}+\delta_{32}D_3\mathrm{Age}+\cdots+\delta_{38}D_3\mathrm{SG}\bigr],\qquad g=1,2,3 .
+\label{eq:c9-lm-byar}
+\end{align}
+各层 $g=1,2,3$ 分别表示癌症、CVD 和其他三种事件类型；$D_2=\mathrm{CVD}$、$D_3=\mathrm{OTH}$ 是区分 3 种事件类型的 (0,1) 哑变量。
+
+注意在模型的指数部分，有 3 行项，对应于 3 种所关心的事件类型。第一行包含 $p=8$ 个预测变量 Rx、Age、Wt、PF、HX、HG、SZ、SG。第二行包含哑变量 $D_2$（CVD 指示变量）与 8 个预测变量各自的乘积项。类似地，第三行包含 $D_3$（其他死因指示变量）与各预测变量的乘积项。
+
+由上面的模型，可以得到对应于每种事件类型的 Rx 效应的风险比公式如下。注意对 CVD 和其他死亡，乘积项 $D_g\mathrm{Rx}$（$g=2,3$）的系数 $\delta_{g1}$ 要加到指数项中 Rx 的系数 $\beta_1$ 上：
+\begin{align*}
+\HR_{Ca}(\mathrm{Rx}=1\text{ vs }\mathrm{Rx}=0)&=\exp[\beta_1],\\
+\HR_{CVD}(\mathrm{Rx}=1\text{ vs }\mathrm{Rx}=0)&=\exp[(\beta_1+\delta_{21})],\\
+\HR_{OTH}(\mathrm{Rx}=1\text{ vs }\mathrm{Rx}=0)&=\exp[(\beta_1+\delta_{31})].
+\end{align*}
+
+表~\ref{tab:c9-lm-out} 给出拟合上面 LM 模型得到的编辑过的输出。
+
+\begin{table}[htbp]
+\centering
+\caption{LM 模型（交互作用 SC）的编辑过的输出：Byar 数据}
+\label{tab:c9-lm-out}
+\small
+\begin{tabular}{@{}l c S[table-format=-1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] @{\hspace{1.8em}} l c S[table-format=-1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+变量 & DF & {Coef} & {SE} & {$p>|z|$} & {HR} & 变量 & DF & {Coef} & {SE} & {$p>|z|$} & {HR}\\
+\midrule
+Rx & 1 & -0.550 & 0.170 & 0.001 & 0.577 & RxOth & 1 & -0.028 & 0.327 & 0.932 & 0.972\\
+Age & 1 & 0.005 & 0.142 & 0.970 & 1.005 & AgeOth & 1 & 0.764 & 0.248 & 0.002 & 2.147\\
+Wt & 1 & 0.187 & 0.138 & 0.173 & 1.206 & WtOth & 1 & 0.344 & 0.265 & 0.194 & 1.411\\
+PF & 1 & 0.253 & 0.262 & 0.334 & 1.288 & PFOth & 1 & 0.288 & 0.497 & 0.562 & 1.334\\
+Hx & 1 & -0.094 & 0.179 & 0.599 & 0.910 & HxOth & 1 & 0.117 & 0.337 & 0.727 & 1.125\\
+HG & 1 & 0.467 & 0.177 & 0.008 & 1.596 & HGOth & 1 & -0.111 & 0.345 & 0.748 & 0.895\\
+SZ & 1 & 1.154 & 0.203 & 0.000 & 3.170 & SZOth & 1 & -0.439 & 0.470 & 0.350 & 0.645\\
+SG & 1 & 1.343 & 0.202 & 0.000 & 3.830 & SGOth & 1 & -1.797 & 0.360 & 0.000 & 0.166\\
+\cmidrule(r{1.8em}){1-6}
+RxCVD & 1 & 0.905 & 0.244 & 0.000 & 2.471 & & & & & & \\
+AgeCVD & 1 & 0.332 & 0.196 & 0.089 & 1.394 & & & & & & \\
+WtCVD & 1 & -0.146 & 0.203 & 0.472 & 0.864 & & & & & & \\
+PFCVD & 1 & 0.222 & 0.377 & 0.556 & 1.248 & & & & & & \\
+HxCVD & 1 & 1.236 & 0.259 & 0.000 & 3.441 & & & & & & \\
+HGCVD & 1 & -0.449 & 0.268 & 0.094 & 0.638 & & & & & & \\
+SZCVD & 1 & -1.375 & 0.417 & 0.001 & 0.253 & & & & & & \\
+SGCVD & 1 & -1.366 & 0.275 & 0.000 & 0.255 & & & & & & \\
+\midrule
+\multicolumn{12}{@{}l}{对数似然 $=-1831.916$}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+这个表中前八行输出与前面用方法 1、只对癌症死亡拟合单独模型得到的表~\ref{tab:c9-ca} 中相应的八行完全相同。之所以相同，是因为 LM 输出的前八行对应于 $D_2=D_3=0$ 时 LM 模型的简化版本，而 $D_2=D_3=0$ 表示癌症是所关心的事件。
+
+然而，LM 输出中其余的 16 行与表~\ref{tab:c9-cvd}（CVD）中相应的 8 行和表~\ref{tab:c9-other}（其他）中相应的 8 行并不相同。注意 LM 输出中其余的 16 个系数给出的是 LM 模型中的 $\delta_{gj}$ 系数，而不是 $g=2$ 和 3 时计算 HR 所需的和 $(\beta_1+\delta_{gj})$。
+
+\paragraph{由 LM 输出得到各死因的 HR。}由表~\ref{tab:c9-lm-out}，当事件类型为癌症时，Rx 效应的调整 $\widehat{\HR}$ 可以直接从输出读出为 0.577。检验 $H_0$：$\beta_1=0$ 的 Wald 统计量也高度显著（$P=.001$）。这个 HR 相应的 95\% 置信区间的界限为 $(0.413,\ 0.807)$：
+\begin{align*}
+\widehat{\HR}_{Ca}(\mathrm{Rx}=1\text{ vs }\mathrm{Rx}=0)&=\exp[-0.550]=0.577\ (=1/1.733),\\
+\text{Wald 卡方}&=(-0.550/0.170)^2=10.43\ (P=0.001),\\
+\exp[\beta_{1Ca}]\text{ 的 95\% CI}&=\exp[-0.550\pm1.96(0.170)]=(0.413,\ 0.807).
+\end{align*}
+这些结果与用方法 1 评价 Rx 对癌症死亡生存的效应时，在表~\ref{tab:c9-ca} 中得到的调整 $\widehat{\HR}$、Wald 检验和区间估计完全相同。
+
+用表~\ref{tab:c9-lm-out} 得到事件类型为 CVD 或其他时 Rx 效应的调整 $\widehat{\HR}$，必须分别对 $g=2$ 和 3 的和 $(\hat\beta_1+\hat\delta_{g1})$ 取指数：
+\begin{align*}
+\widehat{\HR}_{CVD}(\mathrm{Rx}=1\text{ vs }\mathrm{Rx}=0)&=\exp(\hat\beta_1+\hat\delta_{21})=\exp(-0.550+0.905)=\exp(0.355)=1.426,\\
+\widehat{\HR}_{OTH}(\mathrm{Rx}=1\text{ vs }\mathrm{Rx}=0)&=\exp(\hat\beta_1+\hat\delta_{31})=\exp(-0.550-0.028)=\exp(-0.578)=0.561 .
+\end{align*}
+这些结果与用方法 1 在表~\ref{tab:c9-cvd} 和表~\ref{tab:c9-other} 中得到的结果相同（1.426 与 1.425 的差别只是系数舍入造成的）。
+
+不过要注意，用 LM 模型得到 CVD 和其他的 HR 的 Wald 检验统计量和 95\% 置信区间时，数学公式（下面给出 Wald 检验的公式）需要求出和 $(\hat\beta_1+\hat\delta_{g1})$（$g=2,3$）的标准误，而表~\ref{tab:c9-lm-out} 的输出只给出了 $\hat\beta_1$、$\hat\delta_{21}$ 和 $\hat\delta_{31}$ 各自的标准误：
+\[
+\mathrm{Wald}_{CVD}=\left[\frac{\hat\beta_1+\hat\delta_{21}}{\mathrm{SE}_{\hat\beta_1+\hat\delta_{21}}}\right]^2,\qquad
+\mathrm{Wald}_{OTH}=\left[\frac{\hat\beta_1+\hat\delta_{31}}{\mathrm{SE}_{\hat\beta_1+\hat\delta_{31}}}\right]^2 .
+\]
+SAS 和 STATA 提供专门的语法来指定这类计算的程序代码：SAS 的 PHREG 允许使用 “Contrast” 语句；STATA 允许使用 “lincom” 命令。
+
+\begin{derivationbox}[补充推导：和的标准误]
+两个估计量之和的方差为 $\Var(\hat\beta_1+\hat\delta_{21})=\Var(\hat\beta_1)+\Var(\hat\delta_{21})+2\Cov(\hat\beta_1,\hat\delta_{21})$，所以必须用到协方差，单看输出中的两个标准误是不够的。
+用 R 拟合表~\ref{tab:c9-lm-out} 的模型后由 \texttt{vcov()} 取出协方差矩阵，可得 $\mathrm{SE}(\hat\beta_1+\hat\delta_{21})=0.174$，正好等于表~\ref{tab:c9-cvd} 中 Rx 的标准误；$\mathrm{Wald}_{CVD}=(0.354/0.174)^2=4.22$，与方法 1 相同。
+本例中 $\Cov(\hat\beta_1,\hat\delta_{21})=-\Var(\hat\beta_1)$，所以 $\Var(\hat\beta_1+\hat\delta_{21})=\Var(\hat\delta_{21})-\Var(\hat\beta_1)$：$0.244^2-0.170^2=0.174^2$。这并非巧合——见下一个补充框。
+\end{derivationbox}
+
+\begin{notebox}[补充理解：为什么 LM 模型能给出与分别建模完全相同的结果？]
+分层 Cox 模型的偏似然是各层偏似然的乘积。在增广数据中，第 $g$ 层（事件类型 $g$）恰好包含每个研究对象一行，生存时间相同，只有因类型 $g$ 失效的人 Status$=1$——这正是“把其他死因当删失”的特定原因数据。
+交互作用模型~\eqref{eq:c9-lm} 中，第 $g$ 层的系数是 $\beta_j+\delta_{gj}$，各层之间没有任何共享的参数，所以总偏似然的最大化可以拆成每一层单独最大化——也就是分别拟合 $C$ 个特定原因模型。系数估计因此完全相同；由于各层的信息矩阵互不相关，$\hat\beta_j$（第 1 层）与 $\hat\beta_j+\hat\delta_{gj}$（第 $g$ 层）相互独立，这就是上一个补充框中协方差恰好等于 $-\Var(\hat\beta_1)$ 的原因。
+在 R 中构造增广数据并拟合：
+\begin{center}
+\texttt{aug <- do.call(rbind, lapply(1:3, function(k) transform(d, type = k, status = as.integer(cause == k))))}\\
+\texttt{coxph(Surv(time, status) \textasciitilde{} (Rx + Age + \ldots + SG) * factor(type) - factor(type) + strata(type), data = aug)}
+\end{center}
+（写法不唯一；本讲义 \texttt{code/ch9\_check.R} 中写出了每一个乘积项。）
+\end{notebox}
+
+% ------------------------------------------------------------------
+\subsection{方法 2a：另一种 Lunn--McNeil（LMalt）方法}
+\label{sec:c9-lmalt}
+不过，LM 模型还有另一种版本，可以避免使用专门语法。这种另外的写法我们称为 \textbf{LMalt 模型}，它得到的输出与分别建模（方法 1）方法分析竞争风险数据的输出（表~\ref{tab:c9-ca}--\ref{tab:c9-other}）完全相同。
+
+拟合 LMalt 模型所需的数据格式与前面表~\ref{tab:c9-lm-layout} 所示的相同。然而，这个表各列中列出的变量——即哑变量 $D_1,D_2,\ldots,D_C$ 和预测变量 $X_1,X_2,\ldots,X_p$——是作为基本变量，被转换成定义 LMalt 模型的乘积项：
+\begin{itemize}
+  \item 使用与表~\ref{tab:c9-lm-layout} 相同的数据格式；
+  \item 列标题：哑变量 $D_1,D_2,\ldots,D_C$；预测变量 $X_1,X_2,\ldots,X_p$；
+  \item 上述变量被转换为乘积项。
+\end{itemize}
+
+两个公式的主要区别在于：LMalt 模型指数项的第一行包含乘积项 $D_1X_1,D_1X_2,\ldots,D_1X_p$，系数记为 $\delta'_{11},\ldots,\delta'_{1p}$；而 LM 模型的第一行包含不带乘积项的预测变量 $X_1,X_2,\ldots,X_p$，系数记为 $\beta_1,\ldots,\beta_p$。
+
+LMalt 模型的一般形式如下。我们用上标撇号（$'$）把 LMalt 模型的风险模型公式与前面给出的 LM 模型的相应公式区分开来：
+\begin{align}
+h'_g(t,\mathbf X)=h'_{0g}(t)\exp\bigl[&\delta'_{11}D_1X_1+\delta'_{12}D_1X_2+\cdots+\delta'_{1p}D_1X_p\nonumber\\
+&+\delta'_{21}D_2X_1+\delta'_{22}D_2X_2+\cdots+\delta'_{2p}D_2X_p\nonumber\\
+&+\delta'_{31}D_3X_1+\delta'_{32}D_3X_2+\cdots+\delta'_{3p}D_3X_p\nonumber\\
+&+\cdots\nonumber\\
+&+\delta'_{C1}D_CX_1+\delta'_{C2}D_CX_2+\cdots+\delta'_{Cp}D_CX_p\bigr],\qquad g=1,\ldots,C .
+\label{eq:c9-lmalt}
+\end{align}
+
+因为 LMalt 模型和 LM 模型是不同的风险模型，它们的回归系数估计值不会相同。尽管如此，用于同一个数据集时，所关心的估计 HR 及相应的检验统计量和区间估计是完全相同的，即使计算这些统计量的公式对两个模型不同：
+\begin{itemize}
+  \item LMalt 与 LM 是不同的模型；
+  \item 回归系数估计值不会相同；
+  \item 估计的 HR、检验统计量和区间估计相同；
+  \item 计算公式不同。
+\end{itemize}
+
+\paragraph{事件类型 1 的 LMalt 风险模型。}对 $g=1$（即事件类型 1），LMalt 模型简化为下面的表达式。注意因为 $g=1$，哑变量的值为 $D_1=1$，$D_2=D_3=\cdots=D_C=0$：
+\[
+h'_1(t,\mathbf X)=h'_{01}(t)\exp[\delta'_{11}X_1+\delta'_{12}X_2+\cdots+\delta'_{1p}X_p]\qquad(D_1=1;\ D_2=D_3=\cdots=D_C=0).
+\]
+因此，对 $g=1$，若 $X_1$ 是 (0,1) 变量，其他 $X$ 是协变量，并且模型中没有 $X_jX_1$ 形式的乘积项，那么调整协变量后 $X_1$ 效应的 HR 公式为 $\HR_{g=1}(X_1=1\text{ vs }X_1=0)=\exp[\delta'_{11}]$。
+回忆对 LM 模型，相应的 HR 公式也只涉及 $X_1$ 变量的系数，记为 $\beta_1$（LM：$\HR=\exp[\beta_1]$）。
+
+\paragraph{事件类型 $g$（$>1$）的 LMalt 风险模型。}对任何大于 1 的 $g$，一般风险模型简化为只包含下标为 $g$ 的乘积项的风险函数公式，因为 $D_g=1$，而 $g'\ne g$ 时 $D_{g'}=0$：
+\[
+h'_g(t,\mathbf X)=h'_{0g}(t)\exp[\delta'_{g1}X_1+\delta'_{g2}X_2+\cdots+\delta'_{gp}X_p].
+\]
+因此，对 $g>1$，若 $X_1$ 是 (0,1) 变量，其他 $X$ 是协变量，并且模型中没有 $X_jX_1$ 形式的乘积项，那么调整协变量后 $X_1$ 效应的 HR 公式为 $\HR_g(X_1=1\text{ vs }X_1=0)=\exp[\delta'_{g1}]$。
+回忆对 LM 模型，HR 公式中的指数涉及和 $(\beta_1+\delta_{g1})$。
+
+\paragraph{统计推断。}因此，对 $g>1$，用 LMalt 模型对 HR 作统计推断（即 Wald 检验、95\% CI）只需要使用输出中直接给出的 $\hat\delta'_{g1}$ 的标准误。相反，LM 模型需要计算较复杂的和 $(\hat\beta_1+\hat\delta_{g1})$ 的标准误。
+
+\paragraph{Byar 数据的 LMalt 模型。}现在用 Byar 数据说明上面一般 LMalt 模型的构造。纳入 $C=3$ 种事件类型的分层 Cox（SC）LMalt 模型如下。各层 $g=1,2,3$ 标识癌症、CVD 和其他三种事件类型：
+\begin{align}
+h'_g(t,\mathbf X)=h'_{0g}(t)\exp\bigl[&\delta'_{11}D_1\mathrm{Rx}+\cdots+\delta'_{18}D_1\mathrm{SG}\nonumber\\
+&+\delta'_{21}D_2\mathrm{Rx}+\cdots+\delta'_{28}D_2\mathrm{SG}\nonumber\\
+&+\delta'_{31}D_3\mathrm{Rx}+\cdots+\delta'_{38}D_3\mathrm{SG}\bigr],\qquad g=1,2,3,
+\label{eq:c9-lmalt-byar}
+\end{align}
+其中 $D_1=\mathrm{CA}$、$D_2=\mathrm{CVD}$、$D_3=\mathrm{OTH}$ 是 3 种事件类型的 (0,1) 哑变量。
+
+注意在模型的指数部分，第一行包含哑变量 $D_1$（CA 指示变量）与 8 个预测变量 Rx、Age、Wt、PF、HX、HG、SZ、SG 各自的乘积项。回忆在这个模型的 LM 版本中，第一行包含的是预测变量的主效应而不是乘积项。
+第二行和第三行与 LM 模型一样，分别包含哑变量 $D_2$（CVD 指示变量）和 $D_3$（OTH 指示变量）与 8 个预测变量各自的乘积项。
+
+由上面的模型，对应于每种事件类型的 Rx 效应的 HR 公式都具有 $\exp(\delta'_{g1})$ 的形式，其中 $\delta'_{g1}$ 是 LMalt 模型中乘积项 $D_g\mathrm{Rx}$ 的系数：
+\begin{align*}
+\HR_{Ca}(\mathrm{Rx}=1\text{ vs }\mathrm{Rx}=0)&=\exp[\delta'_{11}],\\
+\HR_{CVD}(\mathrm{Rx}=1\text{ vs }\mathrm{Rx}=0)&=\exp[\delta'_{21}],\\
+\HR_{OTH}(\mathrm{Rx}=1\text{ vs }\mathrm{Rx}=0)&=\exp[\delta'_{31}].
+\end{align*}
+因此，这些 HR 的 Wald 检验统计量（如下）和置信区间所用的标准误，直接取自 LMalt 模型输出的标准误一栏：
+\[
+\mathrm{Wald}_g=\left[\frac{\hat\delta'_{g1}}{\mathrm{SE}_{\hat\delta'_{g1}}}\right]^2,\qquad g=1\ (\mathrm{CA}),\ 2\ (\mathrm{CVD}),\ 3\ (\mathrm{OTH}).
+\]
+因此，LMalt 模型使用户能够用计算机输出中直接提供的信息进行统计推断，而 LM 模型需要额外的计算机代码来完成较复杂的计算。
+\begin{keybox}[统计推断所需的信息]
+LMalt 模型：输出中直接提供；LM 模型：输出中不直接提供（需要额外的计算机代码）。
+\end{keybox}
+
+表~\ref{tab:c9-lmalt-out} 给出拟合上面 LMalt 模型得到的编辑过的输出。
+
+\begin{table}[htbp]
+\centering
+\caption{SC LMalt 模型的编辑过的输出：Byar 数据}
+\label{tab:c9-lmalt-out}
+\small
+\begin{tabular}{@{}l c S[table-format=-1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+变量 & DF & {Coef} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,Ratio}\\
+\midrule
+RxCa & 1 & -0.550 & 0.170 & 0.001 & 0.577\\
+AgeCa & 1 & 0.005 & 0.142 & 0.970 & 1.005\\
+WtCa & 1 & 0.187 & 0.138 & 0.173 & 1.206\\
+PFCa & 1 & 0.253 & 0.262 & 0.334 & 1.288\\
+HxCa & 1 & -0.094 & 0.179 & 0.599 & 0.910\\
+HGCa & 1 & 0.467 & 0.177 & 0.008 & 1.596\\
+SZCa & 1 & 1.154 & 0.203 & 0.000 & 3.170\\
+SGCa & 1 & 1.343 & 0.202 & 0.000 & 3.830\\
+\addlinespace
+RxCVD & 1 & 0.354 & 0.174 & 0.042 & 1.425\\
+AgeCVD & 1 & 0.337 & 0.134 & 0.012 & 1.401\\
+WtCVD & 1 & 0.041 & 0.150 & 0.783 & 1.042\\
+PFCVD & 1 & 0.475 & 0.270 & 0.079 & 1.608\\
+HxCVD & 1 & 1.141 & 0.187 & 0.000 & 3.131\\
+HGCVD & 1 & 0.018 & 0.202 & 0.929 & 1.018\\
+SZCVD & 1 & -0.222 & 0.364 & 0.542 & 0.801\\
+SGCVD & 1 & -0.023 & 0.186 & 0.900 & 0.977\\
+\addlinespace
+RxOth & 1 & -0.578 & 0.279 & 0.038 & 0.561\\
+AgeOth & 1 & 0.770 & 0.204 & 0.000 & 2.159\\
+WtOth & 1 & 0.532 & 0.227 & 0.019 & 1.702\\
+PFOth & 1 & 0.541 & 0.422 & 0.200 & 1.718\\
+HxOth & 1 & 0.023 & 0.285 & 0.935 & 1.023\\
+HGOth & 1 & 0.357 & 0.296 & 0.228 & 1.428\\
+SZOth & 1 & 0.715 & 0.423 & 0.091 & 2.045\\
+SGOth & 1 & -0.454 & 0.298 & 0.127 & 0.635\\
+\midrule
+\multicolumn{6}{@{}l}{对数似然 $=-1831.916$}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+这个表中前八行输出与前面用方法 1、只对癌症死亡拟合单独模型（把 CVD 和其他死亡当作删失）得到的表~\ref{tab:c9-ca} 中的八行输出完全相同。
+接下来八行与前面表~\ref{tab:c9-cvd} 中的八行输出完全相同，那是只对 CVD 死亡拟合的单独模型（把癌症和其他死亡当作删失）。
+最后八行与前面表~\ref{tab:c9-other} 中的八行输出完全相同，那是只对其他死亡拟合的单独模型（把癌症和 CVD 死亡当作删失）。
+
+因此，表~\ref{tab:c9-lmalt-out} 中用单个 LMalt 模型得到的输出，与在表~\ref{tab:c9-ca}、\ref{tab:c9-cvd} 和 \ref{tab:c9-other} 中拟合 3 个单独模型得到的结果完全相同（LMalt 的输出就是方法 1 的输出合在一起）。
+
+% ------------------------------------------------------------------
+\subsection{方法 1（分别建模）与方法 2（LM 方法）的比较}
+\label{sec:c9-compare}
+读者此时可能会有这样的问题：既然拟合三个单独的模型（方法 1）就能得到相同的结果，为什么还要费心使用 LM 或 LMalt 模型呢？答案是：LM 或 LMalt 模型的写法，便于对竞争风险模型的各种特征进行统计推断，而这些在用方法 1 拟合三个单独模型时不便评价。
+
+我们用前面介绍的 Byar 数据例子的 LM 模型（式~\eqref{eq:c9-lm-byar}）来说明这类“额外”的推断。用 LMalt 模型也可以作出等价的推断（见本章末的练习）。
+
+\paragraph{推断问题：无交互作用与交互作用 SC LM 模型。}对 Byar 数据，一个要考虑的推断问题是：无交互作用的 SC LM 模型是否比上面定义的交互作用 SC LM 模型更合适。无交互作用的 SC 模型为
+\[
+h_g^*(t,\mathbf X)=h_{0g}^*(t)\exp[\beta_1\mathrm{Rx}+\beta_2\mathrm{Age}+\cdots+\beta_8\mathrm{SG}],\qquad g=1,2,3 .
+\]
+这个模型假定：调整模型中其他变量后，单个预测变量（比如二分类变量）$X_i$ 的效应的风险比对每种所关心的事件类型都相同：
+\[
+\HR_{CA}(X_i)=\HR_{CVD}(X_i)=\HR_{OTH}(X_i)\equiv\HR(X_i)\quad\text{对任一变量 }X_i .
+\]
+例如，在上面的无交互作用 SC LM 模型中，Rx 效应的风险比对每个 $g$ 都是 $\exp[\beta_1]$，$\beta_1$ 是 Rx 的系数：$\HR_{CA}(\mathrm{Rx})=\HR_{CVD}(\mathrm{Rx})=\HR_{OTH}(\mathrm{Rx})=\exp[\beta_1]$。
+
+要比较交互作用与无交互作用的 SC LM 模型，所检验的零假设是交互作用 SC 模型中 16 个乘积项的系数（$\delta_{gj}$）都等于零：
+\[
+H_0:\ \text{所有 }\delta_{gj}=0,\quad g=2,3;\ j=1,2,\ldots,8,
+\]
+其中 $\delta_{gj}$ 是交互作用 SC LM 模型中 $D_gX_j$ 的系数。
+这个零假设可以方便地用 LM 模型的似然比检验来检验，检验统计量由所比较的两个模型的 $-2\log L$ 统计量相减得到。所检验的自由度为 16，即在 $H_0$ 下被设为零的 $\delta_{gj}$ 系数的个数：
+\[
+\mathrm{LR}=-2\log L_R-(-2\log L_F)\ \ \text{在 }H_0\text{ 下近似服从 }\chi^2_{16},
+\]
+其中 $R$＝无交互作用 SC（简化）模型，$F$＝交互作用 SC（完全）模型。
+
+表~\ref{tab:c9-lm-noint} 给出 Byar 数据集无交互作用 SC LM 模型的输出。在这个表中，八个预测变量每个对应一个系数，这正是无交互作用 SC 模型应有的样子。尽管如此，即使各层的系数相同，基线风险函数 $h_{0g}^*(t)$ 也允许对不同的 $g$ 不同。
+
+\begin{table}[htbp]
+\centering
+\caption{无交互作用 SC LM 模型的编辑过的输出：Byar 数据}
+\label{tab:c9-lm-noint}
+\small
+\begin{tabular}{@{}l c S[table-format=-1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+变量 & DF & {Coef} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,Ratio}\\
+\midrule
+Rx & 1 & -0.185 & 0.110 & 0.092 & 0.831\\
+Age & 1 & 0.287 & 0.087 & 0.001 & 1.332\\
+Wt & 1 & 0.198 & 0.093 & 0.032 & 1.219\\
+PF & 1 & 0.402 & 0.170 & 0.018 & 1.495\\
+Hx & 1 & 0.437 & 0.112 & 0.000 & 1.548\\
+HG & 1 & 0.292 & 0.120 & 0.015 & 1.339\\
+SZ & 1 & 0.672 & 0.159 & 0.000 & 1.958\\
+SG & 1 & 0.399 & 0.115 & 0.001 & 1.491\\
+\midrule
+\multicolumn{6}{@{}l}{对数似然 $=-1892.091$}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+由表~\ref{tab:c9-lm-noint}，简化（无交互作用 SC）模型的对数似然统计量为 $-1892.091$。由表~\ref{tab:c9-lm-out}（或表~\ref{tab:c9-lmalt-out}），完全（交互作用 SC）模型的对数似然统计量为 $-1831.916$。于是似然比检验统计量（LR）计算为 120.35：
+\[
+\mathrm{LR}=-2\log L_R-(-2\log L_F)=-2(-1892.091)-(-2(-1831.916))=120.35,
+\]
+在 $H_0$ 下近似服从自由度为 16 的卡方分布，$P<0.001$。这表明检验结果高度显著，从而支持使用完全交互作用的 SC 模型（拒绝 $H_0$：交互作用 SC 模型比无交互作用 SC 模型更合适）。
+
+\begin{notebox}[补充理解：表~\ref{tab:c9-lm-noint} 为什么和最坏情形 (1) 一模一样？]
+对照表~\ref{tab:c9-wc}(a) 可以发现，表~\ref{tab:c9-lm-noint} 的每一个数（包括对数似然 $-1892.091$）都与“把所有 CVD 和其他死亡改记为癌症死亡”的最坏情形 (1) 相同。这不是巧合。
+在增广数据中每个人在每一层都出现一次、生存时间相同，所以任一时刻 $t$ 在任一层的风险集，都是“到 $t$ 时还活着的所有人”。无交互作用模型三层共用同一组 $\beta$，于是三层偏似然的乘积就是：在每一个死亡时刻（不论死因），死者的 $\exp(\boldsymbol\beta'\mathbf X)$ 除以全体存活者之和——这正是\textbf{全死因}死亡的 Cox 偏似然，而最坏情形 (1) 恰好就是全死因模型。
+所以“无交互作用 SC LM 模型”的含义是：假定治疗等变量对三种死因的作用完全相同，于是只需看“是否死亡”而不必管死因。对 Byar 数据，LR 检验强烈拒绝了这一点。
+\end{notebox}
+
+\paragraph{结合临床考虑。}对 Byar 数据集，考虑到竞争风险中有两种是癌症死亡和 CVD 死亡，拒绝无交互作用 SC 模型的决定是合理的。因为癌症和 CVD 是临床上很不相同的疾病，可以预期任何预测变量——特别是 Rx——对失效时间的效应在这些不同疾病之间不同：$\HR_{Ca}(\mathrm{Rx}=1\text{ vs }0)\ne\HR_{CVD}(\mathrm{Rx}=1\text{ vs }0)$。
+
+然而，假设另一项研究的竞争风险是，比如说，乳腺癌的两个分期。那么比较两种治疗方案的效应对每个分期相同是有道理的，即 $\HR_{stg1}(\mathrm{Rx}=0\text{ vs }1)=\HR_{stg2}(\mathrm{Rx}=0\text{ vs }1)$。也就是说，无交互作用的 SC LM 模型是否（在临床上）合理，取决于各竞争风险之间（临床上的）相似程度。
+
+\paragraph{不分层的 LM 模型（LMU）。}再回到 Byar 数据的例子，LM 模型的另一个变体如下，记为 LMU。这是应用于表~\ref{tab:c9-lm-layout} 增广数据的 Cox PH 模型，但它不按竞争风险分层（即模型定义中没有下标 $g$）。我们用上标圆点（$^\bullet$）把 LMU 模型与 LM 和 LMalt 模型区分开来：
+\begin{align}
+h^\bullet(t,\mathbf X)=h_0^\bullet(t)\exp\bigl[&\gamma_1\mathrm{CVD}+\gamma_2\mathrm{OTH}+\beta_1^\bullet\mathrm{Rx}+\beta_2^\bullet\mathrm{Age}+\cdots+\beta_8^\bullet\mathrm{SG}\nonumber\\
+&+\delta_{21}^\bullet D_2\mathrm{Rx}+\delta_{22}^\bullet D_2\mathrm{Age}+\cdots+\delta_{28}^\bullet D_2\mathrm{SG}\nonumber\\
+&+\delta_{31}^\bullet D_3\mathrm{Rx}+\delta_{32}^\bullet D_3\mathrm{Age}+\cdots+\delta_{38}^\bullet D_3\mathrm{SG}\bigr].
+\label{eq:c9-lmu}
+\end{align}
+LMU 模型把两个事件类型哑变量 CVD 和 OTH 放入模型中，而不是按这些变量分层（LM 模型中 CVD 和 OTH 不在模型中）。与 LM 模型一样，LMU 模型的拟合也基于表~\ref{tab:c9-lm-layout} 给出的增广数据集。
+
+因为 LMU 模型是不分层的 Cox PH 模型，我们需要用第 4 章的方法评价 CVD 和 OTH 变量（以及其他变量）是否满足 PH 假定。如果发现 PH 假定不满足，就应改用（分层 Cox）LM 模型。
+
+如果 PH 假定满足，LMU 模型中各预测变量效应的风险比就可以用第 3 章介绍的 Cox PH 模型的标准指数公式来确定。
+特别地，要得到 Rx 对癌症生存的效应的风险比，我们在模型中令 $\mathrm{CVD}=\mathrm{OTH}=0$，然后对模型中 Rx 变量的系数取指数，如下所示。当所关心的事件类型是 CVD 死亡和其他死亡时，也可得到 Rx 效应的类似 HR 表达式（在同一事件类型内比较时，$\gamma_1$ 和 $\gamma_2$ 被约掉）：
+\begin{align*}
+\text{癌症生存（CVD}=\text{OTH}=0\text{）：}\quad&\HR_{Ca}(\mathrm{Rx}=1\text{ vs }\mathrm{Rx}=0)=\exp[\beta_1^\bullet];\\
+\text{CVD 生存（CVD}=1,\ \text{OTH}=0\text{）：}\quad&\HR_{CVD}(\mathrm{Rx}=1\text{ vs }\mathrm{Rx}=0)=\exp[\beta_1^\bullet+\delta_{21}^\bullet];\\
+\text{其他生存（CVD}=0,\ \text{OTH}=1\text{）：}\quad&\HR_{OTH}(\mathrm{Rx}=1\text{ vs }\mathrm{Rx}=0)=\exp[\beta_1^\bullet+\delta_{31}^\bullet].
+\end{align*}
+
+此处我们略去对 Byar 数据集拟合 LMU 模型的结果的进一步描述。这里的要点是：与用方法 1 对每种所关心的事件类型分别拟合风险模型相比，使用增广数据的单个 LM 类模型能为分析提供更大的灵活性。
+\begin{keybox}[要点]
+使用单个 LM 类模型，比方法 1 为分析提供了更大的灵活性。
+\end{keybox}
+
+% ------------------------------------------------------------------
+\subsection{小结}
+\label{sec:c9-summary}
+本章考虑了这样的生存数据：每个研究对象在随访期内只能经历几种不同类型事件中的一种。这些不同的事件称为竞争风险。
+
+我们介绍了如何用 Cox PH 模型对竞争风险生存数据建模。分析竞争风险数据的典型方法，是对每种事件类型分别进行生存分析，而把其他（竞争）事件类型当作删失类别：
+\begin{itemize}
+  \item Cox PH 模型；
+  \item 每种事件类型一个单独的模型；
+  \item 其他（竞争）事件类型当作删失。
+\end{itemize}
+
+上述方法有两个主要缺点。
+\begin{enumerate}
+  \item 一个问题是要求竞争风险独立，即被删失者与风险集中未被删失者有相同的风险。如果因竞争风险而被删失的研究对象，与在同一时刻没有因所关心的特定原因事件而被删失的研究对象，失效风险不同，这个假定就不满足。
+  \item 第二个缺点是：有竞争风险时，对每种事件类型分别拟合 Cox 模型所得到的估计乘积极限（例如 KM）生存曲线，其解释是有疑问的。
+\end{enumerate}
+
+关于独立性假定，我们介绍了几种应对这一问题的替代策略，但没有哪一种策略总是最好的。
+
+一种流行的策略是敏感性分析，它通过考虑独立性假定的最坏情形违背来估计参数。例如，因竞争风险而被删失的研究对象，在分析中可以被当作全部无事件，或全部发生了所关心的事件。
+\begin{itemize}
+  \item 全部无事件；全部发生所关心的事件；
+  \item 独立性假定不容易验证；
+  \item 典型的分析假定独立性假定满足。
+\end{itemize}
+遗憾的是，独立性假定不容易验证。因此，典型的竞争风险分析假定独立性假定满足，即使实际并非如此。
+
+为了避免 KM 生存曲线的解释有疑问，替代 KM 的主要方法是累积发生率曲线（CIC），它估计事件的边际概率。无论竞争风险是否独立，边际概率对评价治疗效用都是有意义的。
+\begin{keybox}[CIC：KM 的替代]
+\begin{itemize}
+  \item 由特定原因风险函数推导；
+  \item 估计存在竞争风险时的边际概率；
+  \item 不需要独立性假定；
+  \item 可用于在成本效益分析中评价治疗效用。
+\end{itemize}
+\end{keybox}
+
+计算 CIC 的公式为
+\[
+\mathrm{CIC}(t_f)=\sum_{f'=1}^{f}\hat I_c(t_{f'})=\sum_{f'=1}^{f}\hat S(t_{f'-1})\,\hat h_c(t_{f'}),
+\]
+其中 $\hat h_c(t_f)$ 是所关心的事件类型（$c$）在有序失效时间 $t_f$ 的估计风险；$\hat S(t_{f-1})$ 表示活过前一时间（$t_{f-1}$）的总生存概率，“总生存”表示研究对象活过了所有竞争事件。
+
+如公式所示，CIC 不用乘积极限公式估计。它的计算也没有包含在主流商业标准统计软件中（例如 SAS、STATA、SPSS、R）。
+
+如果在计算 CIC 的中间步骤中用比例风险模型得到各个竞争风险的风险比估计值，仍然需要竞争风险独立的假定。
+
+Fine 和 Gray（1999）最近的工作给出了在比例风险假定下用协变量对 CIC 建模的方法。已有这种方法的软件（Gebski, 1997；Tai et al., 2001），但不在标准商业软件中。Fine 和 Gray 的模型类似于 Cox PH 模型。
+
+CIC 的一种替代是条件概率曲线（CPC）。对风险类型 $c$，$\mathrm{CPC}_c$ 是在个体到时刻 $t$ 为止没有经历任何其他竞争风险的条件下，到时刻 $t$ 为止经历事件 $c$ 的概率：$\mathrm{CPC}_c=\Pr(T_c\le t\mid T\ge t)$，其中 $T_c$＝事件 $c$ 发生的时间，$T$＝任何竞争风险事件发生的时间。
+CPC 可以通过公式 $\mathrm{CPC}_c=\mathrm{CIC}_c/(1-\mathrm{CIC}_{c'})$ 由 CIC 计算，其中 $\mathrm{CIC}_{c'}$ 是风险 $c$ 以外的风险（即所有其他风险合在一起）的累积发生率。
+Pepe--Mori 提出了比较两条 CPC 曲线的检验；Lunn（1998）把这个检验推广到 $g$ 组，并允许分层。
+
+我们还介绍了另一种分析竞争风险数据的方法，称为 Lunn--McNeil（LM）方法。LM 方法只需拟合一个模型，而不必对每种事件类型分别拟合模型（方法 1）。这种方法与使用方法 1 等价。LM 模型还便于进行统计推断，以确定初始 LM 模型的某个更简单的版本是否更合适。
+
+要实施 LM 方法，必须对数据格式进行增广。如果有 $C$ 种竞争风险，就必须把原始数据复制 $C$ 次，每种失效类型一行。
+
+要用增广数据通过 LM 方法得到与分别建模（方法 1）完全相同的结果，需要交互作用版本的分层 Cox（SC）PH 模型（式~\eqref{eq:c9-lm}）。
+
+LM 模型可以用来分别对每种竞争风险得到 HR 的 Wald 检验统计量和 95\% 置信区间。这些统计量需要求出估计回归系数之和（例如 $\hat\beta_1+\hat\delta_{g1}$）的标准误。这类计算需要标准计算机软件（例如 SAS、STATA、SPSS 和 R）中提供的专门语法。
+
+不过，LM 模型还有另一种写法，可以避免使用专门语法。这种另外的写法称为 LMalt 模型，它的输出与分别建模（方法 1）方法分析竞争风险数据的输出完全相同。
+两个公式的主要区别在于：LMalt 模型指数项的第一行包含乘积项 $D_1X_1,D_1X_2,\ldots,D_1X_p$，系数记为 $\delta'_{11},\ldots,\delta'_{1p}$；而 LM 模型的第一行包含不带乘积项的预测变量 $X_1,X_2,\ldots,X_p$，系数记为 $\beta_1,\ldots,\beta_p$。
+
+使用 LMalt 模型，Wald 检验统计量 $\mathrm{Wald}_g=[\hat\delta'_{g1}/\mathrm{SE}_{\hat\delta'_{g1}}]^2$ 和置信区间所用的标准误，直接取自 LMalt 模型输出的标准误一栏。
+因此，LMalt 模型使用户能够用计算机输出中直接提供的信息进行统计推断，而 LM 模型需要额外的计算机代码来完成较复杂的计算。
+
+使用 LM 或 LMalt 方法而不是分别拟合模型（方法 1）的一个优点，是便于进行统计推断，考虑交互作用 SC LM 模型的更简单版本。
+例如，一个要考虑的推断问题是：无交互作用 SC LM 模型是否比交互作用 SC 模型更合适。另一个问题是：不分层的 LM 模型是否比分层的 LM 模型更合适。用单个（即 LM）模型而不是分别拟合模型（方法 1），可以方便地回答这些问题。
+
+总之，本章表明：只要可以假定竞争风险独立，竞争风险数据就可以用标准计算机软件来分析。

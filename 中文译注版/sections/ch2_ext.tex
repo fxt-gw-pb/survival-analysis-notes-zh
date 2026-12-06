@@ -1,0 +1,381 @@
+% 第 2 章延伸：取材自 Collett (2003) 第 2 章。数字由 code/collett_ch2.py 计算（与 R survival 核对）。
+\clearpage
+\extsection{寿命表估计}
+\label{sec:x2-lifetable}
+本章的 KM 估计用到每个人的确切失效时间。实际工作中常常只有\textbf{分组数据}：只知道每个时间区间里死了多少人、删失了多少人，
+例如人口寿命表、按年随访的队列，或者只在固定复诊时间点记录结局的研究。这时使用\term{寿命表估计}{life-table estimate}，
+也称\term{精算估计}{actuarial estimate}。
+
+把随访期分成 $m$ 个区间，第 $j$ 个区间为 $[t'_j,\,t'_{j+1})$。记 $n_j$ 为区间开始时处于风险的人数，$d_j$ 为区间内的死亡数，$c_j$ 为区间内的删失数。
+删失者只在区间的一部分时间里处于风险，于是作\term{精算假定}{actuarial assumption}：删失在区间内均匀发生，平均每个删失者在风险中待了半个区间。
+区间内的平均风险人数因此取为
+\begin{equation}
+n'_j=n_j-\frac{c_j}{2},
+\label{eq:x2-nprime}
+\end{equation}
+区间内的死亡概率估计为 $d_j/n'_j$，存活过整个第 $j$ 个区间的概率估计为 $(n'_j-d_j)/n'_j$。存活过前 $k$ 个区间的概率是各区间存活概率之积：
+\begin{equation}
+S^*(t'_{k+1})=\prod_{j=1}^{k}\frac{n'_j-d_j}{n'_j}.
+\label{eq:x2-lifetable}
+\end{equation}
+
+表~\ref{tab:x2-lifetable} 把缓解数据治疗组的 21 名患者按 5 周一段分组，逐列给出计算过程。
+
+\begin{table}[htbp]
+\centering
+\caption{缓解数据治疗组的寿命表估计（5 周一段）}
+\label{tab:x2-lifetable}
+\small
+\begin{tabular}{@{}l c c c S[table-format=2.1] S[table-format=1.4] S[table-format=1.4] S[table-format=1.4]@{}}
+\toprule
+区间（周） & $n_j$ & $d_j$ & $c_j$ & {$n'_j$} & {$(n'_j-d_j)/n'_j$} & {$S^*$（区间末）} & {$h^*_j$（每周）}\\
+\midrule
+0--  & 21 & 0 & 0 & 21.0 & 1.0000 & 1.0000 & 0.0000\\
+5--  & 21 & 4 & 2 & 20.0 & 0.8000 & 0.8000 & 0.0444\\
+10-- & 15 & 2 & 2 & 14.0 & 0.8571 & 0.6857 & 0.0308\\
+15-- & 11 & 1 & 2 & 10.0 & 0.9000 & 0.6171 & 0.0211\\
+20-- & 8  & 2 & 1 & 7.5  & 0.7333 & 0.4526 & 0.0615\\
+25-- & 5  & 0 & 1 & 4.5  & 1.0000 & 0.4526 & 0.0000\\
+30-- & 4  & 0 & 4 & 2.0  & 1.0000 & 0.4526 & 0.0000\\
+\bottomrule
+\end{tabular}
+\TableNote{例如第 2 个区间（5–10 周）：开始时 21 人处于风险，区间内 4 人复发、2 人删失，$n'=21-2/2=20$，存活概率 $16/20=0.8$。
+末列 $h^*_j$ 为式~\eqref{eq:x2-lt-hazard} 的寿命表风险估计。}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\linewidth]{figures/x2_lifetable}
+\caption{补充图：缓解数据两组的 KM 估计（实线）与寿命表估计（虚线，圆点为各区间端点处的 $S^*$）}
+\label{fig:x2-lifetable}
+\end{figure}
+
+从图~\ref{fig:x2-lifetable} 可以看出寿命表估计的几个特点：
+\begin{itemize}
+  \item 它只在区间端点上给出估计，相当于把 KM 曲线“按区间取样”。区间分得越细，结果越接近 KM。事实上，KM 估计正是寿命表估计在区间数趋于无穷、
+        区间宽度趋于零时的极限，这也是“乘积极限估计”这个名字的来历。
+  \item 结果依赖于区间的划分，就像直方图的形状依赖于组距一样。
+  \item 确切时间已知时仍可以使用寿命表估计，但分组会损失信息，样本量小（例如不足 30 人）时损失尤其明显。所以有确切时间时首选 KM。
+\end{itemize}
+
+寿命表估计的标准误与 Greenwood 公式同形，只是把 $n_j$ 换成 $n'_j$：
+\[
+\operatorname{se}\{S^*(t)\}\approx S^*(t)\Bigl\{\sum_{j=1}^{k}\frac{d_j}{n'_j(n'_j-d_j)}\Bigr\}^{1/2}.
+\]
+
+\paragraph{寿命表的风险估计。}同样的分组数据还可以估计每个区间的平均风险。若区间内的风险率恒定，死亡者平均在区间内存活了半个区间，
+则区间内累计的“人时”约为 $(n'_j-d_j/2)\tau_j$，其中 $\tau_j$ 是区间长度。于是
+\begin{equation}
+h^*_j=\frac{d_j}{(n'_j-d_j/2)\,\tau_j}.
+\label{eq:x2-lt-hazard}
+\end{equation}
+例如治疗组 5--10 周：$h^*=4/[(20-2)\times5]=0.0444$，即每人每周约 0.044 次复发。
+
+\begin{extbox}[延伸理解：寿命表风险就是流行病学的“发病密度”]
+式~\eqref{eq:x2-lt-hazard} 的分子是事件数，分母是观察到的人时，这正是流行病学中\textbf{发病密度}（incidence density，发病率）的定义：
+事件数／人时。所以，熟悉“每千人年发病率”的读者，其实已经在用风险函数的一种估计了。差别只在于：寿命表把随访期切成若干段，
+给出\textbf{随时间变化}的发病密度；而一个总的“每千人年”相当于假定整个随访期内风险恒定（第 7 章的指数模型）。
+\end{extbox}
+
+% ------------------------------------------------------------------
+\extsection{Nelson--Aalen 估计与累积风险函数}
+\label{sec:x2-na}
+第 1 章介绍过累积风险 $H(t)=\int_0^t h(u)\dd u$，以及 $S(t)=\exp\{-H(t)\}$。估计 $H(t)$ 最直接的办法是：在每个失效时间 $t_{(j)}$，
+把“失效人数／风险集人数”这一条件失效概率累加起来，
+\begin{equation}
+\tilde H(t)=\sum_{j:\,t_{(j)}\le t}\frac{d_j}{n_j},
+\qquad
+\tilde S(t)=\exp\{-\tilde H(t)\}=\prod_{j:\,t_{(j)}\le t}\exp(-d_j/n_j).
+\label{eq:x2-na}
+\end{equation}
+$\tilde H(t)$ 称为累积风险的 \term{Nelson--Aalen 估计}{Nelson--Aalen estimate}，$\tilde S(t)$ 是相应的生存函数估计（也称 Altshuler 估计）。
+
+KM 估计用的是乘积 $\prod(1-d_j/n_j)$，Nelson--Aalen 用的是 $\prod\exp(-d_j/n_j)$。由于 $x$ 很小时 $e^{-x}\approx1-x$，只要 $d_j/n_j$ 小（风险集还很大时总是如此），
+两者就几乎相同；又因为 $e^{-x}\ge1-x$ 对所有 $x$ 成立，所以 $\tilde S(t)$ 总是\textbf{不小于} KM 估计。表~\ref{tab:x2-na} 用安慰剂组做了对照。
+
+\begin{table}[htbp]
+\centering
+\caption{缓解数据安慰剂组：Nelson--Aalen 估计与 KM 估计的对照}
+\label{tab:x2-na}
+\small
+\begin{tabular}{@{}c c c S[table-format=1.4] S[table-format=1.4] S[table-format=1.4] S[table-format=1.4] S[table-format=1.4]@{}}
+\toprule
+$t_{(j)}$ & $n_j$ & $d_j$ & {$d_j/n_j$} & {$\tilde H(t)$} & {$\tilde S(t)$} & {$\Shat_{\mathrm{KM}}(t)$} & {$-\ln\Shat_{\mathrm{KM}}(t)$}\\
+\midrule
+1  & 21 & 2 & 0.0952 & 0.0952 & 0.9092 & 0.9048 & 0.1001\\
+2  & 19 & 2 & 0.1053 & 0.2005 & 0.8183 & 0.8095 & 0.2113\\
+3  & 17 & 1 & 0.0588 & 0.2593 & 0.7716 & 0.7619 & 0.2719\\
+4  & 16 & 2 & 0.1250 & 0.3843 & 0.6809 & 0.6667 & 0.4055\\
+5  & 14 & 2 & 0.1429 & 0.5272 & 0.5903 & 0.5714 & 0.5596\\
+8  & 12 & 4 & 0.3333 & 0.8605 & 0.4229 & 0.3810 & 0.9651\\
+11 & 8  & 2 & 0.2500 & 1.1105 & 0.3294 & 0.2857 & 1.2528\\
+12 & 6  & 2 & 0.3333 & 1.4438 & 0.2360 & 0.1905 & 1.6582\\
+15 & 4  & 1 & 0.2500 & 1.6938 & 0.1838 & 0.1429 & 1.9459\\
+17 & 3  & 1 & 0.3333 & 2.0272 & 0.1317 & 0.0952 & 2.3514\\
+22 & 2  & 1 & 0.5000 & 2.5272 & 0.0799 & 0.0476 & 3.0445\\
+23 & 1  & 1 & 1.0000 & 3.5272 & 0.0294 & 0.0000 & {—}\\
+\bottomrule
+\end{tabular}
+\TableNote{$\tilde H$ 与 R 中 \texttt{survfit()} 返回的 \texttt{cumhaz} 完全一致。最后一行 KM 降到 0，$-\ln\Shat$ 无定义，而 Nelson--Aalen 估计仍有限。}
+\end{table}
+
+前几周两种估计的差别不到 0.02；随着风险集变小，$d_j/n_j$ 变大，差别逐渐拉开。在最后一个失效时间，KM 估计降到 0，而 $\tilde S=0.029$。
+小样本时 Nelson--Aalen 估计的表现略好，但多数情况下两者给出的结论相同，差别远小于各自的置信区间宽度。
+
+\paragraph{累积风险图有什么用？}$H(t)$ 的斜率就是风险 $h(t)$。因此把 $\tilde H(t)$ 对 $t$ 作图，可以直接读出风险的形状：
+\begin{itemize}
+  \item 近似一条过原点的直线：风险大致恒定（第 7 章的指数模型）；
+  \item 向上弯（越来越陡）：风险随时间增加；向下弯（越来越平）：风险随时间下降。
+\end{itemize}
+这比直接估计 $h(t)$ 稳定得多，因为累加本身就起到了平滑作用。第 4 章的 log-log 图，本质上就是把 $\ln\tilde H(t)$（或 $\ln[-\ln\Shat(t)]$）对时间作图。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/x2_nelson_aalen}
+\caption{补充图：缓解数据两组的 Nelson--Aalen 累积风险估计}
+\label{fig:x2-na}
+\end{figure}
+
+图~\ref{fig:x2-na} 中，治疗组的曲线大致是一条斜率较小的直线，提示这一组复发风险在随访期内变化不大；
+安慰剂组的曲线始终更陡，后段的跳跃变大主要是风险集只剩几个人造成的，不宜过度解读。
+
+% ------------------------------------------------------------------
+\extsection{风险函数的估计与平滑}
+\label{sec:x2-hazard}
+对未分组的数据，最自然的风险估计是：在第 $j$ 个失效时间，用失效人数除以风险集人数，再除以到下一个失效时间的间隔 $\tau_j=t_{(j+1)}-t_{(j)}$，
+\begin{equation}
+\hat h(t)=\frac{d_j}{n_j\tau_j},\qquad t_{(j)}\le t<t_{(j+1)}.
+\label{eq:x2-km-hazard}
+\end{equation}
+这称为 \term{KM 型风险估计}{Kaplan--Meier type estimate}，因为由它推出的生存函数正是 KM 估计。不过它通常非常不规则：
+失效时间挨得很近时 $\tau_j$ 很小，$\hat h$ 会出现很高的尖峰。实际使用时需要\textbf{平滑}。一种常用的方法是\term{核平滑}{kernel smoothing}：
+\begin{equation}
+\tilde h(t)=\frac1b\sum_{j=1}^{r}K\!\left(\frac{t-t_{(j)}}{b}\right)\frac{d_j}{n_j},\qquad K(u)=0.75\,(1-u^2),\ |u|<1,
+\label{eq:x2-kernel}
+\end{equation}
+即把 $t$ 附近、距离不超过 $b$ 的各失效时间上的 $d_j/n_j$ 加权平均，离 $t$ 越近权重越大。$b$ 称为\term{带宽}{bandwidth}：
+$b$ 越大，曲线越平滑，但也越可能抹掉真实的变化。为避免边界上的偏差，估计只在 $b\le t\le t_{(r)}-b$ 范围内使用。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/x2_kernel_hazard}
+\caption{补充图：vets 数据全部 137 名患者的累积风险与不同带宽下的核平滑风险估计}
+\label{fig:x2-kernel}
+\end{figure}
+
+图~\ref{fig:x2-kernel}(b) 展示了带宽的作用。$b=20$ 天时曲线大起大落，400 天附近的高峰只是由几个死亡、而风险集已经很小造成的；
+$b=100$ 天时曲线平稳：风险从每天约 0.008 缓慢降到约 0.005，此后大致持平。图 (a) 中的累积风险前段几乎是直线，与此一致。
+平滑风险估计适合用来\textbf{描述}风险的大致形状，为下一步选择模型（例如是否可以假定风险恒定）提供线索；
+正式的推断仍然要靠后面几章基于模型的方法。
+
+% ------------------------------------------------------------------
+\extsection{百分位数与中位数的另一种置信区间}
+\label{sec:x2-percentile}
+生存时间通常右偏，所以用中位数而不是均数来概括其位置。KM 估计是阶梯函数，一般没有恰好使 $\Shat(t)=0.5$ 的时间，所以定义
+\[
+\hat t(50)=\min\{t_{(j)}:\ \Shat(t_{(j)})<0.5\};
+\]
+若 $\Shat(t)$ 在某一段上恰好等于 0.5，则取这一段的中点。一般地，第 $p$ 百分位数 $t(p)$ 满足 $S\{t(p)\}=1-p/100$，其估计为
+$\hat t(p)=\min\{t_{(j)}:\ \Shat(t_{(j)})<1-p/100\}$。第 25 和第 75 百分位数也称为第一、第三四分位数；如需描述离散程度，可用\term{半四分位间距}{semi-interquartile range, SIQR}
+$\{\hat t(75)-\hat t(25)\}/2$。
+
+以安慰剂组为例：$\Shat$ 第一次低于 0.75、0.5、0.25 的失效时间分别是 4、8、12 周，所以 $\hat t(25)=4$，$\hat t(50)=8$，$\hat t(75)=12$，SIQR $=(12-4)/2=4$ 周。
+治疗组的 $\Shat$ 到第 23 周才降到 0.448，所以中位数为 23 周，第 75 百分位数无法估计（曲线始终没有低于 0.25）。
+中位数无法估计时，可以改报其他百分位数，或者报告若干固定时间点的生存概率（如 1 年、5 年生存率）。
+
+\paragraph{用 delta 方法求中位数的标准误。}本章正文介绍了 Brookmeyer--Crowley 方法。另一种更直接的办法是对 $S\{t(p)\}$ 用 delta 方法：
+因为 $\mathrm{d}S\{t(p)\}/\mathrm{d}t(p)=-f\{t(p)\}$（$f$ 为密度函数），
+\begin{equation}
+\operatorname{se}\{\hat t(p)\}=\frac{\operatorname{se}[\Shat\{\hat t(p)\}]}{\hat f\{\hat t(p)\}},
+\qquad
+\hat f\{\hat t(50)\}=\frac{\Shat(\hat u)-\Shat(\hat l)}{\hat l-\hat u},
+\label{eq:x2-median-se}
+\end{equation}
+其中分子用 Greenwood 公式；$\hat u$ 是使 $\Shat>0.55$ 的最大失效时间，$\hat l$ 是使 $\Shat\le0.45$ 的最小失效时间，也就是用中位数两侧的平均斜率来估计密度。
+
+\begin{resultbox}[算例：安慰剂组中位数的 95\% 置信区间]
+$\hat u=5$（$\Shat=0.5714$），$\hat l=8$（$\Shat=0.3810$），于是 $\hat f=(0.5714-0.3810)/(8-5)=0.0635$。
+第 8 周的 Greenwood 标准误为 $0.1060$，所以 $\operatorname{se}\{\hat t(50)\}=0.1060/0.0635=1.67$ 周，95\% 置信区间为
+\[
+8\pm1.96\times1.67=(4.7,\ 11.3)\ \text{周}.
+\]
+与正文的 (4, 8)、(4, 11)、(4, 12) 相比，这个区间是\textbf{对称}的，而且两端不必是观察到的失效时间。它只是近似区间；
+Brookmeyer--Crowley 等方法的覆盖概率更好，只是手算麻烦，现在的软件都会自动给出。
+\end{resultbox}
+
+% ------------------------------------------------------------------
+\extsection{KM 置信区间的变换}
+\label{sec:x2-loglog}
+正文的式~\eqref{eq:c2-ci} 是对称的线性区间，$\Shat$ 接近 0 或 1 时会越出 $[0,1]$。常用的补救是先把 $\Shat(t)$ 变换到整个实数轴上，在变换后的尺度上构造区间，再变换回来。
+最常用的是 \term{log-log 变换}{complementary log-log transformation} $\ln\{-\ln\Shat(t)\}$，它正是累积风险的对数。由 delta 方法，
+\[
+\Var\bigl[\ln\{-\ln\Shat(t)\}\bigr]\approx\frac{1}{\{\ln\Shat(t)\}^2}\sum_{j:\,t_{(j)}\le t}\frac{d_j}{n_j(n_j-d_j)},
+\]
+于是 $100(1-\alpha)\%$ 置信限为
+\begin{equation}
+\Shat(t)^{\exp\{\pm z_{\alpha/2}\,\operatorname{se}[\ln\{-\ln\Shat(t)\}]\}}.
+\label{eq:x2-loglog-ci}
+\end{equation}
+指数取“$+$”号时得到下限（因为 $0<\Shat<1$，指数越大，幂越小）。这样得到的区间永远落在 $(0,1)$ 内，而且不对称。
+
+\begin{table}[htbp]
+\centering
+\caption{治疗组 KM 估计的两种 95\% 置信区间}
+\label{tab:x2-loglog}
+\small
+\begin{tabular}{@{}c S[table-format=1.4] S[table-format=1.4] c c@{}}
+\toprule
+$t_{(j)}$ & {$\Shat(t)$} & {$\sum d_j/[n_j(n_j-d_j)]$} & 线性区间（正文式~\eqref{eq:c2-ci}） & log-log 区间（式~\eqref{eq:x2-loglog-ci}）\\
+\midrule
+6  & 0.8571 & 0.0079 & (0.708, 1.000) & (0.620, 0.952)\\
+7  & 0.8067 & 0.0116 & (0.636, 0.977) & (0.563, 0.923)\\
+10 & 0.7529 & 0.0164 & (0.564, 0.942) & (0.503, 0.889)\\
+13 & 0.6902 & 0.0240 & (0.481, 0.900) & (0.432, 0.849)\\
+16 & 0.6275 & 0.0330 & (0.404, 0.851) & (0.368, 0.805)\\
+22 & 0.5378 & 0.0569 & (0.286, 0.789) & (0.268, 0.747)\\
+23 & 0.4482 & 0.0902 & (0.184, 0.712) & (0.188, 0.680)\\
+\bottomrule
+\end{tabular}
+\TableNote{log-log 区间与 R 的 \texttt{survfit(..., conf.type="log-log")} 一致，也是 Stata 与 SAS 的默认算法。}
+\end{table}
+
+在 $\Shat$ 接近 1 的早期，两种区间差别最大：线性区间的上限被截断在 1，log-log 区间则自然地向下偏。
+另外，Greenwood 公式在分布的两端（$\Shat$ 接近 0 或 1）可能低估方差。Peto 等（1977）提出过一个更保守的标准误
+$\operatorname{se}\{\Shat(t)\}=\Shat(t)\sqrt{\{1-\Shat(t)\}/n_k}$，$n_k$ 为当前风险集人数；但它往往偏大，一般仍推荐 Greenwood 公式。
+
+还要注意，这些都是\textbf{逐点}置信区间：只对某一个固定时间 $t$ 成立。要使整条生存曲线以 95\% 的概率落在一个带子里，需要专门的\term{置信带}{confidence band}
+（如 Hall--Wellner 带），它比逐点区间连成的带子更宽。
+
+% ------------------------------------------------------------------
+\extsection{从 2×2 表看 log-rank 检验}
+\label{sec:x2-mh}
+log-rank 检验还可以这样理解：在每一个失效时间 $t_{(j)}$，把当时的风险集排成一张 2×2 表。
+
+\begin{center}
+\small
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+组别 & 在 $t_{(j)}$ 死亡 & 存活过 $t_{(j)}$ & 在 $t_{(j)}$ 前处于风险\\
+\midrule
+第 1 组 & $d_{1j}$ & $n_{1j}-d_{1j}$ & $n_{1j}$\\
+第 2 组 & $d_{2j}$ & $n_{2j}-d_{2j}$ & $n_{2j}$\\
+合计 & $d_j$ & $n_j-d_j$ & $n_j$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+若两组生存无差别，并把边际合计看作固定，表中四格完全由 $d_{1j}$ 决定，$d_{1j}$ 服从\term{超几何分布}{hypergeometric distribution}，其均值与方差为
+\[
+e_{1j}=\frac{n_{1j}d_j}{n_j},\qquad
+v_{1j}=\frac{n_{1j}n_{2j}d_j(n_j-d_j)}{n_j^2(n_j-1)}.
+\]
+把各失效时间上的“观察数减期望数”加起来，得到 $U_L=\sum_j(d_{1j}-e_{1j})=O_1-E_1$，其方差 $V_L=\sum_j v_{1j}$，检验统计量
+\[
+W_L=\frac{U_L^2}{V_L}\ \dot\sim\ \chi^2_1.
+\]
+这正是正文表~\ref{tab:c2-expanded} 中“方差分量”一列的来历。
+
+\begin{extbox}[延伸理解：log-rank 检验就是一种 Mantel--Haenszel 检验]
+流行病学中的 Mantel--Haenszel 方法，是把按混杂因素分层得到的多张 2×2 表合并起来检验暴露与结局的关联。
+log-rank 检验用的是同一个办法，只不过“层”换成了\textbf{各个失效时间}：每个失效时间的风险集是一层，各层的 $O-E$ 与超几何方差相加。
+这也解释了 log-rank 检验为什么常被称为 Mantel--Cox 检验或 Peto--Mantel--Haenszel 检验。
+\end{extbox}
+
+\paragraph{log-rank 还是 Wilcoxon？}Wilcoxon 检验把每个 $d_{1j}-e_{1j}$ 乘以风险集人数 $n_j$ 再相加，因此更看重早期（风险集大）的差别。
+log-rank 检验在“比例风险”这种备择下最有效。若两组风险成比例，$h_1(t)=\psi h_2(t)$，两边积分后取负指数，得到
+\[
+S_1(t)=\{S_2(t)\}^{\psi}.
+\]
+由于 $0<S_2(t)<1$，$\psi<1$ 时 $S_1(t)$ 处处大于 $S_2(t)$，$\psi>1$ 时处处小于 $S_2(t)$：\textbf{比例风险下两条真实生存曲线不会交叉}。
+这是比例风险的必要条件（不是充分条件）。所以实用的规则是：除非 KM 曲线明显交叉，或者已有资料提示风险不成比例，比较两组生存时默认使用 log-rank 检验。
+注意样本 KM 曲线即使在真实风险成比例时也可能因随机波动而在尾部交叉，判断时要看交叉是否发生在仍有较多人处于风险的时段。
+
+% ------------------------------------------------------------------
+\extsection{分层 log-rank 检验的计算}
+\label{sec:x2-strat}
+正文用 Stata 输出介绍了按 LWBC3 分层的 log-rank 检验。它的计算很简单：在第 $k$ 层内分别算出 $U_{Lk}$ 与 $V_{Lk}$，然后
+\begin{equation}
+W_S=\frac{\bigl(\sum_k U_{Lk}\bigr)^2}{\sum_k V_{Lk}}\ \dot\sim\ \chi^2_1.
+\label{eq:x2-strat}
+\end{equation}
+注意是先把各层的 $U$、$V$ 分别相加，再求比值，而不是把各层的卡方值相加。表~\ref{tab:x2-strat} 列出了每层的结果（$U$ 取安慰剂组的 $O-E$）。
+
+\begin{table}[htbp]
+\centering
+\caption{缓解数据按 LWBC3 分层的 log-rank 检验：各层的 $U$、$V$ 与 $W$}
+\label{tab:x2-strat}
+\small
+\begin{tabular}{@{}l c c S[table-format=1.4] S[table-format=1.4] S[table-format=1.4] S[table-format=2.3]@{}}
+\toprule
+层（LWBC3） & 人数 & $O$（安慰剂） & {$E$（安慰剂）} & {$U_{Lk}=O-E$} & {$V_{Lk}$} & {$W_{Lk}$}\\
+\midrule
+1（低） & 11 & 4  & 1.0859 & 2.9141 & 0.7742 & 10.968\\
+2（中） & 14 & 5  & 2.6431 & 2.3569 & 1.7135 & 3.242\\
+3（高） & 17 & 12 & 9.8867 & 2.1133 & 2.8876 & 1.547\\
+\midrule
+合计 & 42 & 21 & & 7.3843 & 5.3754 & \\
+\bottomrule
+\end{tabular}
+\TableNote{$W_S=7.3843^2/5.3754=10.144$，与正文 Stata 输出的 10.14 相同。不分层的 log-rank 统计量为 16.79。}
+\end{table}
+
+三层的 $U_{Lk}$ 都是正的：在每一个白细胞水平上，安慰剂组的复发都多于期望，说明治疗效应的方向在各层一致。
+分层后卡方值从 16.79 降到 10.14，说明一部分表面上的治疗差别与 log WBC 的分布有关；如果分层前后结果相近，就说明这个分层变量对比较没有多大影响，
+不分层也可以。分层检验能处理的调整变量很有限（每层人数会迅速变少），更灵活的做法是第 3 章起介绍的回归模型，与之直接对应的是第 5 章的分层 Cox 模型。
+
+% ------------------------------------------------------------------
+\extsection{有序分组的 log-rank 趋势检验}
+\label{sec:x2-trend}
+当三个或更多的组有自然顺序（剂量、分期、年龄组、表现状态等级）时，普通 log-rank 检验没有用到这个顺序，自由度为 $g-1$。
+如果风险确实随组别单调变化，用一个自由度专门检验“趋势”往往更灵敏。给第 $k$ 组赋一个得分 $w_k$（常取等距的 $-1,0,1$ 或 $1,2,3$），令
+\begin{equation}
+U_T=\sum_{k=1}^{g}w_k(d_{k\cdot}-e_{k\cdot}),\qquad
+V_T=\sum_{k=1}^{g}(w_k-\bar w)^2e_{k\cdot},\qquad
+\bar w=\frac{\sum_k w_ke_{k\cdot}}{\sum_k e_{k\cdot}},
+\label{eq:x2-trend}
+\end{equation}
+其中 $d_{k\cdot}$、$e_{k\cdot}$ 是第 $k$ 组的观察与期望死亡总数。在“无趋势”的原假设下，$W_T=U_T^2/V_T\ \dot\sim\ \chi^2_1$。
+
+\begin{resultbox}[算例：vets 数据三个表现状态组的趋势检验]
+正文中三组（0--59、60--74、75--100）的观察数为 $(50,47,31)$，期望数为 $(26.30,\,55.17,\,46.53)$，普通 log-rank 统计量为 29.18（2 个自由度）。
+取 $w=(-1,0,1)$：
+\[
+U_T=(31-46.53)-(50-26.30)=-39.23,\qquad \bar w=\frac{46.53-26.30}{128}=0.158,
+\]
+\[
+V_T=(-1-0.158)^2\times26.30+(0-0.158)^2\times55.17+(1-0.158)^2\times46.53=69.63,
+\]
+于是 $W_T=39.23^2/69.63=22.10$，$P\approx3\times10^{-6}$。$U_T<0$ 表示表现状态越好，死亡越少于期望：存在明显的单调趋势。
+\end{resultbox}
+
+式~\eqref{eq:x2-trend} 中的 $V_T$ 是一个便于手算的近似；用完整的超几何方差矩阵 $\mathbf V$ 计算 $\mathbf w^{\top}\mathbf V\mathbf w=66.43$，统计量为 23.17，结论不变。
+趋势检验的好处在各组差别不大时更明显。Collett 书中的黑色素瘤例子里，三个年龄组的普通 log-rank 统计量为 3.74（2 个自由度，$P=0.154$），
+而趋势检验为 2.66（1 个自由度，$P=0.103$），后者更接近显著。同样的问题用模型处理时，就是把有序分组作为一个数值型协变量放进 Cox 模型（第 3 章）。
+
+% ------------------------------------------------------------------
+\extsection{怎样报告 \texorpdfstring{$P$}{P} 值}
+\label{sec:x2-pvalue}
+Collett 建议不要只写“显著／不显著”，而是报告确切的 $P$ 值，并按它的大小描述证据的强弱：
+
+\begin{center}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+$P$ 值 & 对原假设不利的证据\\
+\midrule
+$P>0.1$ & 没有证据\\
+$0.05<P\le0.1$ & 轻微的证据\\
+$0.01<P\le0.05$ & 中等强度的证据\\
+$0.001<P\le0.01$ & 强的证据\\
+$P\le0.001$ & 压倒性的证据\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+几点相关的建议：
+\begin{itemize}
+  \item 医学研究中几乎总应使用\textbf{双侧}检验。单侧检验只有在完全不关心反方向的差别时才成立，这种情形极少。
+  \item $P=0.046$ 与 $P=0.056$ 没有实质区别，不要把 0.05 当作硬性界线。软件输出的 $P=0.000$ 应写作 $P<0.001$。
+  \item 大样本中很小的、没有临床意义的差别也可能高度显著；小样本中很大的效应也可能不显著。所以比 $P$ 值更有用的是\textbf{效应大小及其置信区间}。
+        本章的非参数检验只回答“有没有差别”，不给出差别有多大，这正是第 3 章引入回归模型（风险比及其置信区间）的主要理由。
+\end{itemize}

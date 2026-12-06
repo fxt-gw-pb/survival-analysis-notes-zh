@@ -1,0 +1,129 @@
+% 附录：与原书的差异说明（正文中已直接采用更正后的写法）
+\section*{\texorpdfstring{附录\quad 与原书的差异说明}{附录 与原书的差异说明}}
+\addcontentsline{toc}{section}{\texorpdfstring{附录\quad 与原书的差异说明}{附录 与原书的差异说明}}
+
+下列各处与英文原书不同。每一处都对照原书页面，并用原书数据复算后确认；正文中已直接采用右列的写法。页码为英文原书页码。
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.09\linewidth} >{\raggedright\arraybackslash}p{0.15\linewidth} >{\raggedright\arraybackslash}p{0.32\linewidth} >{\raggedright\arraybackslash}p{0.34\linewidth}@{}}
+\toprule
+原书页码 & 本讲义位置 & 原书写法 & 本讲义采用\\
+\midrule
+\endfirsthead
+\toprule
+原书页码 & 本讲义位置 & 原书写法 & 本讲义采用\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+p.28 & 第 1 章 VII & 安慰剂组 $\bar T=8.6$ & $182/21=8.67$，正文记为 8.7（原书为截断取值）\\
+p.54 & 第 1 章练习答案 16 & $\bar h=7/33=0.22$ & $7/33=0.21$\\
+p.63 & 第 2 章 II & “2 people failed at 2 week” & 第 1 周有 2 人失效\\
+p.69 & 第 2 章表~\ref{tab:c2-expanded} & 期望数合计 19.26、10.74，$O-E=\pm10.26$ & 正文保留这些四舍五入值；表中合计给出精确值 19.25、10.75\\
+p.70 & 第 2 章 IV & Stata 输出 \texttt{chi2(2)} & 两组比较，自由度为 1：$\chi^2(1)$\\
+p.71 & 第 2 章 IV & $\widehat{\Var}(O_2-E_2)=6.2685$ & 按公式精确求和为 6.2570；两者给出的 log-rank 统计量都是 16.79\\
+p.75 & 第 2 章表~\ref{tab:c2-alt-rem} & FH($p=1,q=3$) 的 $P$ 值 0.005 & $\chi^2_1=12.26$ 对应 $P=0.0005$\\
+p.79 & 第 2 章 VII & “1 event at 10 months” & 第 10 周\\
+p.80 & 第 2 章 VIII & 左栏“Group 1 median = 8 weeks” & 应为安慰剂组（第 2 组）\\
+p.119 & 第 3 章 VI & $\Var(\hat\ell)$ 最后一项 $2(\log\mathrm{WBC})^2\Cov(\hat\beta_1,\hat\beta_3)$ & $2(\log\mathrm{WBC})\Cov(\hat\beta_1,\hat\beta_3)$；原书表中的数值本来就是按正确公式算出的\\
+p.121 & 第 3 章 VII & Rx $=1$ 的代入过程写成 $1.294(0.5)$，得 $\exp(5.35)=210.6$ & $1.294(1)+1.604(2.93)=5.99$，$\exp(5.99)=400.9$（与原书随后给出的 400.9 一致）\\
+p.134 & 第 3 章表~\ref{tab:c3-hijk} & 研究时间格式中 $m_1=0$、$m_2=2$ & $m_1=m_2=1$（H 在 $t=2$、K 在 $t=3$ 各 1 人失效）\\
+p.135 & 第 3 章 X & $q$ 列“at failure age 72” & 失效年龄 78\\
+p.141 & 第 3 章 X & 正文“The unadjusted age-scale model (Model 1)” & 模型 4（与左栏及上下文一致）\\
+p.155 & 第 3 章测验 3 & 状态变量“1 = in remission, 0 = relapse” & 1＝复发（事件），0＝删失\\
+p.671 & 第 3 章测验答案 2(b) & LR $=264.90-264.70=0.21$ & 按所列数字相减为 0.20，结论不变\\
+p.672 & 第 3 章测验答案 3(f) & 原书未给出答案 & 补充了参考答案\\
+p.172 & 第 4 章 III & log WBC 的 log-log 曲线“below 8 days”不平行 & 8 周（横轴单位为周）\\
+p.180 & 第 4 章 IV & log WBC 低组均值 1.71 & 按数据计算为 1.91（中、高组 2.64、3.83 一致）\\
+p.182 & 第 4 章 V & 两变量模型 $P(\mathrm{PH})$：Rx 0.917，log WBC 0.944 & 复算为 Rx 0.944，log WBC 0.917（两数对调）\\
+p.183 & 第 4 章 V & Sex 的 $P(\mathrm{PH})=0.038$ & 0.031（与第 5 章同一输出一致，复算亦为 0.031）\\
+p.675 & 第 4 章测验答案 10 & $\HR=\exp[\beta_1+\delta_1]$、$\exp[\beta_1]$ & 模型中诊所的系数是 $\beta_3$：$\exp[\beta_3+\delta_1]$、$\exp[\beta_3]$\\
+p.204 & 第 5 章 II & 反应变量为“days in remission” & 缓解时间以周计\\
+p.225 & 第 5 章 VII & 约去基线风险后 $L_1$ 的分母写成 $e^{\beta_2}+e^0$（且该式重复印出） & $e^{\beta_1}+e^0$\\
+p.231 & 第 5 章练习 1 & 第二个输出 Log likelihood $=-487.770$ & 复算为 $-482.770$（系数全部一致）\\
+p.235 & 第 5 章测验 1 & 剂量 $P(\mathrm{PH})=0.341$ & 第 4 章测验中同一输出为 0.347；正文统一引用第 4 章的输出，结论不变\\
+p.262 & 第 6 章 VII & 两个 Heaviside 函数写作 $g_1(t)=1$（$t>365$）、$g_2(t)=1$（$t\le365$），却随后说 $t<365$ 天时 $\HR=\exp(\hat\delta_1)$ & 按输出与解释，$g_1(t)=1$（$t<365$ 天），$g_2(t)=1$（$t\ge365$ 天）\\
+p.273 & 第 6 章 IX & 正文“changed to 150 mg (DOSE3=120 …)” & DOSE3＝150（与数据表一致）\\
+p.676 & 第 6 章测验答案 2 & “P(PH) value for the $\Gamma x$ variable” & 治疗变量 Tx\\
+p.305 & 第 7 章 VI & 正文说 $\ln[-\ln S(t)]$ 的截距为 “$p\ln(\lambda)$” & 截距为 $\ln(\lambda)$（与式~\eqref{eq:c7-wloglog} 一致）\\
+p.320 & 第 7 章 X & “$\lambda=\beta_0+\beta_1$ SMOKE” & $\lambda=\exp(\beta_0+\beta_1\mathrm{SMOKE})$\\
+p.320 & 第 7 章 X & Gary “right-censored at 8 ($t<8$)”，Carrie “left-censored at 2 ($t>2$)” & $t>8$；$t<2$\\
+p.320 & 第 7 章 X & “PROC LIFETEST” & PROC LIFEREG（拟合参数回归模型的过程）\\
+p.332 & 第 7 章 XII & “less frail individuals ($\alpha>1$)” & $\alpha<1$\\
+p.340 & 第 7 章 XII & $h_{ij}(t\mid\alpha_j)=\alpha_kh_0(t)\exp(\beta X_{jk})$ & $h_{jk}(t\mid\alpha_k)$\\
+p.346, 348 & 第 7 章详细提纲 & “$\alpha>1$ … beneficial”；失效比数比、生存比数比都写作 “HR$(\ldots)=\exp(\beta_1)$” & $\gamma>1$；失效比数比 $\mathrm{OR}=\exp(\beta_1)$，生存比数比 $=\exp(-\beta_1)$\\
+p.353, 360 & 第 7 章练习 11 & 含脆弱的 Weibull 模型对数似然 $-200.193$，AIC 416.386 & $-200.113$（与模型 2 的输出一致），AIC 416.226；结论不变\\
+p.359 & 第 7 章练习答案 10 & “$\beta_1=-\alpha_1p=-\beta_1/$gamma”；OR $=\exp(-0.054087/0.6168149)=0.92$，生存 OR $=1.09$ & $-\alpha_1/$gamma；因 $\hat\alpha_1=-0.054087$，OR $=\exp(0.054087/0.6168149)=1.09$，生存 OR $=0.92$\\
+p.679 & 第 7 章测验答案 15–16 & 代入 PRISDOSE $=100$、用 $\beta$ 系数，中位时间 403.66、200.85 天 & PRISDOSE $=1\times50=50$、用 AFT 系数 $\alpha$，中位时间约 544.9、271.1 天；比值仍为 2.01\\
+p.371, 400 & 第 8 章 IV、XIII & “About 25\% of the 86 subjects experienced four events” & 按数据计数，86 人中有 14 人（约 16\%）经历了 4 次事件\\
+p.375, 376 & 第 8 章 V & 偏似然有 22 项，$L=L_1\times\cdots\times L_{22}$，$f=1,\ldots,22$ & 表~\ref{tab:c8-riskset26} 的首行 $t_{(0)}=0$ 不是失效时间，失效时间共 21 个，故为 21 项\\
+p.376 & 第 8 章 V & $L_{15}$ 分母中 size 的系数写作 $\gamma_1$ & $\gamma_2$\\
+p.383 & 第 8 章表~\ref{tab:c8-mhp-sets}(c) & Marginal 第 1 层 $t=100$ 一行 $n_f=3$ & $n_f=1$（风险集只有 M）\\
+p.386 & 第 8 章表~\ref{tab:c8-four-se} & GT 的 SE(R) 印作 “00.208” & 0.208\\
+p.386 & 第 8 章 IX & 正文列出分层 CP 各层系数为 $-0.518,-0.459,-0.117,-0.041$ & 第 3 层为 $+0.117$（与表~\ref{tab:c8-int-sc} 一致，复算亦同）\\
+p.387 & 第 8 章 IX & 10 号第 1 层 “the stop time is 0 and the start time is 12” & 开始时间 0，结束时间 12\\
+p.389 & 第 8 章 IX & $\widehat{\HR}(\mathrm{C1})=0.716$ & $\widehat{\HR}(\mathrm{SCP})$\\
+p.390 & 第 8 章 X & “Hazard conditioned on frailty $\alpha_k$”，$\lambda_{fk}=\exp(\ldots)$ & $\alpha_i$；$\lambda_i$（下标 $i$ 表示研究对象）\\
+p.390 & 第 8 章表~\ref{tab:c8-frail-out} & tx、num 的 $P>|z|$ 印作 0.011、0.327 & 按 $z=-1.71$、2.55 应为 0.087、0.011（复算一致）\\
+p.397 & 第 8 章表~\ref{tab:c8-mhp-km}(b) & $S_{2c}$：$t=20$ 的风险集 \{M, P\}，最后一个失效时间 450 & \{H, P\}；40\\
+p.397 & 第 8 章表~\ref{tab:c8-mhp-km}(c) & $S_{2m}$：失效时间 20、30、100，风险集 \{M, H, P\}、\{H, P\}、\{P\} & 50、60、105；\{M, H, P\}、\{M, P\}、\{M\}（与正文和原图 8.3 一致）\\
+p.403 & 第 8 章详细提纲 IV.B & 研究对象 $i$ 的格式中写作 $X_{111}$、$X_{121}$ & $X_{i11}$、$X_{i21}$\\
+p.419 & 第 8 章表~\ref{tab:c8-T3} & $t=108$ 一行 “$.05\times21/26$” & $.05\times11/12$\\
+p.421 & 第 8 章测验 2(p) & “data layouts (a, b, c) described in Question 14” & o 小题中的数据格式 (i, ii, iii)\\
+p.681 & 第 8 章测验答案 2(b) & 95\% CI (0.88, 1.33) & (0.89, 1.33)（表~\ref{tab:c8-T1} 为 0.888）\\
+p.681 & 第 8 章测验答案 2(i) & “fail for the third time at day 98” & 第 96 天（见表~\ref{tab:c8-T2}）\\
+p.682 & 第 8 章测验答案 2(n) & $\Pr(T>t\mid T\ge t)$ 不等于“失效人数／风险集人数” & “1 $-$ 失效人数／风险集人数”\\
+p.433 & 第 9 章表~\ref{tab:c9-byar-vars} & 标准化体重第 2 类 “$>80$” & $<80$（与复现输出所需的分组一致）\\
+p.436, 460 & 第 9 章 IV、VIII & 癌症 Rx 的 Wald 卡方 $(.550/.170)^2=10.345$ & 10.43（按未舍入的估计值；10.345 是用 SE 0.171 算的）\\
+p.441 & 第 9 章 V & 最长生存时间 “76 weeks” & 76 个月\\
+p.445 & 第 9 章 VI & 左栏 $\Pr(T>5\mid T\ge5)=(1-1)/2$，$S(t=4)$ & $(1-1)/1$；$S(t=3)$\\
+p.449 & 第 9 章 VI & “$t=20.3$ weeks”“by week 20”“competing risks for CVD and Other Deaths” & 第 20.3 个月；该例只有“其他死因”一种竞争风险\\
+p.450, 478 & 第 9 章 VI、详细提纲 & 比较 CIC 的检验写作 Gray (1989)、Pepe and Mori (1992) & Gray (1988)\\
+p.453 & 第 9 章表~\ref{tab:c9-fg} & $P$ 值 0.008, 0.221, 0.274, 0.313, 0.080, 0.046, 0.001, 0.001 & 这些是单侧 $P$ 值；按表中 Coef/SE 算的双侧 $P$ 为 0.015, 0.440, 0.547, 0.628, 0.160, 0.093, 0.000, 0.000\\
+p.454 & 第 9 章 VII & “at 10 months \ldots{} is 0.455” & 0.445（与表~\ref{tab:c9-cpc-calc} 一致）\\
+p.459 & 第 9 章 VIII & “LM data layout given in Table 9.11”；左栏第 3 行 “$D_3$Rx, $D_2$Age” & LM 增广数据格式表（表~\ref{tab:c9-lm-layout}）；$D_3$Age\\
+p.460 & 第 9 章 VIII & $\HR_{CVD}=\exp(\beta_1+\delta_{11})$，$\HR_{OTH}=\exp(\beta_1+\delta_{21})$；Wald 公式与 “standard errors of $\hat\beta_1$, $\hat\delta_{11}$ and $\hat\delta_{21}$” & 下标应为 $\delta_{21}$、$\delta_{31}$\\
+p.464, 475, 476 & 第 9 章表~\ref{tab:c9-lmalt-out}、详细提纲 IV & RxCVD 的 HR 1.429；详细提纲 $\widehat{\HR}_{Ca}=0.575$，$\widehat{\HR}_{CVD}=1.429$（$P=0.040$） & $\exp(0.354)=1.425$；0.577；1.425（$P=0.042$）\\
+p.468 & 第 9 章 X & LMU 模型 $\HR_{CVD}=\exp(\gamma_1+\beta_1^\bullet+\delta_{21}^\bullet)$、$\HR_{OTH}=\exp(\gamma_2+\beta_1^\bullet+\delta_{31}^\bullet)$，“involving $\gamma_1$ and $\gamma_2$ also” & 同一事件类型内比较 Rx 时 $\gamma$ 约掉：$\exp(\beta_1^\bullet+\delta_{21}^\bullet)$、$\exp(\beta_1^\bullet+\delta_{31}^\bullet)$\\
+p.493 & 第 9 章练习答案 12 & “See Section V” & 第 VI 节\\
+p.494, 495 & 第 9 章练习答案 29、31、34 & 增广数据第二行 $D_1,D_2=0,0$；$\HR_{HI}(\mathrm{RX}=1\text{ vs }\mathrm{RX}=0)$ & $0,1$；$G=1$ vs $G=0$\\
+p.488--489 & 第 9 章测验 5 & 第二个表标题 “tx $=1$ (Placebo)”；该表第 1 行 $\hat h_1=.0400$，第 14 月 $\hat S=.6835$，第 30 月有 1 例局部复发（44 号）却记 $\hat h_1=0$ & tx $=0$；$\hat h_1=1/26=.0385$（其后各行随之微调）；.5534；$\hat h_1=.5000$，$\mathrm{CIC}_1(30)=.4750$\\
+p.490--491 & 第 9 章测验 6--8 & event＝1 时 size 的 HR 印作 1.125；LM 输出中第二个 “numd2” & $\exp(0.0184)=1.019$；numd3\\
+p.684 & 第 9 章测验答案 3 & $h_2$ 模型中缺 num 项（“$b_{22}+$”） & $\beta_{22}\mathrm{num}$\\
+p.684 & 第 9 章测验答案 4 & “change time to 53” & 改为研究中最长的生存时间 30（53 是患者数）\\
+p.684 & 第 9 章测验答案 5(a)(b) & $\hat S(4)=\hat S(3)\Pr(T>4\mid T\ge4)$；$\hat S(23)=\hat S(21)\Pr(T>23\mid T\ge23)$ & $\hat S(4)=\hat S(3)=\hat S(2)\Pr(T>3\mid T\ge3)$；$\hat S(23)=\hat S(21)=\hat S(18)\Pr(T>21\mid T\ge21)$\\
+p.684--686 & 第 9 章测验答案 5(b)--(d) & $\mathrm{CIC}_1(25)=0.2949+0.0605=0.3554$；治疗组 “about 30.1\%”；安慰剂组写作 “tx $=1$”，$\mathrm{CIC}_1(30)=0.3554$（35.5\%，“5\% increased risk”），$\mathrm{CPC}_1=0.5962$；$\mathrm{CIC}_{1'}$ 表第 14 月 $\hat S=6835$ & $0.2935+0.0605=0.3540$；30.9\%；tx $=0$，$\mathrm{CIC}_1(30)=0.4750$（47.5\%，约高 17 个百分点），$\mathrm{CPC}_1=0.7969$；.5534\\
+p.687 & 第 9 章测验答案 9 & “$b_8$ size” & $\beta_3\,\mathrm{size}$\\
+p.501 & 第 10 章 I & 功效 $=1-\Pr(\text{Type I error})=1-\beta$ & $1-\Pr(\text{II 类错误})=1-\beta$\\
+p.505 & 第 10 章 III & 左栏 “$N_i$ = \# of events in group $i$” & $N_i$ 为第 $i$ 组的研究对象数（与右栏一致）\\
+p.509, 520 & 第 10 章 IV、详细提纲 & 效应量写作 $\Delta=\lambda_1/\lambda_0$；$p_{EV1}=0.2207$，平均 0.3066，$N=308.52$ & $\Delta=\lambda_0/\lambda_1$；$p_{EV1}=0.2209$，平均 0.3067，$N=308.46$（仍取 309）\\
+p.511, 516, 523 & 第 10 章 IV、VI、详细提纲 & $N_0=N_1/2$（作为一般公式） & $N_0=N_1/R=N/(R+1)$（$R=2$ 时才是 $N_1/2$）\\
+p.519 & 第 10 章详细提纲 III & $\Delta(=m_1/m_2)$ & $m_1/m_0$\\
+p.522 & 第 10 章练习 17、20 & “Based on your answer to question 14”“\ldots{} question 17” & 第 15 题；第 19 题\\
+p.523 & 第 10 章练习答案 & 第 3--6 题的答案编号印作 1--4 & 按题号 3--6 排列\\
+p.524 & 第 10 章练习答案 13--20 & $N_{EV}=129.91$（130），$N=172.55$（173），$N_1,N_0=115,58$；231；154、77；320；213、107 & 分母应为 $\sqrt R(\Delta-1)$：$N_{EV}=278.2$（279），$N=369.3$（370），$N_1,N_0=247,123$；494；329、165；684；456、228\\
+p.688--689 & 第 10 章测验答案 1--3 & 公式 1 把权重 $2/3$ 配给 $\lambda_0$，并把 $N_{EV}$ 抄成 131.832：$N=601.4\approx602$；公式 2 的 $N=738.14\approx739$；结论为两公式“somewhat different” & 公式 1：$N=131.382/0.1793=732.9\approx733$；公式 2：$N=735.6\approx736$；两者几乎相同\\
+p.688--689 & 第 10 章测验答案 4--8 & 986；657、328；1365；910、455；$r=683$，$A^*=2.275$，$p_{EV1}=0.2677$、$p_{EV0}=0.1447$（两者互换），$N=579.541$，$N^*=1069.51$，$r^*=470.11$ & 982；654、327；1360；906、453；$r=680$，$A^*=2.267$，$p_{EV1}=0.1446$、$p_{EV0}=0.2674$，$N=708.2$，$N^*=1307.0$，$r^*=576.6$（结论不变：仍可行）\\
+\end{longtable}
+\endgroup
+
+\paragraph{其他说明。}
+\begin{itemize}
+  \item 第 2 章表~\ref{tab:c2-alt-rem} 中两个 Flemington--Harrington 检验的数值（8.99、12.26）是原书 Stata 的结果；
+        按 R 的定义复算得 9.42 和 10.91，差别来自软件实现，结论相同。同表另外三个检验与原书完全一致。
+  \item 第 3 章图~\ref{fig:c3-adjusted}(a) 中的指数 110.1 与 401.5 由未四舍五入的系数算得，原书用 1.294 与 1.604 算得 109.9 与 400.9。
+  \item 第 6 章练习第 5、8 题的两个扩展 Cox 输出，用本讲义的缓解数据复算时 Rx 与 log WBC 的系数基本一致，Sex 时依项的系数不同：Sex $\times$ Time 复算为 $-0.155$（原书 $-0.345$），但对数似然都约为 $-70.41$；
+        15 周 Heaviside 模型复算的两段 Sex 系数为 0.266 与 0.248、对数似然 $-72.109$（原书 0.358 与 $-0.182$、$-71.980$）。原因不明，正文照录原书输出，补充图也按原书输出绘制。斯坦福心脏移植数据在 R 中的版本（\texttt{jasa}）有 69 名移植者，与原书的 65 人版本不同，因此正文的系数照录原书，补充图另用 R 数据。
+  \item 第 7 章图~\ref{fig:c7-ll}(a) 纵轴标作 SURVIVAL ODDS、取值都为正，画的是生存比数本身；按正文应画生存的 log 比数，(b) 按 log 比数重画。WBCCAT 分析实际只用了白细胞计数为中、高的 31 名患者（见该节补充框）。
+        第 7 章的 Stata 对数似然与 R 的 \texttt{survreg} 相差常数 $\sum\ln t_i$（见第 III 节补充框）；本章其余输出（缓解数据、退伍军人数据，包括含 gamma 脆弱的模型 2）都已用 R／Python 复算一致。
+  \item 第 2 章测验 2 的 addicts 数据不在手边，图~\ref{fig:c2-test-addicts} 以及第 4–6 章涉及 addicts、胃癌化疗数据的图直接截自原书；第 6 章图~\ref{fig:c6-addicts-hr} 按原书给出的估计值绘制；其余数据图都按原书数据重新计算、绘制。
+  \item 第 8 章的膀胱癌输出（表~\ref{tab:c8-sas-cp}--\ref{tab:c8-cp-scp}、表~\ref{tab:c8-frail-out}）都已用 R／Python 复算一致，所用数据由 R 的 \texttt{bladder1} 重建（见第 IV 节补充框）。
+        两处小差别：交互作用 SC 模型的稳健标准误个别相差 0.001（如第 1 层 R 为 0.307，SAS 为 0.308），属于软件实现差异；第 VII 节对 tx $\times$ num、tx $\times$ size 的似然比组块检验，用 Breslow 法复算为 $\mathrm{LR}=6.15$（2 df，$P=0.046$），处于显著的边缘，正文照录“不显著”的结论。
+  \item 第 8 章第 XI 节的 AREDS 黄斑变性数据不在手边，表~\ref{tab:c8-amd-coef}、表~\ref{tab:c8-amd-infer} 照录原书输出。
+  \item 第 8 章测验第 2 题的除颤器数据按测验中印出的数据录入（\texttt{code/data/defib\_cp.csv}）。由它复算，表~\ref{tab:c8-T2} 与 o 小题的三个数据格式完全一致，只有 $t=107$ 一行例外：数据中 12 号、35 号在第 107 天都是删失，应为 $m_f=0$、$q_f=2$（生存概率不变）。
+        表~\ref{tab:c8-T1} 复算的 tx 系数为 CP 0.060（稳健 SE 0.096）、分层 CP $-0.021$、Gap Time $-0.038$、Marginal $-0.030$，与原书数值不同，原因不明；但都远不显著，结论相同。正文照录原书的表。
+  \item 第 9 章的 Byar 数据取自 Vanderbilt 大学公开数据库（\texttt{Hmisc::getHdata(prostate)}，502 人）。按正文补充框说明的分组与死因归类、剔除协变量缺失者后（483 人），表~\ref{tab:c9-ca}--\ref{tab:c9-other}、表~\ref{tab:c9-wc}、表~\ref{tab:c9-lm-out}--\ref{tab:c9-lm-noint} 以及 $\mathrm{LR}=120.35$ 都逐位复现；表~\ref{tab:c9-fg}（Fine--Gray）的系数与风险比一致，标准误与 R 的 \texttt{finegray} 略有差别（Rx 为 0.171 对 0.169），正文照录原书。
+        Gray 检验（$\chi^2=6.6$）与 Pepe--Mori 检验（$p=.01$）没有复算（手边的 R 未安装 \texttt{cmprsk}）；图~\ref{fig:c9-byar-cic}(c) 用全部 502 人重绘，曲线与原图一致。
+  \item 第 9 章测验的 53 人数据按测验中印出的数据录入（\texttt{code/data/bladder\_cr.csv}）；测验第 6--8 题的输出是用 Efron 法处理结得到的，复算逐位一致。测验第 5 题治疗组的 CIC 表与数据一致（末位有舍入差别，照录原书）。
+  \item 第 10 章表~\ref{tab:c10-af} 的 $N_{EV}=161$ 是用 Schoenfeld 公式算出的（式~\eqref{eq:c10-nev} 给出 168.1），表中各 $N$ 是按公式 2、每组人数向上取整得到的；正文照录原表，并在补充框中说明。第 10 章其余数字用 \texttt{code/ch10\_check.py} 复算，正文例子与原书一致（末位舍入差别已在上表列出）。
+\end{itemize}

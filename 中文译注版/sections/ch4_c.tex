@@ -1,0 +1,243 @@
+% 第 4 章 (c)：详细提纲、练习、测验、答案
+\subsection*{详细提纲（复习用）}
+\addcontentsline{toc}{subsection}{详细提纲、练习与测验}
+\begin{enumerate}[label=\Roman*.,leftmargin=2.4em]
+  \item \textbf{背景}
+    A. Cox PH 模型的公式：$h(t,\mathbf X)=h_0(t)\exp[\sum\beta_iX_i]$。
+    B. 比较两个个体 $\mathbf X^*$ 与 $\mathbf X$ 的风险比公式：$\HR=\exp[\sum\beta_i(X_i^*-X_i)]$。
+    C. 用 Cox PH 模型得到调整生存曲线：$S(t,\mathbf X)=[S_0(t)]^{\exp[\sum\beta_iX_i]}$。(i) 要画 $S(t,\mathbf X)$，必须指定 $\mathbf X$ 的值；
+       (ii) 要得到“调整的”生存曲线，通常对被调整的 $X$ 使用总均值。
+    D. PH 假定的含义：(i) 风险比公式表明风险比与时间无关，$\hat h(t,\mathbf X^*)/\hat h(t,\mathbf X)=\hat\theta$；(ii) 两个 $X$ 的风险成比例：$\hat h(t,\mathbf X^*)=\hat\theta\,\hat h(t,\mathbf X)$。
+  \item \textbf{检验比例风险假定：概述}
+    A. 检验 PH 假定的三种方法：(i) 图示法：比较 $\ln\ln$ 生存曲线或观察 vs 预测曲线；(ii) 拟合优度检验：使用大样本 $Z$ 统计量；
+       (iii) 时依协变量：使用形如 $X\times g(t)$ 的乘积（即交互作用）项。
+    B. 对每种方法给出了简要示例。
+  \item \textbf{图示法 1：log-log 图}
+    A. log-log 曲线是估计生存曲线的一种变换，其刻度为 $-\infty$ 到 $+\infty$。
+    B. Cox 模型生存曲线的 log-log 表达式：$\ln[-\ln S(t,\mathbf X)]=\sum\beta_iX_i+\ln[-\ln S_0(t)]$。
+    C. 对 Cox 模型，个体 $\mathbf X_1$ 的 log-log 曲线可以写成个体 $\mathbf X_2$ 的 log-log 曲线加上一个与时间 $t$ 无关的线性和项：
+       $\ln[-\ln S(t,\mathbf X_1)]=\ln[-\ln S(t,\mathbf X_2)]+\sum\beta_i(X_{1i}-X_{2i})$。
+    D. 上述 log-log 公式可以这样用来检验 PH 假定：如果 log-log 生存曲线的“经验”图平行，PH 模型就是合适的。
+    E. $\ln\ln\hat S$ 的两种经验图：(i) $\hat S$ 是 KM 曲线；(ii) $\hat S$ 是调整生存曲线，所评估的预测变量不包含在 Cox 回归模型中。
+    F. 用白血病患者临床试验的缓解数据给出了若干 log-log 图的例子。
+    G. log-log 曲线的问题：(i) 多平行才算平行？(ii) 如何对连续变量分类？(iii) 如何同时评估多个变量？
+    H. 对这些问题的建议：(i) 类别数少、选择有意义、人数大体均衡；(ii) 多个变量时有两种选择：a. 比较类别组合的 log-log 曲线；b. 调整已满足 PH 假定的预测变量。
+  \item \textbf{图示法 2：观察 vs 期望图}
+    A. GOF 检验的图示版本。
+    B. 两种策略：(i) 逐个变量：用 KM 曲线得到观察图；(ii) 调整其他变量：用分层 Cox PH 模型得到观察图。
+    C. 期望图通过拟合含所评估预测变量的 Cox 模型得到：把该预测变量每一类的取值代入拟合的模型，得到每一类的期望值。
+    D. 如果观察图与期望图接近，就得出 PH 假定合理的结论。
+    E. 缺点：多接近才算接近？
+    F. 建议：只有当图形相差很大时，才认为 PH 不成立。
+    G. 另一个缺点：评估连续变量时怎么办。
+    H. 对连续变量的建议：(i) 由类别构成层；(ii) 观察图是每一类的 KM 曲线；(iii) 期望图有两种选择：a. 对 $k$ 个类别使用含 $k-1$ 个哑变量的 PH 模型；
+       b. 使用含连续预测变量的 PH 模型，并指定能区分各类别的预测变量取值。
+  \item \textbf{拟合优度（GOF）检验法}
+    A. 有吸引力，因为：(i) 给出检验统计量（$P$ 值）；(ii) 研究者可以做出明确的判断。
+    B. 参考文献：(i) 方法学：Schoenfeld（1982），Harrell and Lee（1986）；(ii) SAS 与 Stata 使用不同的 GOF 公式。
+    C. 方法：(i) 每个预测变量的 Schoenfeld 残差，用自由度为 1 的卡方统计量；(ii) Schoenfeld 残差与失效时间秩的相关；(iii) 若 $P$ 值小，则偏离 PH。
+    D. 用缓解数据举例。
+    E. 缺点：(i) 笼统的检验：可能检测不出偏离 PH 的具体形式，建议同时使用图示法与 GOF 方法；
+       (ii) 有多种策略可选（逐个变量、全部变量、每个变量调整其他变量），没有一种明显更好。
+  \item \textbf{用时依协变量评估 PH 假定}
+    A. 使用扩展 Cox 模型：含形如 $X\times g(t)$ 的乘积项，$g(t)$ 是时间的函数，例如 $g(t)=t$、$\log t$ 或 Heaviside 函数。
+    B. 逐个变量的模型：$h(t,\mathbf X)=h_0(t)\exp[\beta X+\delta Xg(t)]$，用 Wald 或 LR 检验（自由度为 1 的卡方）检验 $H_0:\delta=0$。
+    C. 同时评估多个预测变量：$h(t,\mathbf X)=h_0(t)\exp(\sum[\beta_iX_i+\delta_iX_ig_i(t)])$，$g_i(t)$ 是第 $i$ 个预测变量的时间函数；
+       用自由度为 $p$ 的 LR（卡方）检验检验 $H_0:\delta_1=\delta_2=\cdots=\delta_p=0$。
+    D. 用缓解数据举例。
+    E. 检验需要两个计算机程序：(i) Cox PH 模型程序；(ii) 扩展 Cox 模型程序。
+    F. 缺点：$g(t)$ 的选择并不总是明确，不同的选择可能导致关于 PH 假定的不同结论。
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\subsection*{练习}
+数据集 vets.dat 是退伍军人管理局肺癌试验中 137 名患者以天计的生存时间，引自 Kalbfleisch 和 Prentice 的教材（\emph{The Statistical Analysis of Survival Time Data}, Wiley, 2002）。
+关心的暴露变量是治疗状态（标准＝1，试验＝2）。作为控制变量的其他变量有：细胞类型（四种，用哑变量定义）、表现状态、病程、年龄和既往治疗状态。
+失效状态由状态变量定义（0＝删失，1＝死亡）。变量列表见第 2 章表~\ref{tab:c2-vets}（既往治疗编码为 无＝0，有＝10）。
+
+\begin{enumerate}
+\item 写出描述治疗变量效应、并控制细胞类型、表现状态、病程、年龄和既往治疗的 Cox PH 模型的风险函数形式。写模型时，用哑变量纳入细胞类型变量，但不考虑可能的交互作用变量。
+\item 说出可用于评估第 1 题模型中各变量是否满足 PH 假定的三种一般方法。
+\item 对这些数据拟合 Cox PH 模型，得到下面的输出。根据所给信息，关于模型中所用变量是否满足 PH 假定，你能得出什么结论？简要解释。
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+变量 & {Coef.} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,Ratio} & \multicolumn{2}{c}{[95\% Conf.\ Interval]} & {$P(\mathrm{PH})$}\\
+\midrule
+治疗 & 0.290 & 0.207 & 0.162 & 1.336 & 0.890 & 2.006 & 0.628\\
+大细胞 & 0.400 & 0.283 & 0.157 & 1.491 & 0.857 & 2.594 & 0.033\\
+腺癌 & 1.188 & 0.301 & 0.000 & 3.281 & 1.820 & 5.915 & 0.081\\
+小细胞 & 0.856 & 0.275 & 0.002 & 2.355 & 1.374 & 4.037 & 0.078\\
+表现状态 & -0.033 & 0.006 & 0.000 & 0.968 & 0.958 & 0.978 & 0.000\\
+病程 & 0.000 & 0.009 & 0.992 & 1.000 & 0.982 & 1.018 & 0.919\\
+年龄 & -0.009 & 0.009 & 0.358 & 0.991 & 0.974 & 1.010 & 0.198\\
+既往治疗 & 0.007 & 0.023 & 0.755 & 1.007 & 0.962 & 1.054 & 0.145\\
+\bottomrule
+\end{tabular}
+\end{center}
+\TableNote{这里以鳞癌为细胞类型的参照组。系数、$P(\mathrm{PH})$ 均用 R 的 veteran 数据复算一致。}
+\item 对第 1 题模型中所用的变量，说明一种用逐个变量的 log-log 生存曲线评估 PH 假定的策略。
+\item 仍考虑第 1 题中的变量，说明一种用调整其他变量后的 log-log 生存曲线评估 PH 假定的策略。
+\item 对变量“表现状态”，说明如何用观察 vs 期望生存图评估 PH 假定。
+\item 对变量“表现状态”，比较高（$\ge50$）与低（$<50$）两组的 log-log 图见图~\ref{fig:c4-ex-ps}(a)。根据这张图，关于这个变量的 PH 假定你得出什么结论？
+\item 用 log-log 方法评估 PH 假定有哪些缺点？你建议如何处理这些缺点？
+\item 对变量“表现状态”，比较高（$\ge50$）与低（$<50$）两组的观察 vs 期望图见图~\ref{fig:c4-ex-ps}(b)。根据这张图，关于这个变量的 PH 假定你得出什么结论？
+\item 写出一个可以逐个评估变量“表现状态”的 PH 假定的扩展 Cox 模型，并说明如何对这个变量的假定进行统计检验。
+\item 写出一个可以同时评估治疗、细胞类型、表现状态、病程、年龄和既往治疗各变量 PH 假定的扩展 Cox 模型。对这个模型，说明如何对这些变量的 PH 假定进行统计检验。
+      再给出一种用扩展 Cox 模型方法判断哪些变量满足 PH 假定、哪些不满足的策略。
+\item 利用上面提供的任何信息以及你对这个数据集所做的任何其他分析，你对哪些变量满足 PH 假定、哪些不满足得出什么结论？回答时请概述所做的任何其他分析。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/c4_vets_ps}
+\caption{练习 7 与 9 的附图：vets 数据中表现状态高（$\ge50$）与低（$<50$）两组的 (a) log-log KM 曲线，(b) 观察（粗实线）vs 期望（细虚线）生存曲线（按 R 的 veteran 数据重绘）}
+\label{fig:c4-ex-ps}
+\end{figure}
+
+% ------------------------------------------------------------------
+\subsection*{测验}
+下面的问题考虑 Caplehorn 等人的一项研究（“Methadone Dosage and Retention of Patients in Maintenance Treatment,” \emph{Med.\ J.\ Aust.}, 1991）的数据集。
+这些数据是海洛因成瘾者从进入两家美沙酮诊所之一到离开所经过的天数。另有两个被认为影响生存时间的协变量：入狱记录和最大美沙酮剂量。数据集名为 addicts.dat，
+变量为：第 1 列 研究对象 ID；第 2 列 诊所（1 或 2）；第 3 列 生存状态（0＝删失，1＝离开诊所）；第 4 列 生存时间（天）；第 5 列 入狱记录（0＝无，1＝有）；
+第 6 列 最大美沙酮剂量（mg/天）。
+\begin{enumerate}
+\item 对这些数据拟合 Cox PH 模型，得到如下经编辑的输出（研究对象数 238，Log likelihood $=-673.403$）：
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+变量 & {Coef.} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,Ratio} & \multicolumn{2}{c}{[95\% Conf.\ Interval]} & {$P(\mathrm{PH})$}\\
+\midrule
+诊所 & -1.009 & 0.215 & 0.000 & 0.365 & 0.239 & 0.556 & 0.001\\
+入狱 & 0.327 & 0.167 & 0.051 & 1.386 & 0.999 & 1.924 & 0.332\\
+剂量 & -0.035 & 0.006 & 0.000 & 0.965 & 0.953 & 0.977 & 0.347\\
+\bottomrule
+\end{tabular}
+\end{center}
+根据输出中提供的信息，你对哪些变量满足 PH 假定、哪些不满足得出什么结论？简要解释。
+\item 假设对第 1 题拟合的模型，把调整入狱与剂量后每家诊所的 log-log 生存曲线画在同一张图上。假定这些曲线是把每家诊所的取值以及入狱与剂量变量的总均值代入估计生存曲线公式得到的。
+      两条曲线见图~\ref{fig:c4-test}(a)。它们平行吗？解释你的答案。
+\item 对这些数据拟合以诊所为分层变量的分层 Cox PH 模型，得到如下输出（研究对象数 238，Log likelihood $=-597.714$，按诊所分层）：
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+变量 & {Coef.} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,Ratio} & \multicolumn{2}{c}{[95\% Conf.\ Interval]}\\
+\midrule
+入狱 & 0.389 & 0.169 & 0.021 & 1.475 & 1.059 & 2.054\\
+剂量 & -0.035 & 0.006 & 0.000 & 0.965 & 0.953 & 0.978\\
+\bottomrule
+\end{tabular}
+\end{center}
+用这个拟合的模型，可以得到调整入狱与剂量后比较每家诊所（即按诊所分层）log-log 生存的曲线，见图~\ref{fig:c4-test}(b)。根据这些曲线，关于诊所变量是否满足 PH 假定你得出什么结论？简要解释。
+\item 图~\ref{fig:c4-test}(c) 中的两幅 log-log 曲线图，分别比较了忽略其他变量时、以及调整诊所与剂量后入狱变量的 log-log 生存。根据这些曲线，关于入狱变量是否满足 PH 假定你得出什么结论？简要解释。
+\item 你从第 1 题得到的结论与从第 4 题得到的结论相比如何？如果结论不同，你更倾向于哪一个？解释。
+\item 简要说明如何用观察 vs 期望图评估变量“最大美沙酮剂量”的 PH 假定。
+\item 写出一个可以同时评估诊所、入狱和剂量三个变量 PH 假定的扩展 Cox 模型。对这个模型，写出 PH 假定检验的原假设，说明似然比统计量如何得到，以及它在原假设下的自由度。
+\item 至少说出第 7 题所述扩展 Cox 模型方法的一个缺点。
+\item 假定入狱与剂量变量已满足 PH 假定，写出一个可以单独评估诊所变量 PH 假定的扩展 Cox 模型。对这个模型，写出 PH 假定检验的原假设，说明似然比（LR）统计量如何得到。原假设下 LR 检验的自由度是多少？
+\item 考虑第 9 题的情形：你希望在入狱与剂量变量满足假定的前提下，用扩展 Cox 模型单独评估诊所变量的 PH 假定。假设使用如下扩展 Cox 模型：
+\[
+\begin{gathered}
+h(t,\mathbf X)=h_0(t)\exp[\beta_1(\text{入狱})+\beta_2(\text{剂量})+\beta_3(\text{诊所})+\delta_1(\text{诊所})g(t)],\\
+g(t)=\begin{cases}1,&t>365\text{ 天},\\0,&t\le365\text{ 天}.\end{cases}
+\end{gathered}
+\]
+对上述模型，$t$ 大于 365 天时比较诊所 1 与诊所 2 的风险比公式是什么？$t$ 小于或等于 365 天时呢？用刚才的风险比公式说明：原假设为 $H_0:\delta_1=0$ 时，所检验的是哪一种具体的偏离 PH 假定的情形？
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.3\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c4_test_q2}
+\caption{第 2 题：诊所放入模型}
+\end{subfigure}\hfill
+\begin{subfigure}{0.3\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c4_test_q3}
+\caption{第 3 题：按诊所分层}
+\end{subfigure}\hfill
+\begin{subfigure}{0.36\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c4_test_q4}
+\caption{第 4 题：入狱变量，左为 log-log KM，右为调整诊所与剂量}
+\end{subfigure}
+\caption{测验附图（addicts 数据；纵轴为 log-log 生存，横轴为天；Clinic＝诊所，Prison＝入狱）}
+\label{fig:c4-test}
+\end{figure}
+
+% ------------------------------------------------------------------
+\subsection*{练习答案}
+\begin{solutionbox}[练习答案]
+\begin{enumerate}
+\item $h(t,\mathbf X)=h_0(t)\exp[\beta_1(\text{治疗})+\beta_2(\mathrm{CT1})+\beta_3(\mathrm{CT2})+\beta_4(\mathrm{CT3})+\beta_5(\mathrm{PS})+\beta_6(\mathrm{DD})+\beta_7(\text{年龄})+\beta_8(\mathrm{PT})]$，
+其中 CT$i$ 表示细胞类型 $i$ 的哑变量，PS 表示表现状态，DD 表示病程，PT 表示既往治疗。
+\item 评估上述模型 PH 假定的三种一般方法是：(a) 图示法，用 log-log 图或观察 vs 期望图；(b) 统计检验；(c) 含所评估变量与某个（些）时间函数乘积项的扩展 Cox 模型。
+\item 输出中的 $P(\mathrm{PH})$ 值给出模型中每个变量在调整其他变量后的拟合优度检验。所示 $P(\mathrm{PH})$ 值表明：大细胞类型变量与表现状态变量不满足 PH 假定；
+治疗、年龄、病程和既往治疗满足 PH 假定；腺癌与小细胞类型变量处于边缘显著。
+\item 逐个变量用 log-log 生存曲线评估 PH 假定的策略如下：对每个变量分别画出该变量各类别的 log-log Kaplan--Meier 曲线。对细胞类型变量，需要画四条 log-log KM 曲线，每种细胞类型一条。
+（注意这不同于画四幅各含两条 log-log 曲线的图，每幅对应模型中的一个哑变量。）对 PS、DD 和年龄这些区间变量，每个变量都要分别分成两组或更多组——比如低与高——然后求每组的 KM 曲线。
+对二分类变量 PT，求比较“无”与“有”两组的两条 log-log 曲线。在每幅图（每个变量一幅）中，明显不平行的变量就是不满足 PH 假定的变量；其余变量被认为满足 PH 假定。
+\item 在调整其他变量后评估每个变量 PH 假定的一种策略是：对模型中的每个变量，用调整的 log-log 生存曲线代替 KM 曲线。也就是说，对每个变量分别拟合一个分层 Cox 模型，
+按该变量分层并调整其他变量。调整 log-log 图明显不平行的变量被认为不满足 PH 假定；其余变量被认为满足 PH 假定。
+
+上述策略的一个变体是：只对逐个变量方法中不满足 PH 假定的那些变量使用调整 log-log 曲线，并调整逐个变量方法中满足 PH 假定的那些变量。
+这第二轮迭代会从逐个变量方法标出的变量中再标出一个子集，供进一步迭代。每一轮新迭代中被判定满足假定的变量，都加入之前已判定满足假定的变量列表。
+\item 对表现状态（PS）变量，观察图的求法是：把这个变量分层（比如低与高两层），然后求每层的 KM 生存图。期望图的求法是：拟合含（连续）PS 变量的 Cox 模型，
+然后对能代表此前各层描述统计量的 PS 取值求估计生存曲线。例如，若分为高（PS $>50$）与低（PS $\le50$）两层，所用的 PS 值可以是高层者的 PS 均值或中位数，以及低层者的 PS 均值或中位数。
+
+求期望图的另一种方法是：先把 PS 变量二分（比如高、低两组），然后拟合含二分 PS 变量（而不是原连续变量）的 Cox 模型。每组的期望生存图就是二分 PS 变量各取值的估计生存曲线。
+
+对 PS 变量的每一层求得观察图与期望图之后，把它们画在同一张图上，判断相应的观察图与期望图是否“接近”。如果总体上每一层的比较都接近，就得出 PS 变量满足 PH 假定的结论。
+在判断多接近才算接近时，研究者应当寻找明显不一致的观察 vs 期望图。
+\item 比较高、低 PS 组（忽略其他变量）的 log-log 图在随访早期可以说是平行的，而在后期则不可比，因为 400 天之后两组的生存时间不再重叠。这些图并没有强烈表明 PS 变量违反 PH 假定。
+这与前面用 $P(\mathrm{PH})$ 结果得出的关于 PS 变量的结论相矛盾。
+\item log-log 方法的缺点是：多平行才算平行？如何对连续变量分类？如何同时评估多个变量？对这些问题的建议：寻找明显的不平行，否则认为 PH 假定成立；
+对连续变量，使用较少的类别、有意义的类别划分，并使各类样本量大体均衡；对多个变量，有两种选择：(i) 比较类别组合的 log-log 曲线；(ii) 调整已满足 PH 假定的预测变量。
+\item 低、高两组的观察图与期望图分别相对接近，尽管高组的差异比低组稍大。判断多接近才算接近，对这些图来说相当主观。不过由于低组和高组都没有大的差异，我们认为这个变量满足 PH 假定。
+\item $h(t,\mathbf X)=h_0(t)\exp[\beta_1(\mathrm{PS})+\delta(\mathrm{PS})g(t)]$，其中 $g(t)$ 是 $t$ 的某个函数，例如 $g(t)=t$、$g(t)=\log t$ 或 Heaviside 函数。
+用 1 自由度的 Wald 或 LR 统计量检验 $H_0:\delta=0$ 来检验 PH 假定。
+\item \[\begin{aligned}h(t,\mathbf X)=h_0(t)\exp[&\beta_1(\text{治疗})+\beta_2(\mathrm{CT1})+\beta_3(\mathrm{CT2})+\beta_4(\mathrm{CT3})\\
+&+\beta_5(\mathrm{PS})+\beta_6(\mathrm{DD})+\beta_7(\text{年龄})+\beta_8(\mathrm{PT})\\
+&+\delta_1(\text{治疗}\times g(t))+\delta_2(\mathrm{CT1}\times g(t))+\cdots+\delta_8(\mathrm{PT}\times g(t))],\end{aligned}\]
+其中 $g(t)$ 是某个时间函数，例如 $g(t)=t$、$\log t$ 或 Heaviside 函数。
+要同时检验所有变量的 PH 假定，原假设为 $H_0:\delta_1=\delta_2=\cdots=\delta_8=0$。检验统计量是似然比统计量 $\mathrm{LR}=-2\ln L_R-(-2\ln L_F)$，其中 $R$ 表示所有 $\delta$ 为 0 时的简化（PH）模型，
+$F$ 表示上面的完整模型。在 $H_0$ 下，LR 统计量近似服从自由度为 8 的卡方分布。
+\item 这个问题有些开放，读者可以选择进一步探索评估模型中变量 PH 假定的图示法、GOF 或扩展 Cox 模型方法。第 3 题给出的 GOF 统计量的结论很可能经得起进一步检验，
+所以合理的结论是：细胞类型与表现状态变量不满足 PH 假定，其余变量满足这一假定。
+\end{enumerate}
+\end{solutionbox}
+
+\begin{notebox}[补充理解：练习 7 中图与检验为什么“打架”？]
+图~\ref{fig:c4-ex-ps}(a) 中低 PS 组的 log-log 曲线在约 150 天就结束了（全组都已死亡），两条曲线可比较的时间段很短；
+而 GOF 检验用的是\textbf{连续的} PS（模型中 PS 每增加 1 分的效应）和全部失效时间，信息比“高／低”二分要多得多。
+二分本身就可能掩盖不成比例——这正是“如何对连续变量分类”这个问题的一个实例。
+\end{notebox}
+
+\begin{solutionbox}[测验答案]
+\begin{enumerate}
+\item 输出中的 $P(\mathrm{PH})$ 值给出每个变量在调整其他变量后的 GOF 统计量。这些值表明诊所变量不满足 PH 假定（$P\ll0.01$），而入狱与剂量变量满足 PH 假定（$P>0.10$）。
+\item 图中的 log-log 曲线是平行的。然而，它们平行的原因是诊所变量被放进了模型，而 PH 模型中任何变量的 log-log 曲线都必然平行。如果诊所变量被分层（即不放进模型），
+那么调整入狱与剂量后比较两家诊所的 log-log 曲线就可能不平行。
+\item 诊所变量被分层（即使用分层 Cox PH 模型）时得到的 log-log 曲线不平行：它们在随访早期相交，随后在随访后期彼此分开。因此这些图表明诊所变量不满足 PH 假定。
+\item 入狱变量的两幅 log-log 图中，曲线都是相交、然后分开、然后又相交。因此每幅图上的曲线看起来都很不平行，表明入狱变量不满足 PH 假定。不过要注意，每幅图上的两条曲线都相当接近，
+所以也可以认为在考虑随机变异后，两条曲线本质上是重合的；从这个角度看，入狱变量满足 PH 假定。
+\item 第 4 题中 log-log 曲线不平行的结论，与第 1 题 GOF 检验关于入狱变量 PH 假定的结果不同：log-log 图提示入狱变量不满足 PH 假定，而 GOF 检验提示它满足。
+不过要注意，如果认为两条曲线接近到可以视为重合，图示法的结论就与 GOF 的结论相同。虽然最终的判断有些模棱两可，但我们倾向于认为入狱变量满足 PH 假定，
+因为 GOF 检验强烈支持这一点，而 log-log 曲线的反对证据并不确定。
+\item 由于最大美沙酮剂量是连续变量，必须把它分成两组或更多组，才能用图示法评估它是否满足 PH 假定。假设把这个变量分成两组，比如低与高。那么观察生存图可以分别作为低、高两组的 KM 曲线求得。
+要得到期望图，可以拟合含剂量变量的 Cox 模型，然后把适当选取的剂量值代入估计生存曲线公式。通常代入的值是每组（最大）剂量的均值或中位数。
+求得低、高剂量组的观察图与期望图之后，如果相应的观察图与期望图彼此相差不大，就得出 PH 假定成立的结论；如果至少有一对观察 vs 期望图差异明显，就得出 PH 假定不成立的结论。
+\item $h(t,\mathbf X)=h_0(t)\exp[\beta_1\,\text{诊所}+\beta_2\,\text{入狱}+\beta_3\,\text{剂量}+\delta_1(\text{诊所}\times g(t))+\delta_2(\text{入狱}\times g(t))+\delta_3(\text{剂量}\times g(t))]$，
+其中 $g(t)$ 是某个时间函数。原假设为 $H_0:\delta_1=\delta_2=\delta_3=0$。检验统计量是形如 $\mathrm{LR}=-2\ln L_R-(-2\ln L_F)$ 的似然比统计量，$R$ 表示所有 $\delta$ 为 0 时的简化（PH）模型，
+$F$ 表示上面的完整模型。在 $H_0$ 下，LR 统计量近似服从自由度为 3 的卡方分布。
+\item 扩展 Cox 模型方法的缺点：如何设定 $g(t)$ 并不总是明确，不同的选择可能给出不同的结论；有不同的建模策略可选，例如可以把 $g(t)$ 设为 $t$ 的多项式并用向后剔除去掉不显著的高阶项，
+也可以把 $g(t)$ 设为 $t$ 的线性函数而不评估高阶项；不同的策略可能得出不同的结论。
+\item $h(t,\mathbf X)=h_0(t)\exp[\beta_1\,\text{诊所}+\beta_2\,\text{入狱}+\beta_3\,\text{剂量}+\delta_1(\text{诊所}\times g(t))]$，其中 $g(t)$ 是某个时间函数。原假设为 $H_0:\delta_1=0$，
+检验统计量可以是 Wald 统计量或似然比统计量。LR 统计量的形式为 $\mathrm{LR}=-2\ln L_R-(-2\ln L_F)$，$R$ 表示 $\delta_1=0$ 时的简化（PH）模型，$F$ 表示上面的完整模型。
+在原假设下，两种统计量都近似服从自由度为 1 的卡方分布。
+\item $t>365$ 天：$\HR=\exp[\beta_3+\delta_1]$；\quad $t\le365$ 天：$\HR=\exp[\beta_3]$（$\beta_3$ 为诊所的系数）。
+如果 $\delta_1$ 不等于零，模型就不满足诊所变量的 PH 假定。因此 $H_0:\delta_1=0$ 的检验评估的是 PH 假定，显著的结果表明 PH 假定不成立。
+注意如果 $\delta_1$ 不等于零，模型就假定风险比随时间变化：$t$ 大于 365 天与小于等于 365 天时风险比取不同的值。
+\end{enumerate}
+\end{solutionbox}

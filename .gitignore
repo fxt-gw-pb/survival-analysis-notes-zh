@@ -1,0 +1,22 @@
+# 只上传译注笔记：顶层只放下列白名单，原书 PDF、按章拆分的原书不上传
+/*
+!/.gitignore
+!/README.md
+!/AGENTS.md
+!/CLAUDE.md
+!/资料索引.md
+!/中文译注版/
+
+# 编译中间文件
+build/
+generated/
+_preview/
+__pycache__/
+.DS_Store
+*.aux
+*.log
+*.xdv
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz

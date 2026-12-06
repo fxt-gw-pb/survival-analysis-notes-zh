@@ -1,0 +1,446 @@
+% 第 3 章 (b)：IV ML 估计；V 计算风险比；VI 区间估计：交互作用；VII 调整生存曲线；VIII PH 假定的含义
+\subsection{Cox PH 模型的极大似然估计}
+下面说明 Cox 模型参数的估计是怎样得到的。参数就是一般 Cox 模型公式~\eqref{eq:c3-cox} 中的各个 $\beta$。
+这些参数相应的估计值称为\textbf{极大似然（ML）估计}，记为 $\hat\beta_i$。
+
+作为 ML 估计的例子，我们再次考虑前面用 42 名白血病患者的缓解数据拟合的模型之一（模型 2）的计算机输出（表~\ref{tab:c3-models}）。
+
+这个例子的 Cox 模型涉及两个参数：一个是治疗变量（这里记为 Rx）的系数，另一个是 log WBC 变量的系数。模型的表达式为
+\begin{equation}
+\hat h(t,\mathbf X)=\hat h_0(t)\,e^{1.294\,\mathrm{Rx}+1.604\,\log\mathrm{WBC}},
+\label{eq:c3-model2}
+\end{equation}
+其中含有 Rx 的估计系数 1.294 和 log 白细胞计数的估计系数 1.604。
+
+与 logistic 回归一样，Cox 模型参数的 ML 估计是通过使一个\term{似然函数}{likelihood function}（通常记为 $L$）达到最大而得到的。
+似然函数是一个数学表达式，它描述了在所考虑的模型中，作为未知参数（各个 $\beta$）的函数，得到研究对象实际观察到的数据的联合概率。
+$L$ 有时记作 $L(\boldsymbol\beta)$，其中 $\boldsymbol\beta$ 表示未知参数的集合。
+
+似然的表达式在本章末（第 IX 节）推导。这里先给一个简要的概述。
+
+Cox 模型的似然函数公式实际上称为\term{偏似然}{partial likelihood}函数，而不是（完全的）似然函数。
+之所以用“偏”似然这个词，是因为这个似然公式只考虑\textbf{失效者}的概率，而不显式考虑被删失者的概率。
+因此 Cox 模型的似然并不考虑所有研究对象的概率，所以称为“偏”似然。
+
+具体地说，偏似然可以写成若干个似然的乘积，每个失效时间对应一个，设共有 $k$ 个失效时间：
+\begin{equation}
+L=L_1\times L_2\times L_3\times\cdots\times L_k=\prod_{f=1}^{k}L_f ,
+\label{eq:c3-partial}
+\end{equation}
+在第 $f$ 个失效时间，$L_f$ 表示在已存活到这一时间的条件下，在这一时间失效的似然。注意第 $f$ 个失效时间处于风险中的个体集合称为“风险集” $R(t_{(f)})$，
+这个集合会随失效时间的增加而变化——实际上会变小。
+
+因此，偏似然虽然关注失效者，但对于被删失者，删失之前的生存时间信息也被利用了。也就是说，在第 $f$ 个失效时间之后才被删失的人，
+是用来计算 $L_f$ 的风险集的一部分，尽管此人后来被删失了。
+
+一旦对给定的模型构造了似然函数，计算机的下一步就是使这个函数达到最大。这通常通过使 $L$ 的自然对数达到最大来完成，因为这在计算上更容易。
+
+最大化的过程是：对 $\ln L$ 关于模型中每个参数求偏导数，然后解如下方程组：
+\begin{equation}
+\frac{\partial\ln L}{\partial\beta_i}=0,\qquad i=1,\ldots,p\ (\text{参数个数}).
+\label{eq:c3-score}
+\end{equation}
+这个解是用\textbf{迭代}求出的：先猜一个解，然后逐步修改猜测值，直到最终得到解为止。
+
+得到 ML 估计后，我们通常感兴趣的是对用这些估计定义的风险比进行统计推断。前面第 I 节已经说明了如何检验假设和构造风险比的置信区间：
+如何计算 Wald 检验和似然比（LR）检验，以及如何计算风险比的大样本 95\% 置信区间。估计的风险比（$\widehat{\HR}$）是对所关心的 (0,1) 暴露变量的系数取指数得到的，
+即 $\widehat{\HR}=e^{\hat\beta}$。注意，那时模型中没有涉及暴露的交互项。
+
+% ------------------------------------------------------------------
+\subsection{计算风险比}
+一般而言，风险比（HR）定义为一个个体的风险除以另一个个体的风险。所比较的两个个体可以用它们在一组预测变量（即各个 $X$）上的取值来区分。
+
+风险比可以写成 $h(t,\mathbf X^*)$ 的估计值除以 $h(t,\mathbf X)$ 的估计值：
+\begin{equation}
+\widehat{\HR}=\frac{\hat h(t,\mathbf X^*)}{\hat h(t,\mathbf X)},\qquad
+\mathbf X^*=(X_1^*,X_2^*,\ldots,X_p^*),\quad \mathbf X=(X_1,X_2,\ldots,X_p),
+\label{eq:c3-hr-def}
+\end{equation}
+其中 $\mathbf X^*$ 表示一个个体的预测变量，$\mathbf X$ 表示另一个个体的预测变量。
+
+注意，与比值比一样，大于无效值 1 的 HR 比小于 1 的 HR 更容易解释。因此，$X$ 的编码通常使风险较大的组对应 $\mathbf X^*$，风险较小的组对应 $\mathbf X$。
+例如，对前面描述的缓解数据，安慰剂组编码为 $X_1^*=1$，治疗组编码为 $X_1=0$。
+
+把 Cox 模型公式代入风险比表达式的分子和分母，就可以得到用回归系数表示的 HR 公式：
+\begin{equation}
+\widehat{\HR}=\frac{\hat h_0(t)\,e^{\sum_{i=1}^{p}\hat\beta_iX_i^*}}{\hat h_0(t)\,e^{\sum_{i=1}^{p}\hat\beta_iX_i}}
+=e^{\sum_{i=1}^{p}\hat\beta_i(X_i^*-X_i)}
+=\exp\Bigl[\sum_{i=1}^{p}\hat\beta_i\,(X_i^*-X_i)\Bigr].
+\label{eq:c3-hr}
+\end{equation}
+注意分子与分母的唯一区别是 $X^*$ 对 $X$，还要注意\textbf{基线风险被约掉了}。利用指数的代数运算，风险比公式化简为上面的指数表达式：
+风险比是对每个 $\hat\beta_i$ 乘以 $X_i^*$ 与 $X_i$ 之差后求和，再取指数得到的。下面通过几个例子说明这个一般公式的用法。
+
+\paragraph{例 1（模型 1）。}假设只有一个关心的变量 $X_1$，表示 (0,1) 暴露状态，于是 $p=1$。比较暴露者与非暴露者的风险比，就是在风险比公式中令 $X_1^*=1$、$X_1=0$：
+\[
+\widehat{\HR}=\exp\bigl[\hat\beta_1(X_1^*-X_1)\bigr]=\exp\bigl[\hat\beta_1(1-0)\bigr]=e^{\hat\beta_1}.
+\]
+回忆只含 Rx 变量的模型 1 的缓解数据输出：估计风险比就是对系数 1.509 取指数，得到输出中 HR 列显示的 4.523。
+
+\paragraph{例 2（模型 2）。}再看含 Rx 与 log WBC 两个变量的模型 2 的输出。为得到调整 log WBC 后 Rx 变量效应的风险比，令
+$\mathbf X^*=(1,\ \log\mathrm{WBC})$，$\mathbf X=(0,\ \log\mathrm{WBC})$。这里假定 $\mathbf X^*$ 与 $\mathbf X$ 的 log WBC 相同，但不具体指定其值。
+
+于是估计风险比就是对两个量之和取指数，一个涉及 Rx 变量的系数 1.294，另一个涉及 log WBC 变量的系数 1.604：
+\[
+\begin{aligned}
+\widehat{\HR}&=\exp\bigl[\hat\beta_1(X_1^*-X_1)+\hat\beta_2(X_2^*-X_2)\bigr]
+=\exp\bigl[1.294(1-0)+1.604(\log\mathrm{WBC}-\log\mathrm{WBC})\bigr]\\
+&=\exp[1.294(1)+1.604(0)]=e^{1.294}.
+\end{aligned}
+\]
+由于 log WBC 的值是固定的，指数中涉及它的那部分为零，所以结果就是 $e^{1.294}$。
+
+第二个例子说明了一个一般规则：调整其他变量后 (0,1) 暴露变量效应的风险比，是对暴露变量估计系数取指数得到的。
+这个规则有一个前提：\textbf{模型中不含涉及暴露的乘积项}。
+
+\begin{keybox}[一般规则]
+若 $X_1$ 是 (0,1) 暴露变量，则 $\widehat{\HR}=e^{\hat\beta_1}$（＝调整其他 $X$ 后的暴露效应），前提是其他 $X$ 中没有涉及暴露的乘积项。
+\end{keybox}
+
+\paragraph{例 3（模型 3，含乘积项）。}下面给出第三个例子，说明模型\textbf{含有}乘积项时如何计算风险比。考虑缓解数据的模型 3 的输出（表~\ref{tab:c3-models}）。
+
+为了用模型 3 得到调整 log WBC 后 Rx 效应的风险比，我们考虑的 $\mathbf X^*$ 与 $\mathbf X$ 向量有三个分量，模型中每个变量一个。
+表示安慰剂组研究对象的 $\mathbf X^*$ 向量的分量为 $X_1^*=1$，$X_2^*=\log\mathrm{WBC}$，$X_3^*=1\times\log\mathrm{WBC}$；
+表示治疗组研究对象的 $\mathbf X$ 向量的分量为 $X_1=0$，$X_2=\log\mathrm{WBC}$，$X_3=0\times\log\mathrm{WBC}$。
+同样，与前一个例子一样，log WBC 的值被视为固定的，但不具体指定。
+
+用风险比的一般公式，现在必须对三个量之和取指数，分别对应模型中的三个变量。把输出中的数值和 $\mathbf X^*$、$\mathbf X$ 的值代入公式，得到
+\[
+\begin{aligned}
+\widehat{\HR}&=\exp\bigl[2.355(1-0)+1.803(\log\mathrm{WBC}-\log\mathrm{WBC})+(-0.342)(1\times\log\mathrm{WBC}-0\times\log\mathrm{WBC})\bigr]\\
+&=\exp[2.355-0.342\,\log\mathrm{WBC}].
+\end{aligned}
+\]
+
+为了得到风险比的数值，必须指定 log WBC 的值。例如，若 log WBC $=2$，估计风险比为
+$\exp[2.355-0.342(2)]=e^{1.671}=5.32$；若 log WBC $=4$，估计风险比为 $\exp[2.355-0.342(4)]=e^{0.987}=2.68$。
+因此，对不同的 log WBC 值，得到不同的风险比，这是合理的，因为在模型 3 中 log WBC 是一个效应修饰因素。
+
+我们刚才描述的用模型 3 的例子说明了一个一般规则：在含有暴露与其他 $X$ 的乘积项的模型中，(0,1) 暴露变量效应的风险比可以写成
+\begin{equation}
+\widehat{\HR}=\exp\Bigl[\hat\beta+\sum_j\hat\delta_j W_j\Bigr],
+\label{eq:c3-hr-inter}
+\end{equation}
+其中 $\hat\beta$ 是暴露变量 $E$ 的系数，$\hat\delta_j$ 是模型中形如 $E\times W_j$ 的乘积项的系数。
+还要注意，这个公式中\textbf{不含}除涉及 $E$ 的项以外的非乘积项的系数。
+
+对模型 3，$\hat\beta$ 是 Rx 变量的系数，求和中只有一个 $\hat\delta$，即乘积项 Rx $\times$ log WBC 的系数。所以只有一个 $W$，即 $W_1=\log\mathrm{WBC}$。
+于是暴露效应的风险比公式为 $\exp[\hat\beta+\hat\delta_1\log\mathrm{WBC}]$。代入输出中的估计值，就得到前面的表达式 $\exp[2.355-0.342\log\mathrm{WBC}]$。
+
+\begin{notebox}[补充理解：一个最常见的错误]
+初学者看到模型 3 的输出，常常直接说“Rx 的 HR 是 10.537”。这是\textbf{错}的：在有交互项的模型中，
+$e^{\hat\beta_1}=e^{2.355}=10.537$ 只是 log WBC $=0$ 时的风险比，而 log WBC $=0$ 远在数据范围（1.45–5.00）之外，没有实际意义。
+有交互项时，暴露的效应不再是一个数，而是效应修饰变量的\textbf{函数}，必须指定 $W$ 的值才能报告 HR（见下一节图~\ref{fig:c3-inter}）。
+\end{notebox}
+
+% ------------------------------------------------------------------
+\subsection{区间估计：交互作用}
+前面已经用缓解时间数据的模型 2 说明了：当只有一个所关心的回归系数、即 HR 形如 $\exp[\beta_1]$ 时，如何得到 HR 的 95\% 区间估计。
+
+通常用来得到参数的大样本 95\% 置信区间的方法是：对参数的估计值加减正态分布的百分位数乘以估计值的标准误，再取指数：
+\[
+\exp\Bigl[\hat\beta_1\pm1.96\sqrt{\widehat{\Var}(\hat\beta_1)}\Bigr],\qquad \sqrt{\widehat{\Var}(\hat\beta_1)}=s_{\hat\beta_1}.
+\]
+注意估计方差的平方根就是标准误。
+
+当模型中没有交互作用效应时，这个计算相对简单。然而当存在交互作用时，估计标准误的计算公式就比较复杂。
+
+假设我们关注模型 3：
+\[
+h(t,\mathbf X)=h_0(t)\exp[\beta_1\mathrm{Rx}+\beta_2\log\mathrm{WBC}+\beta_3(\mathrm{Rx}\times\log\mathrm{WBC})],
+\]
+仍然假定 Rx 是所关心的 (0,1) 暴露变量。那么控制 log WBC 变量后 Rx 效应的 HR 公式为 $\HR=\exp[\beta_1+\beta_3\log\mathrm{WBC}]$。
+
+计算涉及交互作用效应的 HR 的置信区间，难点在于估计方差的计算。当没有交互作用、所关心的参数是单个回归系数时，这个方差可以直接从估计系数与相应标准误的列表中得到。
+
+对模型 3，可以把估计的 HR 公式写成 $\exp[\hat\ell]$，其中 $\ell$ 是线性函数 $\beta_1+\beta_3\log\mathrm{WBC}$，$\hat\ell$ 是用 ML 估计得到的这个线性函数的估计值。
+
+要得到 $\exp[\ell]$ 的 95\% CI，必须对 $\ell$ 的 CI 取指数：
+\begin{equation}
+95\%\ \mathrm{CI}\text{ for }\HR=\exp[\ell]:\quad \exp\Bigl[\hat\ell\pm1.96\sqrt{\widehat{\Var}(\hat\ell)}\Bigr].
+\label{eq:c3-ci-ell}
+\end{equation}
+
+这个 CI 公式虽然是由使用模型 3 的例子引出的，但实际上是 Cox PH 模型中任何所关心的 HR 的 95\% CI 的一般公式。
+一般而言，对于含有 (0,1) 暴露变量 $X_1$ 和交互项 $X_1W_1,\ldots,X_1W_k$ 的模型，线性函数可以取任何所关心的形式：
+\[
+\ell=\beta_1+\delta_1W_1+\delta_2W_2+\cdots+\delta_kW_k,
+\]
+其中 $\beta_1$ 是 $X_1$ 的系数，$\delta_j$ 是 $X_1W_j$ 的系数，$j=1,\ldots,k$。
+
+当 HR 涉及交互作用效应时，估计方差考虑的是估计回归系数的一个线性和。由于线性和中的系数是用同一个数据集估计的，这些系数彼此相关。
+因此，估计方差的计算必须同时考虑估计系数的方差与协方差，这使计算有些麻烦：
+\begin{equation}
+\widehat{\Var}(\hat\ell)=\widehat{\Var}(\hat\beta_1)+\sum_jW_j^2\,\widehat{\Var}(\hat\delta_j)+2\sum_jW_j\,\widehat{\Cov}(\hat\beta_1,\hat\delta_j)
++2\sum_{j}\sum_{k}W_jW_k\,\widehat{\Cov}(\hat\delta_j,\hat\delta_k),
+\label{eq:c3-var-ell}
+\end{equation}
+其中最后一项对 $j<k$ 求和。
+
+不过，大多数拟合 Cox 模型这类生存分析模型的软件过程，都把计算 $\hat\ell$ 这类线性函数的估计方差作为程序选项提供。
+关于 SAS 的“contrast”选项和 Stata 的“lincom”选项的用法，见计算机附录。
+
+应用这个公式时，用户从方差—协方差输出中得到估计的方差与协方差，并且必须为模型中由 $W$ 定义的效应修饰因素指定所关心的值。
+
+把这个方差公式应用于模型 3，得到
+\[
+\widehat{\Var}(\hat\ell)=\widehat{\Var}(\hat\beta_1)+(\log\mathrm{WBC})^2\,\widehat{\Var}(\hat\beta_3)+2(\log\mathrm{WBC})\,\widehat{\Cov}(\hat\beta_1,\hat\beta_3).
+\]
+由于 log WBC 是这里唯一的效应修饰因素，用户需要指定所关心的 log WBC 值，例如 log WBC $=2$ 和 log WBC $=4$。
+
+用 SAS 的 PHREG 过程中的“contrast”选项，我们在表~\ref{tab:c3-contrast} 中给出 log WBC 取两个值时 Rx 变量的 95\% CI。
+当 log WBC 为 2 时，估计 HR 为 5.32，95\% CI 为 (1.29, 21.91)；当 log WBC 为 4 时，估计 HR 为 2.68，95\% CI 为 (0.80, 8.97)。
+
+\begin{table}[htbp]
+\centering
+\caption{模型 3 中 Rx 的 HR 及 95\% CI（SAS 输出）}
+\label{tab:c3-contrast}
+\begin{tabular}{@{}c S[table-format=1.4] S[table-format=1.4] S[table-format=1.4] S[table-format=2.4]@{}}
+\toprule
+log WBC & {$\widehat{\HR}$} & {S.E.} & \multicolumn{2}{c}{95\% 置信限}\\
+\midrule
+2 & 5.3151 & 3.8410 & 1.2894 & 21.9101\\
+4 & 2.6809 & 1.6520 & 0.8013 & 8.9700\\
+\bottomrule
+\end{tabular}
+\TableNote{S.E. 为 $\widehat{\HR}$ 本身的标准误（delta 方法）；置信限按式~\eqref{eq:c3-ci-ell} 在对数尺度上构造。用 R 复算一致。}
+\end{table}
+
+这些结果提示 log WBC 与 Rx 之间存在交互作用，与前面报告的模型 3 交互作用检验不显著的结果相矛盾，这主要可以归因于本研究样本量小（$n=42$）。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/c3_interaction_hr}
+\caption{补充图：模型 3 中安慰剂 vs 治疗的 HR 随 log WBC 的变化，阴影为按式~\eqref{eq:c3-ci-ell}、\eqref{eq:c3-var-ell} 计算的逐点 95\% CI；
+黑点与误差线即表~\ref{tab:c3-contrast} 的两个值，红色虚线为模型 2 的常数 HR 3.65}
+\label{fig:c3-inter}
+\end{figure}
+
+\begin{notebox}[补充理解：为什么“两个 CI 看起来不同”≠“有交互作用”]
+图~\ref{fig:c3-inter} 可以帮助理解上文提到的“矛盾”。HR 的点估计确实随 log WBC 增大而下降（5.32 $\to$ 2.68），
+但两个置信区间大幅\textbf{重叠}，而且整条 95\% 置信带完全能容纳一条水平线（例如模型 2 的 3.65）。
+交互作用检验问的恰恰是“这条线的斜率 $\beta_3$ 是否为 0”，其 $p=0.51$，说明数据不足以证明斜率不为 0。
+“log WBC＝2 时 CI 不含 1、log WBC＝4 时 CI 含 1”只是因为两处的精度不同（log WBC＝4 附近治疗组的人很少），
+并不能据此断言效应不同——比较“显著”与“不显著”本身不是一个有效的统计检验。
+\end{notebox}
+
+% ------------------------------------------------------------------
+\subsection{用 Cox PH 模型得到调整生存曲线}
+从生存分析的角度看，人们希望得到的两个主要量是\textbf{估计的风险比}和\textbf{估计的生存曲线}。刚才已经介绍了如何计算风险比，现在转向用 Cox 模型估计生存曲线。
+
+回忆一下，如果不用模型拟合生存数据，可以用 Kaplan--Meier 方法估计生存曲线。这样的 KM 曲线画成阶梯函数，如缓解数据例子所示（图~\ref{fig:c2-km-both}）。
+
+当用 Cox 模型拟合生存数据时，可以得到对用作预测变量的解释变量进行调整的生存曲线。这些曲线称为\term{调整生存曲线}{adjusted survival curves}，
+与 KM 曲线一样，它们也画成阶梯函数。
+
+Cox PH 模型的风险函数公式~\eqref{eq:c3-cox} 可以转换为相应的生存函数公式：
+\begin{equation}
+S(t,\mathbf X)=\bigl[S_0(t)\bigr]^{e^{\sum_{i=1}^{p}\beta_iX_i}} .
+\label{eq:c3-surv}
+\end{equation}
+这个生存函数公式是确定调整生存曲线的基础。注意这个公式说的是：预测变量为向量 $\mathbf X$ 的研究对象在时间 $t$ 的生存函数，
+等于一个\term{基线生存函数}{baseline survival function} $S_0(t)$ 的若干次幂，幂次等于 $\beta_iX_i$ 之和的指数。
+
+\begin{derivationbox}[补充推导：式~\eqref{eq:c3-surv} 从哪里来？]
+由第 1 章式~\eqref{eq:c1-S-from-h}，$S(t,\mathbf X)=\exp\bigl[-\int_0^t h(u,\mathbf X)\dd u\bigr]$。把 Cox 模型代入，指数部分不含 $u$，可以提到积分号外：
+\[
+S(t,\mathbf X)=\exp\Bigl[-e^{\sum\beta_iX_i}\int_0^t h_0(u)\dd u\Bigr]
+=\Bigl\{\exp\Bigl[-\int_0^t h_0(u)\dd u\Bigr]\Bigr\}^{e^{\sum\beta_iX_i}}
+=\bigl[S_0(t)\bigr]^{e^{\sum\beta_iX_i}} .
+\]
+因为 $0<S_0(t)\le1$，幂次越大，$S$ 越小：风险越高的人，生存曲线越低。而且由于对所有 $t$ 幂次都相同，
+两条曲线\textbf{一高一低、永不交叉}——这正是第 VIII 节 PH 假定在生存函数上的表现。
+\end{derivationbox}
+
+估计的生存函数可以用通常的“帽子”记号写成
+\begin{equation}
+\hat S(t,\mathbf X)=\bigl[\hat S_0(t)\bigr]^{e^{\sum_{i=1}^{p}\hat\beta_iX_i}} .
+\label{eq:c3-surv-hat}
+\end{equation}
+$\hat S_0(t)$ 和 $\hat\beta_i$ 由拟合 Cox 模型的计算机程序提供。然而，在计算机程序能计算估计的生存曲线之前，研究者必须先指定各个 $X$ 的值。
+
+例如，考虑缓解数据的模型 2，用风险函数和相应的生存函数写出的拟合模型为
+\[
+\hat h(t,\mathbf X)=\hat h_0(t)\,e^{1.294\,\mathrm{Rx}+1.604\,\log\mathrm{WBC}},\qquad
+\hat S(t,\mathbf X)=\bigl[\hat S_0(t)\bigr]^{\exp(1.294\,\mathrm{Rx}+1.604\,\log\mathrm{WBC})}.
+\]
+指定向量 $\mathbf X$ 的取值（其分量为 Rx 与 log WBC），就可以得到一条具体的生存曲线。
+
+例如，若 Rx $=1$、log WBC $=2.93$，把这些值代入公式即可得到估计的生存曲线：
+\[
+\hat S(t,\mathbf X)=\bigl[\hat S_0(t)\bigr]^{\exp(1.294(1)+1.604(2.93))}=\bigl[\hat S_0(t)\bigr]^{\exp(5.99)}=\bigl[\hat S_0(t)\bigr]^{400.9}.
+\]
+注意 2.93 是整个数据集 42 名研究对象的 log WBC 总均值。
+
+同样，若 Rx $=0$、log WBC $=2.93$，估计的生存曲线为
+\[
+\hat S(t,\mathbf X)=\bigl[\hat S_0(t)\bigr]^{\exp(1.294(0)+1.604(2.93))}=\bigl[\hat S_0(t)\bigr]^{\exp(4.70)}=\bigl[\hat S_0(t)\bigr]^{109.9}.
+\]
+
+每个表达式都给出一条调整生存曲线，调整针对的是为 $X$ 所指定的值。注意对每个表达式，可以对任何 $t$ 值求出生存概率。
+
+刚才得到的两个公式使我们能够比较调整了协变量 log WBC 后不同治疗组的生存曲线。两条曲线描述的都是假定 log WBC 取相同值（这里是 2.93）时随时间变化的估计生存概率。
+
+通常，计算调整生存曲线时，所调整协变量的取值选为算术均值或中位数这样的平均值。事实上，大多数 Cox 模型的计算机程序会自动对每个被调整的协变量使用全部研究对象的均值。
+
+在我们的例子中，缓解数据集全部 42 名研究对象的 log WBC 均值为 2.93，这就是为什么我们在调整生存曲线公式中选取这个值。
+
+更一般地，如果想比较暴露变量两个水平的生存曲线，并调整若干协变量，可以把每条曲线的公式写成：
+\begin{align}
+\text{暴露者：}\quad &\hat S(t,\mathbf X_1)=\bigl[\hat S_0(t)\bigr]^{\exp[\hat\beta_1(1)+\sum_{i\ne1}\hat\beta_i\bar X_i]},\label{eq:c3-adj-exp}\\
+\text{非暴露者：}\quad &\hat S(t,\mathbf X_0)=\bigl[\hat S_0(t)\bigr]^{\exp[\hat\beta_1(0)+\sum_{i\ne1}\hat\beta_i\bar X_i]}.\label{eq:c3-adj-unexp}
+\end{align}
+注意我们假定暴露变量是 $X_1$，其估计系数为 $\hat\beta_1$；暴露者的 $X_1$ 取 1，非暴露者取 0。
+
+此外，如果想得到一条对模型中\textbf{所有}协变量都进行调整的生存曲线，使用每个协变量均值的一般公式为
+\begin{equation}
+\hat S(t,\bar{\mathbf X})=\bigl[\hat S_0(t)\bigr]^{\exp[\sum\hat\beta_i\bar X_i]} .
+\label{eq:c3-adj-all}
+\end{equation}
+这个公式给出的是\textbf{一条}调整生存曲线，而不是每个暴露组各一条。
+
+为说明这个公式，再考虑缓解数据：我们想得到一条对含 Rx 与 log WBC 两个变量的拟合 Cox 模型中的 Rx 和 log WBC 都进行调整的生存曲线。
+使用每个协变量的均值，Rx 的均值为 0.5，log WBC 的均值同前为 2.93。
+
+为得到同时调整 Rx 与 log WBC 的单条生存曲线，把均值代入所拟合模型的调整生存曲线公式。公式及所得的调整生存曲线表达式为
+\[
+\hat S(t,\bar{\mathbf X})=\bigl[\hat S_0(t)\bigr]^{\exp(1.294(0.5)+1.604(2.93))}=\bigl[\hat S_0(t)\bigr]^{\exp(5.35)}=\bigl[\hat S_0(t)\bigr]^{210.6}.
+\]
+（注意，对于缓解数据，我们关心的是比较两个暴露组，所以使用单条生存曲线并不合适。）
+
+由这个生存曲线表达式，可以对任何指定的 $t$ 值计算生存概率。用计算机软件画这条生存曲线时，所选的 $t$ 值是研究中所有发生事件的人的失效时间。
+这一过程由计算机自动完成，用户不必逐一指定每个失效时间。
+
+从拟合 Cox 模型得到的调整生存曲线图通常画成阶梯函数。例如，图~\ref{fig:c3-adjusted}(a) 是把治疗状态指定为 1 或 0、log WBC 取均值 2.93 所得到的两条调整生存曲线的阶梯函数。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/c3_adjusted_curves}
+\caption{缓解数据模型 2 的调整生存曲线（log WBC＝2.93）。(a) 指数 110.1 与 401.5 由未四舍五入的系数算得（用 1.294 与 1.604 则为正文中的 109.9 与 400.9）。(b) 补充：把调整曲线（实线）与第 2 章的 KM 曲线（点线）放在一起。}
+\label{fig:c3-adjusted}
+\end{figure}
+
+\begin{notebox}[补充理解：调整曲线与 KM 曲线差在哪里？]
+图~\ref{fig:c3-adjusted}(b) 中，调整后的两条曲线比 KM 曲线\textbf{靠得更近}：治疗组的调整曲线比其 KM 曲线低，安慰剂组的调整曲线在早期比其 KM 曲线高。
+这正是混杂调整的效果——KM 曲线中治疗组的平均 log WBC 较低（2.64），安慰剂组较高（3.22），调整曲线则把两组都“放到”同一个 log WBC＝2.93 上比较，
+把由 WBC 差异造成的那部分差距扣除了。这与风险比从 4.52（模型 1）降到 3.65（模型 2）是同一件事的两种表现。
+
+另外请注意，Cox 调整曲线的台阶出现在\textbf{全部 42 人}的每一个失效时间上（两组共用一个 $\hat S_0(t)$），而 KM 曲线的台阶只出现在各组自己的失效时间上。
+\end{notebox}
+
+接下来我们转向比例风险（PH）假定的概念。在下一节中，我们解释这个假定的含义，并给出一个不满足这个假定的例子。
+在后续的讲解中，我们将进一步讨论这个主题，介绍如何用统计方法评估这个假定是否满足，以及假定不满足时如何进行分析。
+
+% ------------------------------------------------------------------
+\subsection{PH 假定的含义}
+PH 假定要求 \textbf{HR 随时间保持不变}，或者等价地说，一个个体的风险与任何其他个体的风险成比例，比例常数与时间无关：
+$\hat h(t,\mathbf X^*)=$ 常数 $\times\,\hat h(t,\mathbf X)$。
+
+为理解 PH 假定，需要重新考虑比较解释变量两种不同取值 $\mathbf X^*$ 与 $\mathbf X$ 的 HR 公式。我们在第 V 节推导过这个公式（式~\eqref{eq:c3-hr}）：
+基线风险函数 $\hat h_0(t)$ 同时出现在风险比的分子和分母中，并从公式中约掉了。
+
+因此，风险比的最终表达式只涉及估计系数 $\hat\beta_i$ 以及 $\mathbf X^*$ 与 $\mathbf X$ 中每个变量的值。但由于基线风险被约掉了，最终表达式\textbf{不涉及时间 $t$}。
+
+因此，一旦拟合了模型并指定了 $\mathbf X^*$ 与 $\mathbf X$ 的值，估计风险比的指数表达式就是一个常数，不依赖于时间。如果把这个常数记为 $\hat\theta$，就可以把风险比写成
+\begin{equation}
+\frac{\hat h(t,\mathbf X^*)}{\hat h(t,\mathbf X)}=\hat\theta,\qquad
+\hat\theta=\exp\Bigl[\sum_{i=1}^{p}\hat\beta_i(X_i^*-X_i)\Bigr].
+\label{eq:c3-ph}
+\end{equation}
+这是表述比例风险假定的一个数学表达式。
+
+从图形上看，这个表达式说的是：比较任意两个个体的估计风险比，随时间画出来是一条水平线（常数）。
+
+另一种用数学表述比例风险假定的方式，是把个体 $\mathbf X^*$ 的风险函数表示为 $\hat\theta$ 乘以个体 $\mathbf X$ 的风险函数：
+\begin{equation}
+\hat h(t,\mathbf X^*)=\hat\theta\,\hat h(t,\mathbf X).
+\label{eq:c3-ph2}
+\end{equation}
+这个表达式说的是：一个个体的风险函数与另一个个体的风险函数成比例，比例常数为 $\hat\theta$，它不依赖于时间。
+
+为说明比例风险假定，再次考虑缓解数据中含 Rx 与 log WBC 两个变量的 Cox 模型。对这个模型，控制 log WBC 后比较安慰剂组（Rx＝1）与治疗组（Rx＝0）的估计风险比为
+\[
+\widehat{\HR}=\frac{\hat h(t,\ \mathrm{Rx}=1,\ \log\mathrm{WBC}=2.93)}{\hat h(t,\ \mathrm{Rx}=0,\ \log\mathrm{WBC}=2.93)}=\exp[1.294]=3.65,
+\]
+是一个常数。
+
+因此，安慰剂组（Rx＝1）的风险是治疗组（Rx＝0）风险的 3.65 倍，而且无论在什么时间这个值都是 3.65。换言之，用上述模型，安慰剂组的风险与治疗组的风险成比例，比例常数为 3.65。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/c3_ph_meaning}
+\caption{补充图：PH 假定的三种等价“画像”（基线风险的形状为任意选取的示意曲线，HR＝3.65）。
+(a) 两条风险函数处处相差 3.65 倍；(b) 取对数后是两条\textbf{平行线}，间距 $\ln3.65=1.29$；(c) 生存函数满足 $S_1=S_0^{3.65}$，不会交叉。}
+\label{fig:c3-ph}
+\end{figure}
+
+\begin{notebox}[补充理解：“比例”指的是什么？]
+初学者常把 PH 误解为“风险函数是常数”或“两组生存曲线的差距不变”。都不对：
+\begin{itemize}
+  \item PH \textbf{不要求}风险随时间不变——图~\ref{fig:c3-ph}(a) 中基线风险上下起伏，完全允许；
+  \item PH 也\textbf{不是}说两条生存曲线的距离不变——图~\ref{fig:c3-ph}(c) 中两条曲线的垂直距离先变大后变小；
+  \item PH 说的只是：两组风险的\textbf{比值}不随时间变化。在对数风险图上它表现为平行线，这正是第 4 章用“log-log 生存曲线是否平行”来检查 PH 假定的依据
+        （因为 $\ln[-\ln S(t,\mathbf X)]=\ln[-\ln S_0(t)]+\sum\beta_iX_i$，不同 $\mathbf X$ 之间只差一个常数）。
+\end{itemize}
+\end{notebox}
+
+\paragraph{不满足 PH 的例子。}为进一步说明比例风险的概念，下面举一个不满足比例风险假定的情形。
+
+在这个例子中，我们考虑一项研究：癌症患者被随机分配接受手术，或者只接受放疗而不手术。因此我们有一个表示手术状态的 (0,1) 暴露变量：
+患者接受手术为 0，不接受手术为 1：
+\[
+E=\begin{cases}0,&\text{手术},\\1,&\text{不手术}.\end{cases}
+\]
+再假设这个暴露变量是唯一关心的变量，于是分析这些数据的 Cox PH 模型只含一个表示暴露的变量 $E$：$h(t,\mathbf X)=h_0(t)e^{\beta E}$。
+
+现在要考虑的问题是：上面这个含变量 $E$ 的 Cox 模型是否适合这种情形？要回答这个问题，我们注意到：当患者接受大手术（例如切除癌性肿瘤）时，
+在康复早期通常有很高的手术并发症乃至死亡风险；而一旦患者度过这一早期危险期，手术的益处（如果有的话）就可以显现出来。
+
+因此，在比较手术与不手术的研究中，我们可能预期看到两组的风险函数如图~\ref{fig:c3-cross} 所示。注意这两个函数大约在第 3 天交叉：
+3 天之前，手术组的风险高于不手术组；3 天之后，手术组的风险低于不手术组。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.33\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c3_hazcross_book}
+\caption{原图}
+\end{subfigure}\hfill
+\begin{subfigure}{0.64\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/c3_hazards_cross}
+\caption{补充：示意性的风险函数（左）及其比值 HR$(t)$（右，对数刻度）}
+\end{subfigure}
+\caption{风险函数交叉的例子：手术（$E=0$）与不手术（$E=1$）。Hazards cross＝风险交叉}
+\label{fig:c3-cross}
+\end{figure}
+
+仔细看上图可以发现：在第 2 天（$t=2$），不手术者（$E=1$）与手术者（$E=0$）的风险比小于 1；相反，在第 5 天（$t=5$），不手术者与手术者的风险比大于 1：
+\[
+\text{第 2 天：}\ \frac{\hat h(t=2,E=1)}{\hat h(t=2,E=0)}<1,\qquad
+\text{第 5 天：}\ \frac{\hat h(t=5,E=1)}{\hat h(t=5,E=0)}>1 .
+\]
+
+因此，如果上面对各组风险函数的描述是准确的，风险比就不是随时间恒定的。也就是说，风险比在 3 天之前是某个小于 1 的数，3 天之后则大于 1。
+
+所以在这种情形下使用 Cox PH 模型是不合适的，因为 PH 模型假定风险比随时间恒定，而我们的情形中风险比随时间变化。
+
+事实上，如果使用上面的 Cox PH 模型，在任何时间比较暴露者与非暴露者的估计风险比都由常数 $e^{\hat\beta}$ 给出，不随时间变化。
+
+这个例子说明了一个一般规则：\textbf{如果风险函数交叉，PH 假定就不可能成立，Cox PH 模型就不合适}。
+
+此时自然会问：如果 Cox PH 模型不合适，应当怎样进行分析？这个问题在第 5 章和第 6 章讨论。不过，就刚才的手术研究例子，我们先简要回答。
+
+实际上，对这个手术研究有好几种分析选择，包括：
+\begin{itemize}
+  \item 按暴露变量分层进行分析，即不拟合任何模型，而是分别求每个暴露组的 Kaplan--Meier 曲线；
+  \item 从第 3 天开始分析，对存活了 3 天的人使用 Cox PH 模型；
+  \item 对 3 天之前拟合一个 Cox 模型，对 3 天之后拟合另一个 Cox 模型，得到两个时间段各自的风险比估计 $\widehat{\HR}(<3\text{ 天})$ 与 $\widehat{\HR}(>3\text{ 天})$；
+  \item 拟合一个修改过的 Cox 模型，其中包含一个度量暴露与时间交互作用的随时间变化的变量（例如 $E\times t$），这个模型称为扩展的 Cox 模型。
+\end{itemize}
+
+这些选择的进一步讨论见后续各章。这里要指出的是，不同的选择可能导致不同的结论，所以研究者可能需要根据实际得到的数据权衡各种选择的相对优劣，然后决定哪一种最好。
+
+在结束本节之前最后说一句：虽然我们已经说明了风险交叉时 PH 假定不成立，但还没有说明如何判断 PH 假定\textbf{成立}。这是第 4 章“比例风险假定的检验”的主题。
+
+\begin{keybox}
+风险交叉 $\Rightarrow$ PH 不成立；\quad 但是 \quad ? $\Rightarrow$ PH 成立 \quad（见第 4 章：评估 PH 假定）
+\end{keybox}

@@ -1,0 +1,277 @@
+% 第 4 章 (b)：IV 观察 vs 期望图；V GOF 检验；VI 时依协变量；小结
+\subsection{图示法 2：观察 vs 期望图}
+用观察 vs 期望图评估 PH 假定，是后面将要介绍的拟合优度（GOF）检验法的图示版本，因此是 log-log 生存曲线法之外的一个合理选择。
+
+与 log-log 方法一样，观察 vs 期望方法也可以用两种策略中的一种或两种来进行：(1) 逐个评估变量的 PH 假定；(2) 调整其他变量后评估 PH 假定。
+调整其他变量的策略用分层 Cox PH 模型来形成观察图：PH 模型中含有要调整的变量，被分层的变量就是所评估的预测变量。分层 Cox 方法在第 5 章介绍。
+这里只介绍逐个变量的策略，它用 KM 曲线得到观察图。
+
+用逐个变量的策略，首先要按所评估预测变量的类别对数据分层，然后对每一类分别求 KM 曲线，得到\textbf{观察图}。
+
+例如，对前面一直使用的 42 名白血病患者的缓解数据，治疗组与安慰剂组（每组 21 人）的 KM 图就是“观察”图。
+
+要得到“\textbf{期望}”图，我们拟合一个含所评估预测变量的 Cox PH 模型，把该预测变量每一类的取值分别代入估计生存曲线公式，从而得到每一类各自的估计生存曲线。
+
+例如，仍用缓解数据，拟合只含 Rx 一个变量的 Cox PH 模型：
+\[
+h(t,\mathbf X)=h_0(t)e^{\beta_1\mathrm{Rx}},\qquad \hat S(t,\mathbf X)=\bigl[\hat S_0(t)\bigr]^{\exp[\hat\beta_1\mathrm{Rx}]}.
+\]
+用这个 Cox 模型相应的生存曲线公式，分别代入 0（治疗组）和 1（安慰剂组），就得到两条期望曲线。
+
+为了比较观察图与期望图，把两组图画在同一张图上，如图~\ref{fig:c4-oe-rx-sex}(a) 所示。
+
+如果对所评估预测变量的每一类，观察图与期望图都彼此“接近”，就可以得出 PH 假定成立的结论；反之，如果有一个或多个类别的观察图与期望图相差很大，就得出 PH 假定不成立的结论：
+\[
+\text{观察与期望接近}\Rightarrow\text{符合 PH 假定};\qquad \text{二者相差很大}\Rightarrow\text{PH 假定不成立}.
+\]
+
+对上面的例子，每个治疗组的观察曲线与期望曲线看起来都相当接近。因此用这种图示方法，可以得出治疗变量满足 PH 假定的结论。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.25\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c4_oe_rx_book}\\[2pt]
+\includegraphics[width=\linewidth]{figures/orig/c4_oe_sex_book}
+\caption{原图}
+\end{subfigure}\hfill
+\begin{subfigure}{0.73\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/c4_oe_rx_sex}
+\caption{按缓解数据重绘：粗实线为观察（KM），细虚线为期望（只含该变量的 Cox 模型）}
+\end{subfigure}
+\caption{缓解数据的观察 vs 期望图：左为按 Rx，右为按性别}
+\label{fig:c4-oe-rx-sex}
+\end{figure}
+
+这种图示方法明显的缺点是：在比较某一类的观察与期望曲线时，如何判断“\textbf{多接近才算接近}”。这与比较 log-log 生存曲线时判断“多平行才算平行”类似。
+这里我们建议：只有当观察图与期望图\textbf{相差很大}时，才认为 PH 假定不成立。
+
+再举一个例子，仍用缓解数据，考虑按性别的观察 vs 期望图（图~\ref{fig:c4-oe-rx-sex} 右）。注意男性和女性的观察曲线在大约第 12 周交叉，
+而期望曲线实际上并不相交，女性的期望曲线在整个随访期间都位于男性之下。而且，对男性和女性分别来看，观察曲线与期望曲线也相差很大。
+
+因此，上面的图提示性别变量不满足 PH 假定。用 log-log 生存曲线时我们也得到了同样的结论：两条曲线相交，因而明显不平行。
+
+\begin{notebox}[补充理解：期望曲线为什么“永不交叉”？]
+期望曲线来自只含性别的 Cox 模型：$\hat S(t,\text{女})=[\hat S_0(t)]^{e^{\hat\beta}}$，$\hat S(t,\text{男})=\hat S_0(t)$。
+同一个 $\hat S_0(t)$ 取不同的幂，结果一条始终在另一条之上（第 3 章 VII 节的推导）。所以期望曲线是“PH 成立时数据\textbf{应该}长成的样子”；
+观察曲线若交叉，就说明数据与 PH 模型的这种“预言”不符。这正是该方法被称为 GOF 检验图示版本的原因。
+\end{notebox}
+
+\paragraph{连续变量。}用观察 vs 期望图评估一个连续变量的 PH 假定时，观察图的求法与分类变量相同：把连续变量的类别构成层，再求每一类的 KM 曲线。
+
+不过，对于连续预测变量，计算期望图有两种选择。
+
+\textbf{方法 1}：使用含 $k-1$ 个哑变量的 Cox PH 模型来表示 $k$ 个类别。某一类别的期望图就是一条调整生存曲线：把定义该类别的哑变量取值代入估计生存曲线公式。对类别 $c$：
+\[
+h(t,\mathbf X)=h_0(t)\exp\Bigl(\sum_{i=1}^{k-1}\beta_iX_{ci}\Bigr),\qquad
+\hat S(t,\mathbf X_c)=\bigl[\hat S_0(t)\bigr]^{\exp(\sum\hat\beta_iX_{ci})},
+\]
+其中 $\mathbf X_c=(X_{c1},X_{c2},\ldots,X_{c,k-1})$ 是类别 $c$ 的哑变量取值。
+
+\textbf{方法 2}：使用含所评估连续预测变量（比如 $X$）本身的 Cox PH 模型 $h(t,X)=h_0(t)\exp(\beta X)$。期望图仍作为调整生存曲线求得：指定能区分各类别的预测变量取值，
+例如使用每一类内的预测变量均值 $\bar X_c$：
+\[
+\hat S(t,\bar X_c)=\bigl[\hat S_0(t)\bigr]^{\exp(\hat\beta\bar X_c)} .
+\]
+
+为说明这两种方法，考虑缓解数据中的连续变量 log WBC。要评估这个变量的 PH 假定，首先把 log WBC 分成比如低、中、高三类，观察图就是这三层各自的 KM 曲线。
+
+用方法 1，期望图通过拟合含两个哑变量 $X_1$、$X_2$ 的 Cox PH 模型得到：$h(t,\mathbf X)=h_0(t)\exp(\beta_1X_1+\beta_2X_2)$，其中 $X_1$ 在高时取 1、其他时取 0，
+$X_2$ 在中时取 1、其他时取 0。因此 log WBC 高时 $(X_1,X_2)=(1,0)$，中时为 $(0,1)$，低时为 $(0,0)$。
+
+把三种 $X_1,X_2$ 取值分别代入估计生存曲线公式，就得到高、中、低三类的期望生存图：
+\[
+\hat S(t,\mathbf X_{\text{高}})=\bigl[\hat S_0(t)\bigr]^{\exp(\hat\beta_1)},\quad
+\hat S(t,\mathbf X_{\text{中}})=\bigl[\hat S_0(t)\bigr]^{\exp(\hat\beta_2)},\quad
+\hat S(t,\mathbf X_{\text{低}})=\hat S_0(t).
+\]
+
+图~\ref{fig:c4-oe-wbc}(a) 把方法 1 的观察图与期望图画在同一张图上。虽然有一些差异，特别是低 log WBC 类在随访早期，但总体上这些图提示 log WBC 满足 PH 假定。
+
+用方法 2，期望图首先通过拟合含连续变量 log WBC 的 Cox PH 模型得到：
+\[h(t,\mathbf X)=h_0(t)\exp[\beta(\log\mathrm{WBC})].\]
+然后对能概括三个类别的 log WBC 取值求调整生存曲线。
+用缓解数据算得低、中、高三类的 log WBC 均值分别为 1.91、2.64 和 3.83，把它们代入估计生存曲线公式：
+\[
+\hat S(t,\mathbf X_{\text{高}})=\bigl[\hat S_0(t)\bigr]^{\exp[3.83\hat\beta]},\quad
+\hat S(t,\mathbf X_{\text{中}})=\bigl[\hat S_0(t)\bigr]^{\exp[2.64\hat\beta]},\quad
+\hat S(t,\mathbf X_{\text{低}})=\bigl[\hat S_0(t)\bigr]^{\exp[1.91\hat\beta]}.
+\]
+
+方法 2 的观察图与期望图见图~\ref{fig:c4-oe-wbc}(b)。与方法 1 一样，虽然各类别内有一些差异，但总体上这些图提示 log WBC 变量满足 PH 假定。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/c4_oe_wbc}
+\caption{log WBC 的观察 vs 期望图（按缓解数据绘制）：(a) 方法 1，两个哑变量；(b) 方法 2，log WBC 作为连续变量，代入各组均值}
+\label{fig:c4-oe-wbc}
+\end{figure}
+
+% ------------------------------------------------------------------
+\subsection{拟合优度（GOF）检验法}
+GOF 检验法很有吸引力，因为它为评估某个预测变量的 PH 假定提供了检验统计量和 $P$ 值。因此，与使用两种图示方法中的任何一种通常所能做到的相比，
+研究者用统计检验可以做出更客观的判断。
+
+文献中提出了多种评估 PH 假定的检验。这里介绍 Harrell 和 Lee（1986）的检验，它是 Schoenfeld（1982）最初提出的检验的一个变体，
+基于 Schoenfeld 定义的残差，现在称为 \term{Schoenfeld 残差}{Schoenfeld residuals}。
+
+对模型中的每个预测变量，每个发生事件的研究对象都有一个 Schoenfeld 残差。例如，考虑含三个预测变量 RX、LOGWBC 和 SEX 的 Cox PH 模型
+$h(t,\mathbf X)=h_0(t)\exp(\beta_1\mathrm{RX}+\beta_2\log\mathrm{WBC}+\beta_3\mathrm{SEX})$。那么对每个发生事件的研究对象，都定义了三个 Schoenfeld 残差，每个预测变量一个。
+
+假设研究对象 $i$ 在时间 $t$ 发生事件。那么她的 LOGWBC 的 Schoenfeld 残差，就是她观察到的 log 白细胞计数，减去在时间 $t$ 仍处于风险的其他研究对象 log 白细胞计数的加权平均。
+权重是每个研究对象的风险：
+\[
+\text{第 }i\text{ 人 LOGWBC 的 Schoenfeld 残差}=\text{观察到的 LOGWBC}-\text{LOGWBC 的加权平均}.
+\]
+
+这个统计检验背后的思想是：如果某个协变量满足 PH 假定，那么该协变量的 Schoenfeld 残差就与生存时间无关。
+
+检验的实施可以看作三个步骤：
+\begin{enumerate}
+  \item 运行 Cox PH 模型，得到每个预测变量的 Schoenfeld 残差；
+  \item 构造一个对失效顺序排秩的变量：最早发生事件的研究对象取 1，其次取 2，依此类推；
+  \item 检验前两步构造的变量之间的相关性。原假设是 Schoenfeld 残差与失效时间秩之间的相关系数为零（$H_0:\rho=0$）。
+\end{enumerate}
+拒绝原假设导致 PH 假定不成立的结论。
+
+Stata、SAS、SPSS 和 R 中 PH 假定检验的实施方法见计算机附录。Stata 使用的是我们刚才所描述检验的一个小变体：它用\textbf{标化的} Schoenfeld 残差代替 Schoenfeld 残差
+（Grambsch and Therneau, 1994）。两种检验通常（但并不总是）给出相似的结果。
+
+为说明统计检验的方法，回到缓解数据的例子。下面的输出给出拟合含治疗组与 log WBC 两个变量的 Cox PH 模型所得到的两个变量的 $P(\mathrm{PH})$ 值：
+
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=1.3] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+变量 & {Coeff.} & {StErr.} & {$P(\mathrm{PH})$}\\
+\midrule
+Rx & 1.294 & 0.422 & 0.944\\
+log WBC & 1.604 & 0.329 & 0.917\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+两个变量的 $P(\mathrm{PH})$ 值都相当高，提示两个变量都满足 PH 假定。注意，每个 $P$ 值检验的都是在模型中已包含其他预测变量的条件下某一个变量的假定。
+例如，Rx 的 $P(\mathrm{PH})=0.944$ 是在假定 log WBC 满足 PH 的条件下评估 Rx 的 PH 假定。
+
+再看另一个例子：在 log WBC 和治疗组之外再加入变量 SEX 的 Cox PH 模型的计算机结果如下。
+
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=1.3] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+变量 & {Coeff.} & {StErr.} & {$P(\mathrm{PH})$}\\
+\midrule
+Rx & 1.391 & 0.457 & 0.935\\
+log WBC & 1.594 & 0.330 & 0.828\\
+Sex & 0.263 & 0.449 & 0.031\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+log WBC 和治疗组的 $P(\mathrm{PH})$ 值仍然不显著，但 SEX 的 $P(\mathrm{PH})$ 值在 0.05 水平以下显著。这个结果提示 log WBC 和治疗组满足 PH 假定，而 SEX 不满足。
+用前面介绍的图示方法，我们对这些变量得出了同样的结论。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/c4_schoenfeld}
+\caption{补充图：含 Rx、log WBC 与 Sex 的模型中，各变量的 Schoenfeld 残差对失效时间之秩作图（直线为最小二乘趋势线）。
+标题中的 $r$ 与 $P$ 即 Harrell--Lee 检验的相关系数与 $P(\mathrm{PH})$。}
+\label{fig:c4-schoenfeld}
+\end{figure}
+
+\begin{notebox}[补充理解：从图上“看见”GOF 检验]
+图~\ref{fig:c4-schoenfeld} 把 Harrell--Lee 检验的三个步骤直接画了出来。Rx 和 log WBC 的残差围绕 0 随机散布，趋势线几乎水平；
+Sex 的残差则在早期多为正、后期多为负（$r=-0.39$）。Sex＝1 表示女性：正残差意味着“失效者是女性的比例高于风险集的加权平均”，
+所以早期女性相对容易失效，后期反过来——这正是图~\ref{fig:c4-loglog-km}(c) 中两条 log-log 曲线交叉的另一种表达。
+R 的 \texttt{cox.zph(fit, transform="rank")} 用的是标化残差的得分检验（与 Stata 相同），对 Sex 给出 $P=0.025$，结论一致。
+\end{notebox}
+
+\paragraph{关于统计检验的几点说明。}关于检验方法的一个重要观点是：统计检验永远不能“证明”原假设，最多只能说没有足够的证据拒绝原假设。$P$ 值可能受样本量驱动：
+如果样本很小，即使严重违反原假设也可能在统计上不显著；反之，如果样本很大，轻微违反原假设也可能高度显著。
+
+与图示方法的主观性相比，统计检验提供了一种更客观的评估 PH 假定的方法。不过，图示方法使研究者能够发现偏离 PH 假定的具体形式——研究者能从图中看出发生了什么。
+因此我们建议：评估 PH 假定时，研究者在做出最终决定之前，\textbf{既用图示方法，也用统计检验}。
+
+% ------------------------------------------------------------------
+\subsection{用时依协变量评估 PH 假定}
+当用时依变量评估某个不随时间变化的变量的 PH 假定时，Cox 模型被扩展为包含乘积（即交互作用）项，由所评估的变量与某个时间函数相乘构成。
+扩展的 Cox 模型含有形如 $X\times g(t)$ 的乘积项，其中 $g(t)$ 是时间的函数。
+
+逐个评估预测变量时，扩展的 Cox 模型对预测变量 $X$ 取如下一般形式：
+\begin{equation}
+h(t,\mathbf X)=h_0(t)\exp[\beta X+\delta(X\times g(t))].
+\label{eq:c4-ext1}
+\end{equation}
+$g(t)$ 的一种选择就是 $g(t)=t$，此时乘积项为 $X\times t$。也可以有其他选择，例如 $\log t$，或者如下的“\term{Heaviside 函数}{heaviside function}”：
+\[
+g(t)=\begin{cases}1,& t\ge t_0,\\0,& t<t_0.\end{cases}
+\]
+
+用上述逐个变量的模型，通过检验乘积项的显著性来评估 PH 假定。原假设为“$\delta$ 等于零”。注意如果原假设成立，模型就退化为只含单个变量 $X$ 的 Cox PH 模型 $h(t,\mathbf X)=h_0(t)\exp[\beta X]$。
+
+检验可以用 Wald 统计量或似然比统计量进行。无论哪种，在原假设下检验统计量都服从自由度为 1 的卡方分布。
+
+例如，如果要评估 Sex 的 PH 假定，可以把 Cox 模型扩展为在 Sex 之外再包含变量 Sex $\times\,t$：$h(t,\mathbf X)=h_0(t)\exp[\beta_1\mathrm{Sex}+\beta_2(\mathrm{Sex}\times t)]$。
+如果乘积项的系数显著，就可以得出 Sex 不满足 PH 假定的结论。\footnote{反之，如果 $H_0:\beta_2=0$ 的检验不显著，我们只能得出结论：数据不支持\textbf{这一特定形式}的扩展 Cox 模型。}
+
+除了逐个变量的策略，扩展的 Cox 模型也可以用来同时评估多个预测变量的 PH 假定，以及在调整模型中其他预测变量后评估某一个预测变量的 PH 假定。
+
+\paragraph{同时评估多个预测变量。}要同时评估多个预测变量的 PH 假定，扩展模型的形式为
+\begin{equation}
+h(t,\mathbf X)=h_0(t)\exp\Bigl(\sum_{i=1}^{p}\bigl[\beta_iX_i+\delta_i\,X_i\times g_i(t)\bigr]\Bigr),
+\label{eq:c4-extp}
+\end{equation}
+这个模型既把所评估的预测变量作为主效应项，也作为与某个时间函数的乘积项。注意不同的预测变量可能需要不同的时间函数，因此用记号 $g_i(t)$ 表示第 $i$ 个预测变量的时间函数。
+
+用上述模型同时检验 PH 假定，就是评估“所有 $\delta_i$ 系数都等于零”的原假设 $H_0:\delta_1=\delta_2=\cdots=\delta_p=0$。这需要自由度为 $p$ 的似然比卡方统计量，$p$ 为所评估的预测变量个数：
+\[
+\mathrm{LR}=-2\ln L_{\text{PH 模型}}-(-2\ln L_{\text{扩展 Cox 模型}})\ \dot\sim\ \chi^2_p\quad(H_0\text{ 下}).
+\]
+LR 统计量计算的是 PH 模型的对数似然统计量（$-2\ln L$）与扩展 Cox 模型的对数似然统计量之差。注意在原假设下，模型退化为 Cox PH 模型 $h(t,\mathbf X)=h_0(t)\exp(\sum\beta_iX_i)$。
+
+举例来说，评估缓解数据中 Rx、log WBC 和 Sex 三个预测变量的 PH 假定。扩展的 Cox 模型为
+\[
+\begin{aligned}
+h(t,\mathbf X)=h_0(t)\exp\bigl[&\beta_1(\mathrm{Rx})+\beta_2(\log\mathrm{WBC})+\beta_3(\mathrm{Sex})\\
+&+\delta_1\,\mathrm{Rx}\times g(t)+\delta_2\,\log\mathrm{WBC}\times g(t)+\delta_3\,\mathrm{Sex}\times g(t)\bigr],
+\end{aligned}
+\]
+其中三个函数 $g_i(t)$ 都取同一个 Heaviside 函数：$t\ge7$ 周时 $g(t)=1$，$t<7$ 周时 $g(t)=0$。原假设是三个 $\delta$ 系数都等于零，检验统计量是自由度为 3 的似然比卡方。
+
+如果上述检验显著，就可以得出结论：模型中至少有一个预测变量不满足 PH 假定。要确定哪个（哪些）预测变量不满足 PH 假定，可以对不显著的乘积项进行\textbf{向后剔除}，直到得到最终模型。
+
+注意，在上例中使用 Heaviside 函数作为 $g(t)$，使风险函数在 $t\ge7$ 周与 $t<7$ 周时有不同的表达式。第 6 章将进一步介绍 Heaviside 函数的性质，并给出拟合扩展 Cox 模型的数值结果。
+
+\begin{notebox}[补充：上例的实际数值]
+按缓解数据拟合上面的扩展模型（Breslow 处理结）：PH 模型 $\ln L=-72.109$，扩展模型 $\ln L=-69.683$，
+$\mathrm{LR}=2\times(72.109-69.683)=4.85$，自由度 3，$P=0.18$，三个乘积项合起来并不显著。
+逐个向后剔除后，只保留 Sex $\times\,g(t)$：$\hat\delta=-2.02$（Wald $P=0.038$），相应的 LR $=4.65$（1 自由度，$P=0.031$）。
+也就是说，女性在前 7 周的相对风险是 $e^{1.20}=3.3$，7 周之后变为 $e^{1.20-2.02}=0.44$——效应方向反转，这与 log-log 图上的交叉完全吻合。
+如果改用 $g(t)=t$，Sex $\times\,t$ 的 Wald $P=0.088$，在 0.05 水平不显著。这个对比恰好说明了下面所说的缺点：$g(t)$ 的选择会影响结论。
+（计算代码见 \texttt{code/ch4\_5\_check.R}。）
+\end{notebox}
+
+\paragraph{调整其他预测变量后评估某一个预测变量。}下面的扩展 Cox 模型可用来在调整已满足 PH 假定的预测变量后，评估某一个预测变量的 PH 假定：
+\begin{equation}
+h(t,\mathbf X)=h_0(t)\exp\Bigl(\sum_{i=1}^{p-1}\beta_iX_i+\beta^*X^*+\delta^*\,X^*\times g(t)\Bigr).
+\label{eq:c4-extadj}
+\end{equation}
+所关心的预测变量记为 $X^*$，被认为满足 PH 假定的预测变量记为 $X_i$。原假设是乘积项 $X^*g(t)$ 的系数 $\delta^*$ 等于零。检验统计量可以是 Wald 统计量或似然比统计量，
+在原假设下都服从自由度为 1 的卡方分布。
+
+举例来说，再次考虑缓解数据，假设在调整已假定满足 PH 假定的 Rx 和 log WBC 后，评估变量 Sex 的 PH 假定。这种情况下的扩展 Cox 模型为
+\[
+h(t,\mathbf X)=h_0(t)\exp[\beta_1\mathrm{Rx}+\beta_2\log\mathrm{WBC}+\beta^*\mathrm{Sex}+\delta^*(\mathrm{Sex}\times g(t))].
+\]
+
+要计算上述任何一个似然比检验，都需要拟合两类不同的模型：PH 模型和扩展 Cox 模型。关于如何用 SAS、Stata、SPSS 和 R 拟合扩展 Cox 模型，见计算机附录。
+
+用扩展 Cox 模型评估 PH 假定的主要缺点在于：模型中时依乘积项的函数 $g_i(t)$ 如何选择。这个选择通常并不明确，而不同的选择——比如 $g(t)$ 取 $t$、$\log t$ 或 Heaviside 函数——
+可能导致关于 PH 假定是否成立的不同结论。
+
+关于在扩展 Cox 模型中使用时依协变量的进一步讨论见第 6 章。
+
+\paragraph{小结。}本讲解到此结束。我们介绍并举例说明了评估 PH 假定的三种方法：(i) 图示法，(ii) GOF 检验，(iii) 时依协变量法。每种方法都有优点也有缺点。
+\textbf{我们建议研究者在评估 PH 假定时至少使用其中两种方法。}
+
+下一章（第 5 章）题为“分层 Cox 方法”。在那里，我们介绍当一个或多个预测变量不满足 PH 假定时，如何用分层的方法拟合 PH 模型。

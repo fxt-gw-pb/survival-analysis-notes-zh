@@ -1,0 +1,311 @@
+% 第 3 章延伸：取材自 Collett (2003) 第 3 章。数字由 code/collett_ch3.R 计算（R survival，Breslow 处理结，除非另有说明）。
+\clearpage
+\extsection{因子、哑变量与模型的线性部分}
+\label{sec:x3-factor}
+Cox 模型的线性部分 $\beta_1x_1+\cdots+\beta_px_p$ 可以容纳两类解释变量。\term{变量}{variate}取数值，如年龄、血压；
+\term{因子}{factor}只取有限个水平，如性别、肿瘤的组织学类型。一个有 $a$ 个水平的因子需要用 $a-1$ 个\term{指示变量}{indicator variable}（哑变量）表示：
+取第 1 个水平为参照，第 $j$ 个水平的指示变量在该水平取 1、其他水平取 0。于是这个因子占 $a-1$ 个自由度，每个系数都是“第 $j$ 水平相对于参照水平”的对数风险比。
+
+\paragraph{基线风险是谁的风险？}$h_0(t)$ 是\textbf{所有解释变量都取 0} 的人的风险。若模型里有年龄、血红蛋白这类变量，取 0 的人根本不存在，
+$h_0(t)$ 也就没有直观意义。常用的办法是先把这些变量\textbf{中心化}，例如用“年龄 $-60$”代替年龄，这样基线就是“60 岁、其余变量取参照值”的人。
+中心化不改变任何回归系数和风险比，只改变基线函数的含义（下文第 \pageref{sec:x3-baseline} 页估计基线函数时会用到这一点）。
+
+\paragraph{交互作用与混合项。}两个因子 $A$（$a$ 个水平）和 $B$（$b$ 个水平）的交互作用，用两组指示变量的乘积来表示，占 $(a-1)(b-1)$ 个自由度。
+一个变量 $X$ 与因子 $A$ 的\textbf{混合项}（即 $X$ 的斜率随 $A$ 的水平而变），用 $X$ 与 $A$ 的各指示变量的乘积表示，而且模型里必须同时保留 $X$ 本身，
+否则参照水平上 $X$ 的斜率就被强行设为 0。由此引出建模的\term{层级原则}{hierarchic principle}：
+\textbf{模型中有交互作用项时，相应的主效应必须也在模型中}，不满足层级原则的模型很难解释。第 3 章正文的 Rx$\times$log WBC 交互作用模型就同时保留了两个主效应。
+
+\paragraph{连续变量变化 $r$ 个单位。}若 $X$ 以线性项进入模型，$X$ 增加 $r$ 个单位的风险比为 $\exp(r\hat\beta)$，其对数的标准误为 $r\operatorname{se}(\hat\beta)$。
+例如在 vets 数据中拟合含 Karnofsky 评分（karno）与细胞类型的模型，$\hat\beta_{\text{karno}}=-0.0309$、$\operatorname{se}=0.0052$：
+评分每提高 10 分，风险比为 $\exp(-0.309)=0.73$，95\% CI 为 $\exp\{10\times(-0.0309\pm1.96\times0.0052)\}=(0.66,\ 0.81)$。
+线性项还意味着从 30 分升到 40 分与从 80 分升到 90 分的风险比相同；这一点是否成立，需要像第 \pageref{sec:x3-nonlin} 页那样检查。
+
+\paragraph{两个非参照水平之间的比较。}软件直接给出的是各水平相对于参照水平的估计。要比较两个非参照水平 $j$ 与 $j'$，对数风险比为 $\hat\alpha_j-\hat\alpha_{j'}$，
+其方差需要用到协方差：
+\begin{equation}
+\Var(\hat\alpha_j-\hat\alpha_{j'})=\Var(\hat\alpha_j)+\Var(\hat\alpha_{j'})-2\Cov(\hat\alpha_j,\hat\alpha_{j'}).
+\label{eq:x3-contrast}
+\end{equation}
+
+\begin{resultbox}[算例：vets 数据中腺癌与小细胞癌的比较]
+以鳞癌为参照，模型 karno $+$ 细胞类型给出：小细胞癌 $\hat\alpha=0.7121$（方差 0.06388），腺癌 $\hat\alpha=1.1508$（方差 0.08577），两者的协方差为 0.04221。于是
+\[
+\hat\alpha_{\text{腺}}-\hat\alpha_{\text{小}}=0.4387,\qquad
+\operatorname{se}=\sqrt{0.08577+0.06388-2\times0.04221}=0.2554,
+\]
+风险比为 $e^{0.4387}=1.55$，95\% CI 为 $(0.94,\ 2.56)$。把参照水平改成小细胞癌后重新拟合，腺癌的系数与标准误正好就是 0.4387 和 0.2554。
+所以实践中更简单的做法是\textbf{换参照水平重新拟合}。
+\end{resultbox}
+
+\begin{extbox}[延伸理解：先弄清软件用的是哪种编码]
+同一个因子，指示变量的定义方式不同，系数的含义就完全不同。“以第 1 水平为参照”（R 的默认 \texttt{contr.treatment}、SAS \texttt{class} 语句中常用的 \texttt{ref=} 设置）
+得到的是相对于参照水平的对数风险比；“效应编码”（各水平效应之和为 0，如 R 的 \texttt{contr.sum}）得到的是相对于“平均水平”的偏离，
+这时任何两组的风险比都要把几个系数组合起来才能算出。读输出之前，先确认参照水平是哪一个。
+\end{extbox}
+
+% ------------------------------------------------------------------
+\extsection{结的处理：Breslow、Efron 与精确方法}
+\label{sec:x3-ties}
+Cox 模型假定时间是连续的，理论上不会有两个人同时失效。但时间通常按天、周、月取整，于是出现\textbf{结}（ties）。
+同一时刻既有失效又有删失时，约定删失发生在失效之后，所以这类结不造成困难；麻烦的是同一时刻有 $d_j>1$ 个人失效。
+记 $\mathbf s_j$ 为在 $t_{(j)}$ 失效的 $d_j$ 个人的协变量之和，常用的处理有三种。
+
+\begin{itemize}
+  \item \textbf{Breslow 近似}：把 $d_j$ 个失效者看作面对同一个、完整的风险集，
+  \[
+  L(\boldsymbol\beta)=\prod_{j=1}^{r}\frac{\exp(\boldsymbol\beta^{\top}\mathbf s_j)}{\bigl\{\sum_{l\in R(t_{(j)})}\exp(\boldsymbol\beta^{\top}\mathbf x_l)\bigr\}^{d_j}}.
+  \]
+  计算最简单，结不多时足够准确。Stata 和 SAS 默认用它；第 3 章正文的 Stata 输出用的就是 Breslow 近似。
+  \item \textbf{Efron 近似}：考虑到这 $d_j$ 个人如果真按某种先后顺序失效，后面的人面对的风险集会依次变小，于是分母中第 $k$ 个因子从风险集总和里扣掉 $\frac{k-1}{d_j}$ 份失效者的风险：
+  \[
+  L(\boldsymbol\beta)=\prod_{j=1}^{r}\frac{\exp(\boldsymbol\beta^{\top}\mathbf s_j)}
+  {\prod_{k=1}^{d_j}\Bigl[\sum_{l\in R(t_{(j)})}\exp(\boldsymbol\beta^{\top}\mathbf x_l)-\frac{k-1}{d_j}\sum_{l\in D(t_{(j)})}\exp(\boldsymbol\beta^{\top}\mathbf x_l)\Bigr]},
+  \]
+  其中 $D(t_{(j)})$ 是在 $t_{(j)}$ 失效的人。它比 Breslow 近似更准确，计算量差不多，是 R \texttt{coxph()} 的默认方法。
+  \item \textbf{精确（离散）方法}：Cox 最初建议把时间看作离散的，在每个失效时间计算“恰好是这 $d_j$ 个人失效”的条件概率，分母要遍历风险集中所有 $d_j$ 人的组合。
+  结很多时计算量很大（R 中 \texttt{ties="exact"}）。
+\end{itemize}
+没有结时，三种方法都退化为第 3 章正文的偏似然。
+
+\begin{table}[htbp]
+\centering
+\caption{缓解数据 Rx $+$ log WBC 模型在三种结处理下的估计}
+\label{tab:x3-ties}
+\small
+\begin{tabular}{@{}l S[table-format=1.4] S[table-format=1.4] S[table-format=1.4] S[table-format=1.4]@{}}
+\toprule
+方法 & {Rx 系数} & {se} & {log WBC 系数} & {se}\\
+\midrule
+Breslow（Stata、SAS 默认） & 1.2941 & 0.4221 & 1.6043 & 0.3293\\
+Efron（R 默认）            & 1.3861 & 0.4248 & 1.6909 & 0.3359\\
+精确（离散）               & 1.4443 & 0.4549 & 1.7635 & 0.3592\\
+\bottomrule
+\end{tabular}
+\TableNote{缓解数据 30 次复发只分布在 17 个不同时间上，结相当多，所以三者的差别比一般数据明显。不同结处理下的 $-2\ln L$ 不可相互比较。}
+\end{table}
+
+表~\ref{tab:x3-ties} 说明了一个很实际的问题：\textbf{用 R 默认设置重算本书的 Stata 结果，系数会对不上}。
+Rx 的系数是 1.386 而不是 1.294，并不是哪里算错了，只是结的处理不同；在 \texttt{coxph()} 中加上 \texttt{ties="breslow"} 就能得到与正文完全相同的数字。
+结很多时，Efron 近似一般比 Breslow 近似更接近精确方法。
+
+% ------------------------------------------------------------------
+\extsection{Cox 模型的 score 检验就是 log-rank 检验}
+\label{sec:x3-score}
+设模型中只有一个分组指示变量 $X$（第 I 组取 1，第 II 组取 0），检验 $H_0:\beta=0$。Wald 检验和似然比检验都要先求出 $\hat\beta$；
+\term{score 检验}{score test}则只用 $\beta=0$ 处的对数偏似然的一阶导数（得分）$u(0)$ 和信息量 $i(0)$，统计量 $u(0)^2/i(0)\ \dot\sim\ \chi^2_1$。
+没有结时，对数偏似然为
+\[
+\ln L(\beta)=d_1\beta-\sum_{j=1}^{r}\ln\bigl(n_{1j}e^{\beta}+n_{2j}\bigr),
+\]
+其中 $d_1$ 是第 I 组的总失效数。对 $\beta$ 求导后令 $\beta=0$，得到
+\[
+u(0)=\sum_{j=1}^{r}\Bigl(d_{1j}-\frac{n_{1j}}{n_j}\Bigr),\qquad
+i(0)=\sum_{j=1}^{r}\frac{n_{1j}n_{2j}}{n_j^2},
+\]
+这正是本章 log-rank 检验的 $O_1-E_1$ 与方差（每个失效时间只有 1 人失效的情形）。有结时，若使用 Cox 的离散（精确）似然，两者\textbf{完全}相同；
+使用 Breslow 或 Efron 近似时只是近似相同。
+
+\begin{table}[htbp]
+\centering
+\caption{缓解数据：只含 Rx 的 Cox 模型的三种检验与 log-rank 检验}
+\label{tab:x3-score}
+\small
+\begin{tabular}{@{}l S[table-format=1.3] S[table-format=1.2] S[table-format=2.2] S[table-format=2.2] S[table-format=2.3]@{}}
+\toprule
+结的处理 & {$\hat\beta$} & {$\widehat{\HR}$} & {似然比} & {Wald} & {score}\\
+\midrule
+Breslow & 1.509 & 4.52 & 15.21 & 13.58 & 15.931\\
+Efron   & 1.572 & 4.82 & 16.35 & 14.53 & 17.247\\
+精确    & 1.628 & 5.10 & 16.25 & 14.13 & 16.793\\
+\bottomrule
+\end{tabular}
+\TableNote{log-rank 统计量为 16.793，与精确方法下的 score 统计量相同。R 的 \texttt{summary(coxph(...))} 最后一行就标为 “Score (logrank) test”。}
+\end{table}
+
+三种检验给出的结论一致。那为什么还要拟合 Cox 模型？因为 log-rank 检验只回答“两组有没有差别”，Cox 模型还给出差别有多大（$\widehat{\HR}$ 及其置信区间），
+而且可以同时调整其他变量。
+
+% ------------------------------------------------------------------
+\extsection{用 \texorpdfstring{$-2\ln\hat L$}{-2 ln L} 比较模型与建模策略}
+\label{sec:x3-strategy}
+\paragraph{比较嵌套模型。}若模型 (1) 的变量是模型 (2) 的一个子集，模型 (2) 多出 $q$ 个参数，则
+\[
+\bigl(-2\ln\hat L_{(1)}\bigr)-\bigl(-2\ln\hat L_{(2)}\bigr)\ \dot\sim\ \chi^2_q
+\]
+（原假设为多出的 $q$ 个系数全为 0）。这就是第 3 章正文的似然比检验。几点需要注意：
+\begin{itemize}
+  \item $-2\ln\hat L$ 本身没有自由度，也不是“偏差”（deviance），只有同一数据上两个模型的\textbf{差}才有意义。
+  \item Wald 检验 $\hat\beta_j/\operatorname{se}(\hat\beta_j)$ 检验的是“\textbf{在模型中其他变量都存在的条件下} $\beta_j=0$”。
+        若 $X_1$、$X_2$ 相关，两者的 Wald 检验都不显著，并不能推出两个都可以删去：删去一个后，另一个的系数可能明显变化。
+        比较模型时，Collett 建议以 $-2\ln\hat L$ 的变化为准，不要过分依赖输出表中每个系数的 $P$ 值。
+\end{itemize}
+
+\paragraph{非嵌套模型：AIC。}不嵌套的模型可以用\term{赤池信息准则}{Akaike's information criterion, AIC}比较：
+\[
+\mathrm{AIC}=-2\ln\hat L+a\,q,
+\]
+$q$ 为模型的参数个数，AIC 越小越好。通常取 $a=2$；Collett 建议取 $a=3$，它对 1 至 3 个参数的差别大致相当于 5\% 的显著性水平，惩罚更重一些。
+AIC 只能用于同一数据、同一种结处理下的模型之间的比较。
+
+\paragraph{Collett 推荐的变量筛选步骤。}自动的向前、向后或逐步筛选往往只给出一个“最优”子集（实际上通常有好几个同样好的模型），
+结果依赖于筛选方式与停止规则，而且一般不遵守层级原则。Collett 推荐以下四步：
+\begin{enumerate}
+  \item 逐个拟合只含一个变量的模型，与零模型比较，找出单独有作用的变量；
+  \item 把第 1 步中重要的变量一起放进模型，逐个删去，只保留删去后 $-2\ln\hat L$ 显著增加的变量（每删一个后要重新检查其余变量）；
+  \item 把第 1 步中单独不重要的变量逐个加进第 2 步的模型，因为有些变量只在调整了其他变量后才显出作用；
+  \item 最后核查：模型中任何一项都不能在不显著增大 $-2\ln\hat L$ 的情况下删去，模型外任何一项都不能显著减小它。
+\end{enumerate}
+筛选时不要死守某个显著性水平，Collett 建议取 10\% 左右。在此基础上，再考虑少量交互作用和高次项（遵守层级原则）。
+
+\paragraph{有主要研究变量（如治疗）时。}这时的顺序是：(1) 先\textbf{不考虑治疗}，按上述步骤选出重要的预后变量；(2) 再加入治疗，这样由于预后变量在两组分布不同而造成的差别就不会被归于治疗；
+(3) 检查治疗与预后变量的交互作用，确认治疗效应不随它们变化之后，才能解释治疗效应。同时拟合一个只含治疗的模型，可以看出调整预后变量对治疗效应有多大影响。
+统计准则之外，还要考虑专业知识：有些变量即使在本数据中不显著，也不宜从模型中删去。
+
+\begin{table}[htbp]
+\centering
+\caption{vets 数据的建模过程（Breslow 处理结）}
+\label{tab:x3-vets-steps}
+\small
+\begin{tabular}{@{}l l S[table-format=4.3] l@{}}
+\toprule
+步骤 & 模型中的变量 & {$-2\ln\hat L$} & 与比较模型之差（自由度，$P$）\\
+\midrule
+零模型 & 无 & 1011.768 & \\
+\addlinespace
+1 & karno & 970.142 & 41.63（1，$P<0.001$）\\
+  & 细胞类型 & 987.197 & 24.57（3，$P<0.001$）\\
+  & 诊断至入组月数 & 1010.877 & 0.89（1）\\
+  & 年龄 & 1011.147 & 0.62（1）\\
+  & 既往治疗 & 1011.261 & 0.51（1）\\
+\addlinespace
+2 & karno $+$ 细胞类型 & 952.997 & 删 karno：34.20（1）；删细胞类型：17.15（3）\\
+\addlinespace
+3 & $+$ 诊断至入组月数 & 952.840 & 0.16（1）\\
+  & $+$ 年龄 & 952.579 & 0.42（1）\\
+  & $+$ 既往治疗 & 952.752 & 0.25（1）\\
+\addlinespace
+治疗 & karno $+$ 细胞类型 $+$ 治疗 & 951.352 & 1.65（1，$P=0.20$）\\
+  & $+$ 治疗$\times$karno & 950.015 & 1.34（1，$P=0.25$）\\
+  & $+$ 治疗$\times$细胞类型 & 944.864 & 6.49（3，$P=0.09$）\\
+\bottomrule
+\end{tabular}
+\TableNote{第 1 步与零模型比较；第 2 步列出从两变量模型中各删去一个变量时 $-2\ln\hat L$ 的增加；第 3 步与第 2 步的模型比较；
+“治疗”一组与 karno $+$ 细胞类型 $+$ 治疗的模型比较（第一行除外）。}
+\end{table}
+
+表~\ref{tab:x3-vets-steps} 把这套步骤用在第 2 章的 vets 数据上。第 1 步，karno 和细胞类型单独都有很强的作用，其余三个变量都没有；
+第 2 步，两者都不能删；第 3 步，其余变量加进来都几乎不改变 $-2\ln\hat L$。所以预后模型为 karno $+$ 细胞类型。按 AIC 比较也是如此：
+这个模型的 AIC（$a=2$）为 961.0，再加诊断至入组月数、年龄或既往治疗中的任何一个，AIC 都在 962.5 以上。
+
+再加入治疗：调整前治疗的风险比为 1.02，调整 karno 与细胞类型后为 1.29（95\% CI 0.87–1.92），都没有显著的治疗效应。
+治疗与细胞类型的交互作用 $P=0.09$，按 10\% 的标准算是“有一些证据”提示治疗效应可能因细胞类型而异。这类事后的亚组发现应当谨慎看待，
+除非事先就有这样的假设，否则更适合作为提出新假设的线索。
+
+\begin{extbox}[延伸理解：过度拟合的信号]
+Collett 的前列腺癌例子中，把治疗与 Gleason 评分的混合项加进只有 38 名患者、死亡数很少的模型后，治疗的系数变成 $-161.5$，标准误高达 18476。
+系数和标准误大得离谱，是\term{过度拟合}{overfitting}的典型信号：模型比数据能支持的更复杂，估计值完全被个别观察左右。
+一个常用的经验是：每个待估参数至少要有 10 个左右的事件。
+\end{extbox}
+
+% ------------------------------------------------------------------
+\extsection{检查连续变量的线性假定}
+\label{sec:x3-nonlin}
+连续变量以线性项进入模型，意味着对数风险随它线性变化。这需要检查。取值范围很大、明显右偏的正值变量，可以先取对数（缓解数据用 log WBC 而不是 WBC 就是这个道理）。
+没有先验理由时，有两个简单的检查方法：
+\begin{enumerate}
+  \item 加入平方项（必要时加立方项），看 $-2\ln\hat L$ 是否显著减小；
+  \item 按四分位数把变量分成 4 组，作为因子拟合（3 个指示变量），再拟合一个取值为组号 $1,2,3,4$ 的“线性趋势”变量。
+        两个模型的 $-2\ln\hat L$ 之差（2 个自由度）衡量的就是\textbf{各组之间偏离线性趋势}的程度。
+\end{enumerate}
+第二种方法还能把各组的系数画出来，直接看出非线性的形状。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.66\linewidth]{figures/x3_karno_groups}
+\caption{补充图：vets 数据中 karno 按四分位分组后的系数（相对于最低组）与线性项的对照（两模型都调整了细胞类型）}
+\label{fig:x3-karno}
+\end{figure}
+
+\begin{resultbox}[算例：karno 的线性检查（模型都含细胞类型）]
+\begin{itemize}
+  \item 加入 karno$^2$：$-2\ln\hat L$ 从 952.997 降到 952.645，只减小 0.35（1 个自由度，$P=0.55$），不需要平方项。
+  \item 分组（$\le40$、41–60、61–75、$>75$，人数 38、41、25、33）作为因子：$-2\ln\hat L=959.828$；组号作为线性趋势：963.324。
+        差值 3.50（2 个自由度，$P=0.17$），没有偏离线性的证据。
+\end{itemize}
+图~\ref{fig:x3-karno} 中，三组的系数都落在线性项给出的直线附近，最高一组略有变平，但完全在随机误差范围内。所以保留 karno 的线性项即可。
+另外，连续的 karno（952.997）比分成 4 组（959.828）拟合得更好，这也说明了把连续变量随意分组会损失信息。
+\end{resultbox}
+
+% ------------------------------------------------------------------
+\extsection{基线风险与生存函数的估计}
+\label{sec:x3-baseline}
+估计 $\boldsymbol\beta$ 不需要知道 $h_0(t)$，这是 Cox 模型的一大优点；但要画出某类患者的生存曲线、估计其中位生存时间，就需要估计基线函数。
+最常用的是 \term{Breslow 估计}{Breslow estimator}：
+\begin{equation}
+\hat H_0(t)=\sum_{j:\,t_{(j)}\le t}\frac{d_j}{\sum_{l\in R(t_{(j)})}\exp(\hat{\boldsymbol\beta}^{\top}\mathbf x_l)},
+\qquad
+\hat S_0(t)=\exp\{-\hat H_0(t)\}.
+\label{eq:x3-breslow}
+\end{equation}
+与第 2 章的 Nelson--Aalen 估计 $\sum d_j/n_j$ 相比，只是把分母的“风险集人数”换成了“风险集内各人相对风险之和”：
+风险高的人在分母里占的份量大。没有协变量时（$\hat{\boldsymbol\beta}=\mathbf 0$），分母就是 $n_j$，式~\eqref{eq:x3-breslow} 退化为 Nelson--Aalen 估计。
+Kalbfleisch 与 Prentice 还给出了一个基于极大似然的估计，它在没有协变量时退化为 KM 估计；两者在结不多时几乎相同。
+
+有了基线函数，协变量为 $\mathbf x_i$ 的人的估计为
+\[
+\hat H_i(t)=\exp(\hat{\boldsymbol\beta}^{\top}\mathbf x_i)\,\hat H_0(t),\qquad
+\hat S_i(t)=\bigl\{\hat S_0(t)\bigr\}^{\exp(\hat{\boldsymbol\beta}^{\top}\mathbf x_i)}.
+\]
+这正是第 3 章正文求调整生存曲线所用的公式。由于比例风险，按这种方式得到的不同协变量模式的生存曲线永远不会交叉。
+估计的中位生存时间可以从 $\hat S_i(t)$ 读出：取 $\hat S_i(t)<0.5$ 的最小失效时间。
+
+\begin{resultbox}[算例：缓解数据中“平均”患者的中位缓解时间]
+模型 Rx $+$ log WBC（Breslow），取 log WBC 为全体均值 2.93：新治疗组（Rx$=0$）的估计中位缓解时间为 22 周，安慰剂组（Rx$=1$）为 10 周。
+R 中的做法是
+\texttt{survfit(fit, newdata = data.frame(Rx = 0:1, logwbc = 2.93))}，
+它在内部就是按式~\eqref{eq:x3-breslow} 计算基线累积风险的。\texttt{basehaz(fit, centered = FALSE)} 给出的是所有协变量取 0 时的 $\hat H_0(t)$；
+默认的 \texttt{centered = TRUE} 则给出协变量取均值时的累积风险，这就是前面说的“中心化后基线才有意义”。
+\end{resultbox}
+
+% ------------------------------------------------------------------
+% 以下取材自 Collett 第 11.5、11.6 节；数字由 code/collett_ch11.R 计算。
+\extsection{调整协变量为什么不能提高治疗效应的精度}
+\label{sec:x3-adjust}
+在线性回归中，加入与结局有关的协变量会减小残差方差，从而缩小治疗效应的标准误；随机化试验中也常因此而调整基线预后因素。
+Collett 指出，这个直觉\textbf{不适用于}生存模型：加入有关的协变量通常几乎不改变治疗效应的标准误，甚至会使它变大。
+他用指数模型做了推导：设 $z_1$ 为治疗（两组人数相等）、$z_2$ 为另一个中心化的协变量，则
+\[
+\Var(\hat\beta_1)\approx\frac{4}{n\bigl[1-\{\operatorname{corr}(z_1,z_2)\}^2\bigr]}\ \ \text{（调整 }z_2\text{）},\qquad
+\Var(\hat\beta_1)\approx\frac4n\ \ \text{（不调整）},
+\]
+前者永远不小于后者。原因在于两个模型中的 $\beta_1$ 并不是同一个量：两个模型不可能同时正确，调整与不调整的治疗效应含义不同。
+
+\begin{center}
+\small
+\begin{tabular}{@{}l l S[table-format=1.3] S[table-format=1.4]@{}}
+\toprule
+数据 & 模型 & {治疗系数} & {se}\\
+\midrule
+缓解 & Rx & 1.509 & 0.4096\\
+     & Rx $+$ log WBC & 1.294 & 0.4221\\
+vets & 治疗 & 0.016 & 0.1807\\
+     & 治疗 $+$ karno $+$ 细胞类型 & 0.257 & 0.2006\\
+\bottomrule
+\end{tabular}
+\end{center}
+两个例子中，调整了很强的预后因素之后，治疗系数的标准误都略有\textbf{增大}。尽管如此，Collett 强调仍应在模型中纳入有关的解释变量并检查模型，
+这样得到的才是恰当的治疗效应估计。
+
+\begin{extbox}[延伸理解：风险比的“不可压缩性”]
+这里还有一个更根本的现象（本框为本讲义的补充）：即使\textbf{没有任何混杂}（随机化试验、协变量与治疗独立），调整一个预后因素后，风险比也会改变，
+而且通常是\textbf{远离} 1。下面是一个模拟：20 万人随机分组，治疗的条件风险比为 2，另有一个与治疗独立、风险比为 5 的二分类预后因素 $z$。
+不调整 $z$ 时，Cox 模型给出的风险比只有 1.68；调整 $z$ 后为 2.01，恢复到真实的条件风险比。
+这叫做风险比的\term{不可压缩性}{non-collapsibility}（比数比也有同样的性质，而风险差、风险比率在没有混杂时是可压缩的）。
+原因是：高风险的人在两组中被“筛掉”的速度不同，随着随访进行，两组的风险集在 $z$ 上不再平衡，于是未调整的风险比被逐渐拉向 1。
+所以，调整与不调整得到的风险比回答的是不同的问题：前者是“同一类患者中”的效应（条件效应），后者是“整个人群平均”的效应（边际效应）；
+两者不同并不一定意味着存在混杂。
+\end{extbox}
+
+\paragraph{生存模型中的“$R^2$”。}线性回归常用 $R^2$ 概括模型解释了多少变异。生存分析中也有人提出过许多类似的量，
+但 Collett 引用 Schemper 与 Stare 的比较研究指出，没有哪一种可以推荐普遍使用，较好的几种又难以计算，所以它们在生存分析中并不常用。
+（如今描述 Cox 模型区分能力时更常用的是 Harrell 的一致性指数 C，R 的 \texttt{summary(coxph(...))} 中给出的 Concordance 就是它；这一句是本讲义的补充。）

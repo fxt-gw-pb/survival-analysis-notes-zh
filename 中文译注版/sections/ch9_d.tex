@@ -1,0 +1,582 @@
+% 第 9 章 (d)：详细提纲、练习、测验、答案
+\subsection*{详细提纲（复习用）}
+\addcontentsline{toc}{subsection}{详细提纲、练习与测验}
+\begin{enumerate}[label=\Roman*.,leftmargin=2.4em]
+  \item \textbf{概述}
+    A. 焦点：竞争风险——分析每个研究对象在随访期内只能经历几种不同类型事件中一种的生存数据。
+    B. 用 Cox PH 模型分析。
+    C. 使用 Cox 模型的典型方法的缺点。
+    D. 其他分析方法。
+  \item \textbf{竞争风险数据的例子}
+    A. 死于肺癌或脑卒中：1. 在考虑竞争风险的情况下，评价“暴露”者的肺癌死亡率是否不同于“未暴露”者；2. 还可以在控制预测变量后比较肺癌与脑卒中的死亡率。
+    B. 晚期癌症患者死于手术或发生医院感染：1. 若着眼于医院感染失效，则手术死亡减轻了所需的医院感染控制负担。
+    C. 士兵死于事故或战斗：1. 着眼于战斗死亡；2. 如果整个连队在前往战斗的途中死于事故，那么战斗死亡的 KM 生存概率没有定义；3. 这个例子说明有竞争风险时 KM 曲线的解释可能有疑问。
+    D. 肢体肉瘤患者发生局部复发、肺转移或其他转移：1. 这些失效类型都不涉及死亡，所以可能出现复发事件；2. 若只着眼于至第一次失效的时间，就可以避免复发事件的问题；3. 不讨论同一数据中同时有复发事件和竞争风险的分析。
+  \item \textbf{Byar 数据}
+    A. 比较前列腺癌治疗方法的随机临床试验。
+    B. 三种竞争风险：死于前列腺癌、CVD 或其他原因。
+    C. 治疗以外的协变量为年龄（Age）、体重（Wt）、体能状态（PF）、CVD 病史（Hx）、血红蛋白（Hg）、病灶大小（SZ）和 Gleason 评分（SG）。
+    D. 竞争风险被认为是独立的，例如死于 CVD 与死于癌症相互独立。
+  \item \textbf{方法 1：对不同事件类型分别建模}
+    A. 用 Cox（PH）模型对每种失效类型分别估计风险和 HR，其中其他竞争风险除了通常的删失原因（失访、退出研究或研究结束）之外也被当作删失。
+    B. 特定原因风险函数：$h_c(t)=\lim_{\Delta t\to0}P(t\le T_c<t+\Delta t\mid T_c\ge t)/\Delta t$，其中 $T_c$＝至事件 $c$ 失效的时间，$c=1,2,\ldots,C$（事件类型数）。
+    C. Cox PH 特定原因模型（事件类型 $c$）：$h_c(t,\mathbf X)=h_{0c}(t)\exp[\sum_{i=1}^p\beta_{ic}X_i]$，其中 $c=1,\ldots,C$，$\beta_{ic}$ 允许 $X_i$ 的效应因事件类型而不同。
+    D. Byar 数据的例子：癌症、CVD、其他死亡是 $C=3$ 种竞争风险。1. 癌症的特定原因（无交互作用）模型：$h_{Ca}(t,\mathbf X)=h_{0Ca}(t)\exp[\beta_{1Ca}\mathrm{Rx}+\beta_{2Ca}\mathrm{Age}+\beta_{3Ca}\mathrm{Wt}+\beta_{4Ca}\mathrm{PF}+\beta_{5Ca}\mathrm{Hx}+\beta_{6Ca}\mathrm{HG}+\beta_{7Ca}\mathrm{SZ}+\beta_{8Ca}\mathrm{SG}]$，其中 CVD 和其他死亡被当作删失观察，$\HR_{Ca}(\mathrm{RX}=1\text{ vs }\mathrm{RX}=0)=\exp[\beta_{1Ca}]$；
+    2. CVD 和其他各自的特定原因（无交互作用）模型；3. 给出每个特定原因模型的编辑过的输出：a. 癌症的 Rx 结果（CVD 和其他删失）：$\widehat{\HR}_{Ca}=0.577$（$P=0.001$）；b. CVD 的 Rx 结果（癌症和其他删失）：$\widehat{\HR}_{CVD}=1.425$（$P=0.042$）；c. 其他的 Rx 结果（癌症和 CVD 删失）：$\widehat{\HR}_{OTH}=0.561$（$P=0.038$）。
+  \item \textbf{独立性假定}
+    A. 独立删失：时刻 $t$ 被删失者的 $h(t)$ 与同一亚组中时刻 $t$ 未被删失者的相同：1. 典型（第 1 章）情境：没有竞争风险；2. 信息性删失可能导致结果有偏倚。
+    B. 有竞争风险时的（独立）删失：在时刻 $t$ 处于风险集中、具有给定协变量的被删失者，与时刻 $t$ 风险集中具有相同协变量的未被删失者有相同的失效率，不论删失的原因是竞争风险、退出研究还是失访。1. 非独立删失：时刻 $t$ 风险集中因竞争风险被删失者与未被删失者的失效率不同；2. 同义说法：竞争风险是独立的。
+    C. 评价独立性假定：1. 没有可用的方法能直接评价独立性假定，也不能在违背独立性假定时保证无偏估计；2. 因此，典型的竞争风险分析假定独立性假定满足，即使实际不满足；3. 考虑独立性假定的策略：a. 根据临床／生物学／其他理由断定假定成立；b. 在模型中纳入竞争风险的共同危险因素；c. 使用含有考虑竞争风险的随机效应的脆弱模型；d. 通过考虑独立性假定的最坏情形违背进行敏感性分析；e. 上述所有策略都依赖于无法用观察数据验证的假定。
+    4. 用 Byar 数据做敏感性分析的例子：a. 把所有死于竞争风险 CVD 和其他的研究对象当作癌症死亡；b. 把所有死于竞争风险 CVD 和其他的研究对象当作活到研究中最长的生存时间；c. 结果提示，如果竞争风险不独立，关于 Rx 效应的结论可能很不相同；d. 另一种敏感性分析：随机选取死于 CVD 或其他原因者的一个子集（例如 50\%），假定子集中的每个人都死于癌症。
+  \item \textbf{累积发生率曲线（CIC）}
+    A. 假想研究：$n=100$ 名研究对象，都患前列腺癌；第 3 月 99 人死于 CVD，第 5 月 1 人死于癌症；研究目标：癌症特定原因生存；删失：CVD 死亡。$\mathrm{KM}_{Ca}$：$S_{Ca}(t=5)=0$，$\mathrm{Risk}_{Ca}(T\le5)=1$。
+    B. 99 名 CVD 死亡者中，如果不死于 CVD，有多少人会死于癌症？1. 无法回答，因为 CVD 死亡者无法再被观察；2. 敏感性分析 A：99 名 CVD 死亡者在 $t=5$ 死于癌症。a. $\mathrm{KM}_{Ca}$：$S_{Ca}(t=5)=0$，$\mathrm{Risk}_{Ca}(T\le5)=1$，因为 KM 假定独立删失，即 $t=3$ 时被删失者与 $t=5$ 时风险集中的人同样可能在 $t=5$ 死于癌症；b. 与实际数据得到的 KM 结果相同。
+    3. 敏感性分析 B：99 名 CVD 死亡者活过 $t=5$。a. $\mathrm{KM}_{Ca}$：$S_{Ca}(t=5)=0.99$，$\mathrm{Risk}_{Ca}(T\le5)=0.01$；b. 与实际数据的 KM 结果不同；c. 可以作为边际概率直接由实际数据得到。4. 要点：KM 生存曲线可能不太有信息量。
+    C. 累积发生率曲线（CIC）：有竞争风险时 KM 的替代。1. 由特定原因风险函数推导；2. 估计边际概率；3. 不需要独立性假定；4. 在治疗效用方面有有意义的解释；5. CIC 公式：$\mathrm{CIC}(t_f)=\sum_{f'=1}^f\hat I_c(t_{f'})=\sum_{f'=1}^f\hat S(t_{f'-1})\hat h_c(t_{f'})$；6. 对另一个假想数据集计算 CIC；
+    7. 已经提出了比较两组或多组 CIC 是否相等的检验（Gray, 1988），类似于 log-rank 检验；8. 在计算 CIC 时如果用 PH 模型得到风险比估计值，则需要竞争风险独立；9. Fine 和 Gray（1999）给出了在比例风险假定下用协变量对 CIC（也称为部分分布函数）建模的方法，类似于拟合 Cox PH 模型；10. 对 Byar 数据比较 Fine 与 Gray 的输出和 Cox PH 的输出的例子。
+  \item \textbf{条件概率曲线（CPC）}
+    A. $\mathrm{CPC}_c=\Pr(T_c\le t\mid T\ge t)$，其中 $T_c$＝事件 $c$ 发生的时间，$T$＝任何竞争风险事件发生的时间。
+    B. 用 CIC 表示的公式：$\mathrm{CPC}_c=\mathrm{CIC}_c/(1-\mathrm{CIC}_{c'})$，其中 $\mathrm{CIC}_{c'}$＝风险 $c$ 以外风险的 CIC。
+    C. CPC 的图形可以由 CIC 的图形得到。
+    D. 比较 CPC 的检验：Pepe 与 Mori（1993）——2 条曲线；Lunn（1998）——$g$ 条曲线。
+  \item \textbf{方法 2：Lunn--McNeil（LM）方法}
+    A. 只需拟合一个 Cox PH 模型，而不必对每种事件类型分别拟合模型（方法 1）。
+    B. LM 使用增广的数据格式：1. 对时刻 $t_i$ 的第 $i$ 个研究对象，格式有 $C$ 行数据，$C$＝事件类型数；2. 构造哑变量 $D_1,D_2,\ldots,D_C$ 来区分 $C$ 种事件类型；3. 状态变量 $e_c$（$c=1,\ldots,C$）对事件类型 $c$ 等于 1，否则为 0；4. 预测变量记为 $X_1,\ldots,X_p$；5. Byar 数据集的数据格式示例。
+    C. LM 模型的一般形式（交互作用 SC 模型）：$h_g^*(t,\mathbf X)=h_{0g}^*(t)\exp[\beta_1X_1+\cdots+\beta_pX_p+\delta_{21}D_2X_1+\cdots+\delta_{2p}D_2X_p+\delta_{31}D_3X_1+\cdots+\delta_{3p}D_3X_p+\cdots+\delta_{C1}D_CX_1+\cdots+\delta_{Cp}D_CX_p]$，$g=1,2,\ldots,C$。
+    1. 事件类型 $g=1$ 的 LM 模型：a. $h_1^*(t,\mathbf X)=h_{01}^*(t)\exp[\beta_1X_1+\beta_2X_2+\cdots+\beta_pX_p]$；b. $D_2=D_3=\cdots=D_C=0$；c. $\HR_{g=1}(X_1=1\text{ vs }X_1=0)=\exp[\beta_1]$。
+    2. 事件类型 $g$（$>1$）的 LM 模型：a. $h_g^*(t,\mathbf X)=h_{0g}^*(t)\exp[(\beta_1+\delta_{g1})X_1+(\beta_2+\delta_{g2})X_2+\cdots+(\beta_p+\delta_{gp})X_p]$；b. $\HR_g(X_1=1\text{ vs }X_1=0)=\exp[(\beta_1+\delta_{g1})]$。
+    D. Byar 数据的 LM 模型：1. $h_g^*(t,\mathbf X)=h_{0g}^*(t)\exp[\beta_1\mathrm{Rx}+\beta_2\mathrm{Age}+\cdots+\beta_8\mathrm{SG}+\delta_{21}D_2\mathrm{Rx}+\cdots+\delta_{28}D_2\mathrm{SG}+\delta_{31}D_3\mathrm{Rx}+\cdots+\delta_{38}D_3\mathrm{SG}]$，$g=1,2,3$；2. $D_2=\mathrm{CVD}$ 和 $D_3=\mathrm{OTH}$ 是 3 种事件类型的 (0,1) 哑变量；
+    3. $\HR_{Ca}(\mathrm{Rx}=1\text{ vs }\mathrm{Rx}=0)=\exp[\beta_1]$，$\HR_{CVD}(\mathrm{Rx}=1\text{ vs }\mathrm{Rx}=0)=\exp[\beta_1+\delta_{21}]$，$\HR_{OTH}(\mathrm{Rx}=1\text{ vs }\mathrm{Rx}=0)=\exp[\beta_1+\delta_{31}]$；4. Wald 检验和置信区间的数学公式需要 $g=2,3$ 时和 $(\hat\beta_1+\hat\delta_{g1})$ 的标准误，计算机需要专门语法；5. 给出输出，并与方法 1 的输出比较。
+  \item \textbf{方法 2a：另一种 Lunn--McNeil（LMalt）方法}
+    A. 一种 LM 的另外写法，给出与方法 1（分别建模）完全相同的输出。
+    B. 数据格式与 LM 模型相同，但 LMalt 模型中只有乘积项。
+    C. LMalt（交互作用 SC）模型的一般形式：$h'_g(t,\mathbf X)=h'_{0g}(t)\exp[\delta'_{11}D_1X_1+\cdots+\delta'_{1p}D_1X_p+\delta'_{21}D_2X_1+\cdots+\delta'_{2p}D_2X_p+\cdots+\delta'_{C1}D_CX_1+\cdots+\delta'_{Cp}D_CX_p]$，$g=1,\ldots,C$。
+    D. 对所有 $g$，风险比公式只涉及乘积项的系数：$\HR_g(X_1=1\text{ vs }X_1=0)=\exp[\delta'_{g1}]$，$g=1,2,3$；a. 统计推断所需的信息直接由 LMalt 的输出提供。
+    E. 用 Byar 数据得到的 LMalt 模型输出示例。
+  \item \textbf{方法 1（分别建模）与方法 2（LM 方法）的比较}
+    A. LM 和 LMalt 模型便于对竞争风险模型的特征进行统计推断，这些用分别建模（方法 1）的方法不便进行。
+    B. LM 和 LMalt 模型可以评价无交互作用 SC 模型是否比初始的交互作用 SC LM 模型更合适。
+    C. 用 Byar 数据比较无交互作用与交互作用 SC 模型的例子。
+    D. LM 和 LMalt 模型可以评价不分层的 LM 模型（称为 LMU）是否比分层的 LM 模型更合适。
+    E. 涉及 Byar 数据的 LMU 模型示例。
+  \item \textbf{小结}
+    A. 竞争风险生存数据可以用 Cox PH 模型和标准计算机软件分析。
+    B. 有两种使用 Cox PH 模型写法的替代方法：1. 对每种特定原因事件类型分别拟合模型，把其余事件类型当作删失；2. 用 Lunn--McNeil（LM）方法拟合一个包含了每种特定原因事件分析的单一模型。
+    C. 上述每种方法都要求竞争风险独立（即独立删失）。
+    D. 没有独立性假定，就没有可用的竞争风险分析方法。
+    E. 当 KM 曲线的解释有疑问时，累积发生率曲线（CIC）或条件概率曲线（CPC）是 KM 曲线的替代。
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\subsection*{练习}
+判断第 1 至 20 题的对错（圈出 T 或 F）。
+\begin{enumerate}
+\item 竞争风险是一种可以与所关心的另一事件在同一研究对象身上同时发生的事件类型（即失效状态）。
+\item 竞争风险生存数据的一个例子：一项研究中，接受头颈癌放疗的患者可能死于癌症，也可能死于其他某种原因。
+\item 如果一项研究中所有竞争风险都是不同的死因，那么同一研究中可能同时有竞争风险和复发事件。
+\item 假设晚期癌症患者可能在手术后、住院时间还不够长到发生医院感染之前就死亡，那么这类手术死亡减轻了医院的感染控制负担。
+\item 用 Cox PH 模型分析竞争风险的典型方法，是忽略其他竞争风险、对每种竞争风险分别拟合模型。
+\item 假设所关心的特定原因风险是发生肺转移，一种竞争风险是肺肿瘤的局部复发。那么在竞争风险分析中，发生局部复发的患者被当作失效。
+\item 没有竞争风险时，在给定时刻处于风险集中的任何研究对象，与风险集中在时刻 $t$ 具有相同协变量预测值的其他任何研究对象有相同的失效风险。
+\item 如果在分析竞争风险生存数据时假定删失是独立的，那么时刻 $t$ 风险集中的研究对象因任何竞争风险而失效的可能性，与失访的可能性一样大。
+\item 当敏感性分析显示某个最坏情形给出的结果与假定竞争风险独立的分析有实质性差别时，就有证据表明独立性假定被违背了。
+\item 典型的竞争风险分析假定竞争风险独立，即使这个假定并不成立。
+\item 累积发生率曲线（CIC）给出了存在竞争风险时特定原因事件发生的风险估计。
+\item $\mathrm{CIC}=1-\mathrm{KM}$，其中 KM 表示 Kaplan--Meier 曲线。
+\item 不控制协变量的特定原因事件的 CIC 不需要竞争风险独立的假定。
+\item 累积概率曲线（CPC）给出的是：在个体到时刻 $t$ 为止已经经历了其他任一竞争风险的条件下，到时刻 $t$ 为止经历事件 $c$ 的概率。
+\item 如果 $\mathrm{CIC}_c=.4$，则 $\mathrm{CPC}=.4/.6=.667$。
+\item Lunn--McNeil（LM）方法用增广数据集拟合单个分层 Cox 模型，得到与对每个特定原因竞争风险分别拟合 Cox 模型相同的结果。
+\item 与分别拟合 Cox 模型的方法相比，Lunn--McNeil（LM）方法的一个优点是 LM 方法可以检验无交互作用 SC 模型是否可能比交互作用 SC 模型更可取。
+\item 给定按两种特定原因事件（癌症和 CVD）分层的 LM 模型：
+\[
+h_g^*(t,\mathbf X)=h_{0g}^*(t)\exp[\beta_1\mathrm{Rx}+\beta_2\mathrm{Age}+\delta_1(D\times\mathrm{Rx})+\delta_2(D\times\mathrm{Age})],\quad g=1,2,
+\]
+其中 $D=0$ 表示 Ca，$D=1$ 表示 CVD，那么 $\HR_{CVD}(\mathrm{Rx}=1\text{ vs }\mathrm{Rx}=0)=\exp[\beta_1+\delta_1]$。
+\item 给定两种特定原因事件（癌症和 CVD）的 LMalt 模型：
+\[
+h'_g(t,\mathbf X)=h'_{0g}(t)\exp[\delta'_{11}D_1\mathrm{Rx}+\delta'_{12}D_1\mathrm{Age}+\delta'_{21}D_2\mathrm{Rx}+\delta'_{22}D_2\mathrm{Age}],\quad g=1,2,
+\]
+其中 $D_1=1$ 表示 Ca、0 表示 CVD，$D_2=0$ 表示 Ca、1 表示 CVD，那么 $\HR_{CVD}(\mathrm{Rx}=1\text{ vs }\mathrm{Rx}=0)=\exp[\delta'_{21}]$。
+\item 如果把第 18 题的 LM 模型改为不分层的 Cox PH 模型，得到的 LMU 模型可以写成
+\[
+h^\bullet(t,\mathbf X)=h_0^\bullet(t)\exp[\beta_1^\bullet\mathrm{Rx}+\beta_2^\bullet\mathrm{Age}+\delta_{21}^\bullet(D\times\mathrm{Rx})+\delta_{22}^\bullet(D\times\mathrm{Age})].
+\]
+\end{enumerate}
+
+考虑一项关于骨髓移植治疗白血病对无白血病生存效应的假想研究，其中移植失败可以是两种类型之一：白血病复发，以及非复发死亡（之前未发生白血病复发）。
+假设在医院 A，100 名患者接受了这种移植，在移植后的头 4 年内，有 60 人在第 2 年之前未复发而死亡，有 20 人在第 4 年复发。
+假设在医院 B，100 名患者接受了这种移植，但移植后有 20 人在第 1 年之前非复发死亡，15 人在第 2 年复发，40 人在第 3 至 4 年之间非复发死亡，5 人在第 4 年复发。
+\begin{enumerate}[resume]
+\item 这项研究中的竞争风险是什么？
+\item 医院 A 和 B 的初始患者中，到 4 年时发生白血病复发的比例分别是多少？
+\end{enumerate}
+下面两个表给出了两家医院白血病复发的 Kaplan--Meier 曲线。
+\begin{center}
+\small
+\begin{tabular}{@{}r r r r c @{\hspace{3em}} r r r r c@{}}
+\multicolumn{5}{@{}l}{医院 A} & \multicolumn{5}{l@{}}{医院 B}\\
+\toprule
+$t_j$ & $n_j$ & $m_j$ & $q_j$ & $S(t_j)$ & $t_j$ & $n_j$ & $m_j$ & $q_j$ & $S(t_j)$\\
+\midrule
+0 & 100 & 0 & 60 & 1 & 0 & 100 & 0 & 20 & 1\\
+2 & 40 & 0 & 0 & 1 & 1 & 80 & 0 & 0 & 1\\
+4 & 40 & 20 & 20 & .5 & 2 & 80 & 15 & 0 & 0.8125\\
+ & & & & & 3 & 65 & 0 & 40 & 0.8125\\
+ & & & & & 4 & 25 & 5 & 20 & 0.65\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[resume]
+\item 两个表在计算 KM 概率时是如何处理非复发死亡这一竞争风险的？
+\item 为什么两家医院 4 年时的 KM 概率不同？
+\item 用下面的表计算每家医院的 CIC 曲线。
+\begin{center}
+\small
+\begin{tabular}{@{}r r r c c c c@{}}
+\multicolumn{7}{@{}l}{医院 A}\\
+\toprule
+$t_f$ & $n_f$ & $m_f$ & $\hat h_{ca}(t_f)$ & $\hat S(t_{f-1})$ & $\hat I_{ca}(t_f)$ & $\mathrm{CIC}(t_f)$\\
+\midrule
+0 & 100 & 0 & 0 & -- & -- & --\\
+2 & 40 & 0 & 0 & 1 & 0 & 0\\
+4 & 40 & 20 & -- & -- & -- & --\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}r r r c c c c@{}}
+\multicolumn{7}{@{}l}{医院 B}\\
+\toprule
+$t_f$ & $n_f$ & $m_f$ & $\hat h_{ca}(t_f)$ & $\hat S(t_{f-1})$ & $\hat I_{ca}(t_f)$ & $\mathrm{CIC}(t_f)$\\
+\midrule
+0 & 100 & 0 & 0 & -- & -- & --\\
+1 & 80 & 0 & 0 & 1 & 0 & 0\\
+2 & 80 & 15 & -- & -- & -- & --\\
+3 & 65 & 0 & -- & -- & -- & --\\
+4 & 25 & 5 & -- & -- & -- & --\\
+\bottomrule
+\end{tabular}
+\end{center}
+\item 为什么 4 年时的 CIC 概率相同？
+\end{enumerate}
+
+考虑一项假想研究，评价某医院对接受心脏移植手术患者采用的新医院感染控制策略的效应。所关心的暴露变量是二分类变量 Group（G）：G＝0 表示 1992 至 1995 年间接受心脏移植、当时使用原先医院控制策略的患者；G＝1 表示 1996 至 1999 年间接受心脏移植、当时已采用新医院感染控制策略的患者。
+所关心的主要事件是术后发生医院感染。一种竞争风险是术后恢复期间未发生医院感染而死亡。考虑的控制变量是移植时的组织错配评分（TMS）和移植时年龄（AGE）。所关心的结局变量是至患者发生医院感染的时间（术后天数，DAYS）。
+\begin{enumerate}[resume]
+\item 写出一个特定原因的无交互作用 Cox PH 模型，用于评价组别状态（G）对至医院感染事件时间的效应。
+\item 拟合第 27 题的模型时，哪些患者应被当作删失？
+\item 描述或用一个表说明，为输入这一分析的 Lunn--McNeil（LM）模型，第 $i$ 个患者的数据应如何增广。
+\item 写出一个可用于增广数据集、能给出与第 27 题模型完全相同结果的 LM 模型。
+\item 对第 30 题的 LM 模型，控制 TMS 和 AGE 后组别效应 G 的风险比公式是什么？
+\item 描述你将如何检验无交互作用 SC LM 模型是否比交互作用 SC LM 模型更合适。
+\item 写出一个可用于增广数据集、能给出与第 27 题模型完全相同结果的 LMalt 模型。
+\item 对第 33 题的 LMalt 模型，控制 TMS 和 AGE 后组别效应 G 的风险比公式是什么？
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\subsection*{测验}
+下面的数据集描述一项关于复发性膀胱癌的假想研究。整个数据集包含 53 名患者，每人都有局部膀胱癌肿瘤，经尿道手术切除后随访至多 30 个月。所考虑的三种竞争风险是：膀胱癌肿瘤局部复发（event＝1）、膀胱转移（event＝2）或其他转移（event＝3）。
+变量 time 表示至三种事件之一发生、或因失访、退出或研究结束而删失的生存时间。所关心的暴露变量是药物治疗状态（tx，0＝安慰剂，1＝治疗 A）。这里列出的协变量是肿瘤的初始数目（num）和初始大小（size，单位为厘米）。
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}*{6}{r}@{\hspace{2em}}*{6}{r}@{\hspace{2em}}*{6}{r}@{}}
+\toprule
+id & event & time & tx & num & size & id & event & time & tx & num & size & id & event & time & tx & num & size\\
+\midrule
+1 & 1 & 8 & 1 & 1 & 1 & 19 & 2 & 3 & 1 & 1 & 1 & 37 & 1 & 26 & 1 & 1 & 4\\
+2 & 0 & 1 & 0 & 1 & 3 & 20 & 3 & 16 & 0 & 1 & 1 & 38 & 1 & 25 & 0 & 1 & 2\\
+3 & 0 & 4 & 1 & 2 & 1 & 21 & 1 & 23 & 1 & 1 & 1 & 39 & 0 & 28 & 1 & 1 & 2\\
+4 & 0 & 7 & 0 & 1 & 1 & 22 & 1 & 3 & 0 & 3 & 1 & 40 & 0 & 29 & 0 & 1 & 4\\
+5 & 0 & 10 & 1 & 5 & 1 & 23 & 2 & 9 & 1 & 3 & 1 & 41 & 0 & 29 & 1 & 1 & 2\\
+6 & 2 & 6 & 0 & 4 & 1 & 24 & 2 & 21 & 0 & 3 & 1 & 42 & 0 & 29 & 0 & 4 & 1\\
+7 & 0 & 10 & 1 & 4 & 1 & 25 & 0 & 23 & 1 & 3 & 1 & 43 & 3 & 28 & 1 & 1 & 6\\
+8 & 0 & 14 & 0 & 1 & 1 & 26 & 3 & 7 & 0 & 2 & 3 & 44 & 1 & 30 & 0 & 1 & 6\\
+9 & 0 & 18 & 1 & 1 & 1 & 27 & 3 & 10 & 1 & 2 & 3 & 45 & 2 & 2 & 1 & 1 & 5\\
+10 & 3 & 5 & 0 & 1 & 3 & 28 & 1 & 16 & 0 & 2 & 3 & 46 & 1 & 17 & 0 & 1 & 5\\
+11 & 0 & 18 & 1 & 1 & 3 & 29 & 1 & 24 & 1 & 2 & 3 & 47 & 1 & 22 & 1 & 1 & 5\\
+12 & 1 & 12 & 0 & 1 & 1 & 30 & 1 & 3 & 0 & 1 & 1 & 48 & 0 & 30 & 0 & 1 & 5\\
+13 & 2 & 16 & 1 & 1 & 1 & 31 & 2 & 15 & 1 & 1 & 1 & 49 & 3 & 3 & 1 & 2 & 1\\
+14 & 0 & 18 & 0 & 1 & 1 & 32 & 2 & 25 & 0 & 1 & 1 & 50 & 2 & 6 & 0 & 2 & 1\\
+15 & 0 & 23 & 1 & 3 & 3 & 33 & 0 & 26 & 1 & 1 & 2 & 51 & 3 & 8 & 1 & 2 & 1\\
+16 & 3 & 10 & 0 & 1 & 3 & 34 & 1 & 1 & 0 & 8 & 1 & 52 & 3 & 12 & 0 & 2 & 1\\
+17 & 1 & 15 & 1 & 1 & 3 & 35 & 0 & 26 & 1 & 8 & 1 & 53 & 0 & 30 & 1 & 2 & 1\\
+18 & 0 & 23 & 0 & 1 & 3 & 36 & 1 & 2 & 0 & 1 & 4 &  &  &  &  &  & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{enumerate}
+\item 假设你想用这些数据确定 tx 对局部膀胱癌复发这一特定原因事件的生存时间的效应。写出一个调整协变量 num 和 size、评价这一关系的无交互作用 Cox PH 模型。
+\item 拟合第 1 题给出的模型时，哪些研究对象被当作删失？
+\item 如果你关心的是 tx 对发现转移性膀胱癌这一特定原因事件的生存时间的效应，你将如何修改第 1、2 题的答案？
+\item 对第 1 题考虑的模型，简要说明如何进行敏感性分析，以确定在竞争风险独立的假定被违背时，拟合这个模型的结果可能偏倚到多严重。
+\item 下面两个表提供了对每个治疗组分别计算局部膀胱癌复发（event＝1）CIC 曲线所需的信息。两个表所用的 CIC 公式为
+\[
+\mathrm{CIC}_1(t_f)=\sum_{f'=1}^{f}\hat I_1(t_{f'})=\sum_{f'=1}^{f}\hat S(t_{f'-1})\hat h_1(t_{f'}),
+\]
+其中 $\hat h_1(t_f)=m_{1f}/n_f$，$m_{1f}$ 是时刻 $t_f$ 局部复发的失效数，$\hat S(t_{f-1})$ 是在时刻 $t_{f-1}$ 对任何竞争风险都未失效的总（无事件）生存概率。
+
+\begin{center}
+\begin{minipage}[t]{0.48\linewidth}\centering\small
+\textbf{tx＝1（治疗 A）}\\[2pt]
+\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}r r r c c c c@{}}
+\toprule
+$t_f$ & $n_f$ & $m_{1f}$ & $\hat h_1(t_f)$ & $\hat S(t_{f-1})$ & $\hat I_1(t_f)$ & $\mathrm{CIC}_1(t_f)$\\
+\midrule
+0 & 27 & 0 & 0 & -- & -- & --\\
+2 & 27 & 0 & 0 & 1 & 0 & 0\\
+3 & 26 & 0 & 0 & .9630 & 0 & 0\\
+4 & 24 & 0 & 0 & .8889 & 0 & 0\\
+8 & 23 & 1 & .0435 & .8889 & .0387 & .0387\\
+9 & 21 & 0 & 0 & .8116 & 0 & .0387\\
+10 & 20 & 0 & 0 & .7729 & 0 & .0387\\
+15 & 17 & 1 & .0588 & .7343 & .0432 & .0819\\
+16 & 15 & 0 & 0 & .6479 & 0 & .0819\\
+18 & 14 & 0 & 0 & .6047 & 0 & .0819\\
+22 & 12 & 1 & .0833 & .6047 & .0504 & .1323\\
+23 & 11 & 1 & .0910 & .5543 & .0504 & .1827\\
+24 & 8 & 1 & .1250 & .5039 & .0630 & .2457\\
+26 & 7 & 1 & .1429 & .4409 & .0630 & .3087\\
+28 & 4 & 0 & 0 & .3779 & 0 & .3087\\
+29 & 2 & 0 & 0 & .2835 & 0 & .3087\\
+30 & 1 & 0 & 0 & .2835 & 0 & .3087\\
+\bottomrule\end{tabular}\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering\small
+\textbf{tx＝0（安慰剂）}\\[2pt]
+\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}r r r c c c c@{}}
+\toprule
+$t_f$ & $n_f$ & $m_{1f}$ & $\hat h_1(t_f)$ & $\hat S(t_{f-1})$ & $\hat I_1(t_f)$ & $\mathrm{CIC}_1(t_f)$\\
+\midrule
+0 & 26 & 0 & 0 & -- & -- & --\\
+1 & 26 & 1 & .0385 & 1 & .0385 & .0385\\
+2 & 24 & 1 & .0417 & .9615 & .0401 & .0785\\
+3 & 23 & 2 & .0870 & .9215 & .0801 & .1587\\
+5 & 21 & 0 & 0 & .8413 & 0 & .1587\\
+6 & 20 & 0 & 0 & .8013 & 0 & .1587\\
+7 & 18 & 0 & 0 & .7212 & 0 & .1587\\
+10 & 16 & 0 & 0 & .6811 & 0 & .1587\\
+12 & 15 & 1 & .0667 & .6385 & .0426 & .2012\\
+14 & 13 & 0 & 0 & .5534 & 0 & .2012\\
+16 & 12 & 1 & .0833 & .5534 & .0461 & .2473\\
+17 & 10 & 1 & .1000 & .4612 & .0461 & .2935\\
+18 & 9 & 0 & 0 & .4150 & 0 & .2935\\
+21 & 8 & 0 & 0 & .4150 & 0 & .2935\\
+23 & 7 & 0 & 0 & .3632 & 0 & .2935\\
+25 & 6 & 1 & .1667 & .3632 & .0605 & .3540\\
+29 & 4 & 0 & 0 & .2421 & 0 & .3540\\
+30 & 2 & 1 & .5000 & .2421 & .1211 & .4750\\
+\bottomrule\end{tabular}\end{minipage}
+\end{center}
+
+\begin{enumerate}[label=\alph*.]
+\item 验证治疗组（tx＝1）在失效时间 $t_f=8$ 处给出的 $\mathrm{CIC}_1$ 计算；即在假定到这一失效时间为止的计算都正确的情况下，用原始数据计算 $\hat h_1(t_f)$、$\hat S(t_{f-1})$、$\hat I_1(t_f)$ 和 $\mathrm{CIC}_1(t_f)$。
+\item 验证安慰剂组（tx＝0）在失效时间 $t_f=25$ 处给出的 $\mathrm{CIC}_1$ 计算。
+\item 解释治疗组和安慰剂组在 $t_f=30$ 处得到的 $\mathrm{CIC}_1$ 值。
+\item 你如何计算治疗组和安慰剂组在 $t_f=30$ 处的 $\mathrm{CPC}_1$ 值？
+\end{enumerate}
+\item 下面的输出是对 3 种事件类型分别建模得到的。
+
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}l S[table-format=-1.4] S[table-format=1.4] S[table-format=1.4] S[table-format=1.3]@{}}
+\multicolumn{5}{@{}l}{Event＝1}\\
+\toprule
+变量 & {Coef} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,ratio}\\
+\midrule
+tx & -0.6258 & 0.5445 & 0.2504 & 0.535\\
+num & 0.0243 & 0.1900 & 0.8983 & 1.025\\
+size & 0.0184 & 0.1668 & 0.9120 & 1.019\\
+\bottomrule\end{tabular}\hfill
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}l S[table-format=-1.4] S[table-format=1.4] S[table-format=1.4] S[table-format=1.3]@{}}
+\multicolumn{5}{@{}l}{Event＝2}\\
+\toprule
+变量 & {Coef} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,ratio}\\
+\midrule
+tx & -0.0127 & 0.6761 & 0.9851 & 0.987\\
+num & -0.1095 & 0.2281 & 0.6312 & 0.896\\
+size & -0.6475 & 0.3898 & 0.0966 & 0.523\\
+\bottomrule\end{tabular}\hfill
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}l S[table-format=-1.4] S[table-format=1.4] S[table-format=1.4] S[table-format=1.3]@{}}
+\multicolumn{5}{@{}l}{Event＝3}\\
+\toprule
+变量 & {Coef} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,ratio}\\
+\midrule
+tx & -0.3796 & 0.6770 & 0.5750 & 0.684\\
+num & -0.1052 & 0.3135 & 0.7372 & 0.900\\
+size & -0.0238 & 0.2177 & 0.9128 & 0.976\\
+\bottomrule\end{tabular}
+\end{center}
+
+\begin{enumerate}[label=\alph*.]
+\item 治疗对局部膀胱癌复发的生存有什么效应？是否显著？
+\item 治疗对发生转移性膀胱癌的生存有什么效应？是否显著？
+\item 治疗对其他转移性癌症的生存有什么效应？是否显著？
+\end{enumerate}
+\item 下面是对膀胱癌数据拟合 LM 模型的输出。
+
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}l S[table-format=-1.4] S[table-format=1.4] S[table-format=1.4] S[table-format=1.3]@{}}
+\toprule
+变量 & {Coef} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,ratio}\\
+\midrule
+txd2 & 0.6132 & 0.8681 & 0.4800 & 1.846\\
+txd3 & 0.2463 & 0.8688 & 0.7768 & 1.279\\
+numd2 & -0.1337 & 0.2968 & 0.6523 & 0.875\\
+numd3 & -0.1295 & 0.3666 & 0.7240 & 0.879\\
+sized2 & -0.6660 & 0.4239 & 0.1162 & 0.514\\
+sized3 & -0.0423 & 0.2742 & 0.8775 & 0.959\\
+tx & -0.6258 & 0.5445 & 0.2504 & 0.535\\
+num & 0.0243 & 0.1900 & 0.8983 & 1.025\\
+size & 0.0184 & 0.1668 & 0.9120 & 1.019\\
+\bottomrule\end{tabular}
+\end{center}
+
+\begin{enumerate}[label=\alph*.]
+\item 写出上面输出所用的 LM 模型的风险模型公式。
+\item 根据上面的输出，确定治疗对 3 种特定原因事件各自效应的估计风险比。
+\item 验证 b 小题算出的估计风险比与第 6 题算出的风险比完全相同。
+\end{enumerate}
+\item 下面是对膀胱癌数据拟合 LMalt 模型的输出。
+
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}l S[table-format=-1.4] S[table-format=1.4] S[table-format=1.4] S[table-format=1.3]@{}}
+\toprule
+变量 & {Coef} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,ratio}\\
+\midrule
+txd1 & -0.6258 & 0.5445 & 0.2504 & 0.535\\
+txd2 & -0.0127 & 0.6761 & 0.9851 & 0.987\\
+txd3 & -0.3796 & 0.6770 & 0.5750 & 0.684\\
+numd1 & 0.0243 & 0.1900 & 0.8983 & 1.025\\
+numd2 & -0.1095 & 0.2281 & 0.6312 & 0.896\\
+numd3 & -0.1052 & 0.3135 & 0.7372 & 0.900\\
+sized1 & 0.0184 & 0.1668 & 0.9120 & 1.019\\
+sized2 & -0.6475 & 0.3898 & 0.0966 & 0.523\\
+sized3 & -0.0238 & 0.2177 & 0.9128 & 0.976\\
+\bottomrule\end{tabular}
+\end{center}
+
+\begin{enumerate}[label=\alph*.]
+\item 写出上面输出所用的 LMalt 模型的风险模型公式。
+\item 根据上面的输出，确定治疗对 3 种特定原因事件各自效应的估计风险比。
+\item 验证 b 小题算出的估计风险比与第 6、7 题算出的风险比完全相同。
+\end{enumerate}
+\item 写出这些数据的无交互作用 SC LM 模型公式。
+\item 描述你将如何检验无交互作用 SC LM 模型是否比交互作用 SC LM 模型更合适。
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\subsection*{练习答案}
+\begin{solutionbox}[练习答案]
+\begin{enumerate}
+\item F：在给定时刻只能发生一种竞争风险事件。
+\item T
+\item F：人只能死一次。
+\item T
+\item F：竞争风险必须当作删失观察，而不是被忽略。
+\item F：发生局部复发的患者将被当作删失。
+\item F：这个说法只有在删失独立的前提下才成立。
+\item T
+\item F：敏感性分析永远不能提供关于独立性假定是否满足的明确证据；它只能提示，如果假定不满足，结果可能偏倚到多严重。
+\item T
+\item T
+\item F：这个公式只有在只有一种风险时才正确。一般公式见正文第 VI 节。
+\item T
+\item F：正确的说法应为：CPC 给出的是在个体到时刻 $t$ 为止\textbf{没有}经历任何其他竞争风险的条件下，到时刻 $t$ 为止经历事件 $c$ 的概率。
+\item F：CPC 的正确公式是 $\mathrm{CPC}_c=\mathrm{CIC}_c/(1-\mathrm{CIC}_{c'})$，其中 $\mathrm{CIC}_c=.4$，$\mathrm{CIC}_{c'}$＝风险 $c$ 以外风险的 CIC，后者不一定等于 .4。
+\item T
+\item T
+\item T
+\item T
+\item F：正确的 LMU 模型为 $h^\bullet(t,\mathbf X)=h_0^\bullet(t)\exp[\gamma_1D+\beta_1^\bullet\mathrm{Rx}+\beta_2^\bullet\mathrm{Age}+\delta_{21}^\bullet(D\times\mathrm{Rx})+\delta_{22}^\bullet(D\times\mathrm{Age})]$。
+\item 竞争风险是 (1) 白血病复发和 (2) 非复发死亡。
+\item 两家医院都是 $20/100=0.2$。
+\item 两个表都把竞争风险当作删失观察。
+\item 两家医院的 KM 概率不同，因为竞争风险在两家医院造成的删失模式不同。
+\item 每家医院的 CIC 曲线计算如下：
+\begin{center}
+\small
+\begin{tabular}{@{}r r r c c c c@{}}
+\multicolumn{7}{@{}l}{医院 A}\\
+\toprule
+$t_f$ & $n_f$ & $m_f$ & $\hat h_{ca}(t_f)$ & $\hat S(t_{f-1})$ & $\hat I_{ca}(t_f)$ & $\mathrm{CIC}(t_f)$\\
+\midrule
+0 & 100 & 0 & 0 & -- & -- & --\\
+2 & 40 & 0 & 0 & 1 & 0 & 0\\
+4 & 40 & 20 & 0.5 & 0.4 & 0.20 & 0.20\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}r r r c c c c@{}}
+\multicolumn{7}{@{}l}{医院 B}\\
+\toprule
+$t_f$ & $n_f$ & $m_f$ & $\hat h_{ca}(t_f)$ & $\hat S(t_{f-1})$ & $\hat I_{ca}(t_f)$ & $\mathrm{CIC}(t_f)$\\
+\midrule
+0 & 100 & 0 & 0 & -- & -- & --\\
+1 & 80 & 0 & 0 & 1 & 0 & 0\\
+2 & 80 & 15 & 0.1875 & 0.8 & 0.15 & 0.15\\
+3 & 65 & 0 & 0 & 0.65 & 0 & 0.15\\
+4 & 25 & 5 & 0.20 & 0.25 & 0.05 & 0.20\\
+\bottomrule
+\end{tabular}
+\end{center}
+\item 4 年时的 CIC 概率相同，因为它们给出的是边际概率，不受被当作删失的竞争风险的删失模式影响。例如，在医院 B，第 2 年的边际概率 0.15，是初始风险集 100 名研究对象中到第 2 年发生白血病复发的比例，不论第 2 年之前有多少非复发死亡。
+同样在医院 B，第 4 年的边际概率 .20，是在第 2 年的边际概率上，加上初始风险集 100 名研究对象中在第 2 至 4 年之间复发的比例，不论第 2 至 4 年之间发生了多少非复发死亡。
+\item $h_{HI}(t,\mathbf X)=h_0(t)\exp[\beta_{1HI}G+\beta_{2HI}\mathrm{TMS}+\beta_{3HI}\mathrm{AGE}]$，HI 表示医院感染事件。
+\item 术后未发生医院感染而死亡的患者被删失。失访或退出研究的患者也被删失，不过这样的患者不太可能出现。
+\item LM 方法的增广数据：
+\begin{center}
+\small
+\begin{tabular}{@{}*{8}{c}@{}}
+\toprule
+研究对象 & Stime & Status & $D_1$ & $D_2$ & G & TMS & AGE\\
+\midrule
+$i$ & $t_i$ & $e_{1i}$ & 1 & 0 & $G_i$ & $\mathrm{TMS}_i$ & $\mathrm{AGE}_i$\\
+$i$ & $t_i$ & $e_{2i}$ & 0 & 1 & $G_i$ & $\mathrm{TMS}_i$ & $\mathrm{AGE}_i$\\
+\bottomrule
+\end{tabular}
+\end{center}
+其中，第 $i$ 个研究对象发生医院感染时 $e_{1i}=1$，否则为 0；第 $i$ 个研究对象术后死亡时 $e_{2i}=1$，否则为 0；$D_1$＝医院感染事件的指示变量，$D_2$＝术后死亡事件的指示变量。
+\item $h_g^*(t,\mathbf X)=h_{0g}^*(t)\exp[\beta_1G+\beta_2\mathrm{TMS}+\beta_3\mathrm{AGE}+\delta_{21}D_2G+\delta_{22}D_2\mathrm{TMS}+\delta_{23}D_2\mathrm{AGE}]$，$g=1,2$。
+\item $\HR_{HI}(G=1\text{ vs }G=0)=\exp[\beta_1]$。
+\item 进行似然比检验，比较下面两个模型。完全（交互作用 SC LM）模型：
+\begin{multline*}
+h_g^*(t,\mathbf X)=h_{0g}^*(t)\exp[\beta_1G+\beta_2\mathrm{TMS}+\beta_3\mathrm{AGE}\\
++\delta_{21}D_2G+\delta_{22}D_2\mathrm{TMS}+\delta_{23}D_2\mathrm{AGE}],\quad g=1,2;
+\end{multline*}
+简化（无交互作用 SC LM）模型：$h_g^*(t,\mathbf X)=h_{0g}^*(t)\exp[\beta_1G+\beta_2\mathrm{TMS}+\beta_3\mathrm{AGE}]$，$g=1,2$。
+LR 检验统计量 $=-2\ln L_R-(-2\ln L_F)$，在 $H_0$：无交互作用模型 之下服从 $\chi^2_3$。
+\item $h'_g(t,\mathbf X)=h'_{0g}(t)\exp[\delta'_{11}D_1G+\delta'_{12}D_1\mathrm{TMS}+\delta'_{13}D_1\mathrm{AGE}+\delta'_{21}D_2G+\delta'_{22}D_2\mathrm{TMS}+\delta'_{23}D_2\mathrm{AGE}]$，$g=1,2$。
+\item $\HR_{HI}(G=1\text{ vs }G=0)=\exp[\delta'_{11}]$。
+\end{enumerate}
+\end{solutionbox}
+
+% ------------------------------------------------------------------
+\begin{solutionbox}[测验答案]
+\begin{enumerate}
+\item 局部膀胱癌复发（event＝1）的特定原因无交互作用模型：$h_1(t,\mathbf X)=h_{01}(t)\exp[\beta_{11}\mathrm{tx}+\beta_{21}\mathrm{num}+\beta_{31}\mathrm{size}]$。
+\item 发生膀胱转移（event＝2）或其他转移（event＝3）的研究对象被删失（此外还有通常的删失，event＝0）。
+\item 膀胱转移（event＝2）的特定原因无交互作用模型：$h_2(t,\mathbf X)=h_{02}(t)\exp[\beta_{12}\mathrm{tx}+\beta_{22}\mathrm{num}+\beta_{32}\mathrm{size}]$，其中发生局部膀胱癌复发（event＝1）或其他转移（event＝3）的研究对象被删失。
+\item 敏感性分析考虑独立性假定的最坏情形违背。例如，因 event＝2 或 3 而被删失的研究对象，在分析中可以被当作全部无事件（即把事件状态改为 0，把时间改为研究中最长的生存时间 30），或全部发生所关心的事件（即把事件状态改为 1，时间保持不变）。
+\item
+\begin{enumerate}[label=\alph*.]
+\item 验证治疗组（tx＝1）在失效时间 $t_f=8$ 处的 $\mathrm{CIC}_1$ 计算：
+\begin{align*}
+\hat h_1(8)&=1/23=0.0435,\\
+\hat S(4)&=\hat S(3)=\hat S(2)\Pr(T>3\mid T\ge3)\\&=0.9630(1-2/26)=0.9630(0.9231)=0.8889,\\
+\hat I_1(8)&=\hat h_1(8)\hat S(4)=0.0435(0.8889)=0.0387,\\
+\mathrm{CIC}_1(8)&=\mathrm{CIC}_1(4)+0.0387=0+0.0387=0.0387 .
+\end{align*}
+（第 4 个月只有删失，所以 $\hat S(4)=\hat S(3)$。）
+\item 验证安慰剂组（tx＝0）在失效时间 $t_f=25$ 处的 $\mathrm{CIC}_1$ 计算：
+\begin{align*}
+\hat h_1(25)&=1/6=0.1667,\\
+\hat S(23)&=\hat S(21)=\hat S(18)\Pr(T>21\mid T\ge21)\\&=0.4150(1-1/8)=0.4150(0.875)=0.3631,\\
+\hat I_1(25)&=\hat h_1(25)\hat S(23)=0.1667(0.3631)=0.0605,\\
+\mathrm{CIC}_1(25)&=\mathrm{CIC}_1(23)+0.0605=0.2935+0.0605=0.3540 .
+\end{align*}
+\item 对 tx＝1，$\mathrm{CIC}_1(t_f=30)=0.3087$；对 tx＝0，$\mathrm{CIC}_1(t_f=30)=0.4750$。
+因此，对接受治疗的研究对象（tx＝1），在考虑膀胱转移或其他转移这些竞争风险的情况下，到 30 个月时局部膀胱癌复发的累积风险（即边际概率）约为 30.9\%。对安慰剂组研究对象（tx＝0），相应的累积风险约为 47.5\%。因此到 30 个月随访时，安慰剂组的失效风险比治疗组高约 17 个百分点。
+\item 计算治疗组和安慰剂组在 $t_f=30$ 处的 $\mathrm{CPC}_1$ 值：CPC 与 CIC 的关系式为 $\mathrm{CPC}_c=\mathrm{CIC}_c/(1-\mathrm{CIC}_{c'})$，其中 $\mathrm{CIC}_c$＝特定原因风险 event＝1 的 CIC，$\mathrm{CIC}_{c'}$＝event＝2 或 3 合在一起的风险的 CIC。
+对 tx＝1，$\mathrm{CIC}_1(t_f=30)=0.3087$；对 tx＝0，$\mathrm{CIC}_1(t_f=30)=0.4750$。计算 $\mathrm{CIC}_{c'}$ 需要把事件变量重新编码：膀胱转移或其他转移的研究对象记为 1，否则为 0，然后计算 $\mathrm{CIC}_{c'}$，过程如下（表中 $m_{1'f}$ 为该时刻 event＝2 或 3 的失效数）。
+
+\begin{center}
+\begin{minipage}[t]{\linewidth}\centering\small
+\textbf{tx＝1（治疗 A）}\\[2pt]
+\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}r r r c c c c@{}}
+\toprule
+$t_f$ & $n_f$ & $m_{1'f}$ & $\hat h_{1'}(t_f)$ & $\hat S(t_{f-1})$ & $\hat I_{1'}(t_f)$ & $\mathrm{CIC}_{1'}(t_f)$\\
+\midrule
+0 & 27 & 0 & 0 & -- & -- & --\\
+2 & 27 & 1 & .0370 & 1 & .0370 & .0370\\
+3 & 26 & 2 & .0769 & .9630 & .0741 & .1111\\
+4 & 24 & 0 & 0 & .8889 & 0 & .1111\\
+8 & 23 & 1 & .0435 & .8889 & .0387 & .1498\\
+9 & 21 & 1 & .0476 & .8116 & .0386 & .1884\\
+10 & 20 & 1 & .0500 & .7729 & .0386 & .2270\\
+15 & 17 & 1 & .0588 & .7343 & .0432 & .2702\\
+16 & 15 & 1 & .0667 & .6479 & .0432 & .3134\\
+18 & 14 & 0 & 0 & .6047 & 0 & .3134\\
+22 & 12 & 0 & 0 & .6047 & 0 & .3134\\
+23 & 11 & 0 & 0 & .5543 & 0 & .3134\\
+24 & 8 & 0 & 0 & .5039 & 0 & .3134\\
+26 & 7 & 0 & 0 & .4409 & 0 & .3134\\
+28 & 4 & 1 & .2500 & .3779 & .0945 & .4079\\
+29 & 2 & 0 & 0 & .2835 & 0 & .4079\\
+30 & 1 & 0 & 0 & .2835 & 0 & .4079\\
+\bottomrule\end{tabular}\end{minipage}\par\medskip
+\begin{minipage}[t]{\linewidth}\centering\small
+\textbf{tx＝0（安慰剂）}\\[2pt]
+\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}r r r c c c c@{}}
+\toprule
+$t_f$ & $n_f$ & $m_{1'f}$ & $\hat h_{1'}(t_f)$ & $\hat S(t_{f-1})$ & $\hat I_{1'}(t_f)$ & $\mathrm{CIC}_{1'}(t_f)$\\
+\midrule
+0 & 26 & 0 & 0 & -- & -- & --\\
+1 & 26 & 0 & 0 & 1 & 0 & 0\\
+2 & 24 & 0 & 0 & .9615 & 0 & 0\\
+3 & 23 & 0 & 0 & .9215 & 0 & 0\\
+5 & 21 & 1 & .0476 & .8413 & .0400 & .0400\\
+6 & 20 & 2 & .1000 & .8013 & .0801 & .1201\\
+7 & 18 & 1 & .0556 & .7212 & .0401 & .1602\\
+10 & 16 & 1 & .0625 & .6811 & .0426 & .2028\\
+12 & 15 & 1 & .0667 & .6385 & .0426 & .2454\\
+14 & 13 & 0 & 0 & .5534 & 0 & .2454\\
+16 & 12 & 1 & .0833 & .5534 & .0461 & .2915\\
+17 & 10 & 0 & 0 & .4612 & 0 & .2915\\
+18 & 9 & 0 & 0 & .4150 & 0 & .2915\\
+21 & 8 & 1 & .1250 & .4150 & .0519 & .3434\\
+23 & 7 & 0 & 0 & .3632 & 0 & .3434\\
+25 & 6 & 1 & .1667 & .3632 & .0605 & .4039\\
+29 & 4 & 0 & 0 & .2421 & 0 & .4039\\
+30 & 2 & 0 & 0 & .2421 & 0 & .4039\\
+\bottomrule\end{tabular}\end{minipage}
+\end{center}
+
+由这两个表，tx＝1 时 $\mathrm{CIC}_{1'}(t_f=30)=0.4079$，tx＝0 时 $\mathrm{CIC}_{1'}(t_f=30)=0.4039$。因此，tx＝1 时 $\mathrm{CPC}_1(t_f=30)=0.3087/(1-0.4079)=0.5214$；tx＝0 时 $\mathrm{CPC}_1(t_f=30)=0.4750/(1-0.4039)=0.7969$。
+\end{enumerate}
+\item
+\begin{enumerate}[label=\alph*.]
+\item $\HR_1(\mathrm{tx}=1\text{ vs }\mathrm{tx}=0)=0.535\ (=1/1.87)$；$p$ 值 $=0.250$；不显著。
+\item $\HR_2(\mathrm{tx}=1\text{ vs }\mathrm{tx}=0)=0.987$；$p$ 值 $=.985$；不显著。
+\item $\HR_3(\mathrm{tx}=1\text{ vs }\mathrm{tx}=0)=0.684\ (=1/1.46)$；$p$ 值 $=.575$；不显著。
+\end{enumerate}
+\item
+\begin{enumerate}[label=\alph*.]
+\item LM 模型的风险模型公式：
+\begin{align*}
+h_g^*(t,\mathbf X)=h_{0g}^*(t)\exp[&\beta_1\mathrm{tx}+\beta_2\mathrm{num}+\beta_3\mathrm{size}\\&+\delta_1(\mathrm{tx}\,d_2)+\delta_2(\mathrm{num}\,d_2)+\delta_3(\mathrm{size}\,d_2)\\
+&+\delta_4(\mathrm{tx}\,d_3)+\delta_5(\mathrm{num}\,d_3)+\delta_6(\mathrm{size}\,d_3)],\qquad g=1,2,3,
+\end{align*}
+其中膀胱转移时 $d_2=1$，否则为 0；其他转移时 $d_3=1$，否则为 0。
+\item 3 种特定原因事件各自的治疗效应风险比：
+\begin{align*}
+\HR_1(\mathrm{tx}=1\text{ vs }\mathrm{tx}=0)&=\exp(-0.6258)=0.535\ (=1/1.87),\\
+\HR_2(\mathrm{tx}=1\text{ vs }\mathrm{tx}=0)&=\exp(-0.6258+0.6132)=0.987\ (=1/1.01),\\
+\HR_3(\mathrm{tx}=1\text{ vs }\mathrm{tx}=0)&=\exp(-0.6258+0.2463)=0.684\ (=1/1.46).
+\end{align*}
+\item 相应的风险比完全相同。
+\end{enumerate}
+\item
+\begin{enumerate}[label=\alph*.]
+\item LMalt 模型的风险模型公式：
+\begin{align*}
+h'_g(t,\mathbf X)=h'_{0g}(t)\exp[&\delta'_{11}\mathrm{tx}\,d_1+\delta'_{12}\mathrm{num}\,d_1+\delta'_{13}\mathrm{size}\,d_1\\
+&+\delta'_{21}\mathrm{tx}\,d_2+\delta'_{22}\mathrm{num}\,d_2+\delta'_{23}\mathrm{size}\,d_2\\
+&+\delta'_{31}\mathrm{tx}\,d_3+\delta'_{32}\mathrm{num}\,d_3+\delta'_{33}\mathrm{size}\,d_3],\qquad g=1,2,3,
+\end{align*}
+其中局部膀胱癌复发时 $d_1=1$，否则为 0；膀胱转移时 $d_2=1$，否则为 0；其他转移时 $d_3=1$，否则为 0。
+\item 3 种特定原因事件各自的治疗效应风险比：$\HR_1=\exp(-0.6258)=0.535\ (=1/1.87)$；$\HR_2=\exp(-0.0127)=0.987\ (=1/1.01)$；$\HR_3=\exp(-0.3796)=0.684\ (=1/1.46)$。
+\item 相应的风险比完全相同。
+\end{enumerate}
+\item 无交互作用 SC LM 模型：$h_g^*(t,\mathbf X)=h_{0g}^*(t)\exp[\beta_1\mathrm{tx}+\beta_2\mathrm{num}+\beta_3\mathrm{size}]$，$g=1,2,3$。
+它假定对任一变量 $X$ 都有 $\HR_1(X)=\HR_2(X)=\HR_3(X)$，例如 tx＝1 vs tx＝0：$\HR_1(\mathrm{tx})=\HR_2(\mathrm{tx})=\HR_3(\mathrm{tx})=\exp[\beta_1]$。
+\item 进行如下的似然比检验：$H_0$：$\delta_{gj}=0$，$g=2,3$；$j=1,2,3$，其中 $\delta_{gj}$ 是交互作用 SC LM 模型中 $D_gX_j$ 的系数。
+$\mathrm{LR}=-2\log L_R-(-2\log L_F)$ 在 $H_0$ 下近似服从 $\chi^2_6$，其中 $R$＝无交互作用 SC（简化）模型，$F$＝交互作用 SC（完全）模型。
+\end{enumerate}
+\end{solutionbox}
+
+\begin{notebox}[补充理解：测验数据的复算]
+测验中印出的 53 人数据录入在 \texttt{code/data/bladder\_cr.csv}。用 R 的默认设置（Efron 法处理结）分别拟合三个特定原因模型，第 6--8 题的输出逐位一致。
+第 10 题的似然比检验在测验中没有给出结果：复算得 $\mathrm{LR}=4.28$（6 df，$P=0.64$），所以对这份数据，无交互作用的 SC LM 模型是可以接受的——与 Byar 数据（LR$\,=120.35$）正好相反，这里三种事件都是膀胱癌的进展，治疗对它们的作用（三个 HR 都在 0.5--1 之间、都不显著）没有统计学差别。
+\end{notebox}

@@ -1,0 +1,350 @@
+% 第 7 章延伸：取材自 Collett (2003) 第 5 章（参数 PH 模型）、第 6 章（AFT 与其他参数模型）、第 7 章（参数模型的检查）。
+% 数字由 code/collett_ch7.R 与 code/collett_ch7_figs.py 计算；卵巢癌数据即 R survival::ovarian（年龄取整，与 Collett 书中的表一致）。
+\clearpage
+\extsection{指数模型的闭式估计：发生率与发生率比}
+\label{sec:x7-exp}
+本章正文用软件拟合指数模型。其实指数模型的估计有简单的闭式解，而且和流行病学中熟悉的“发生率”完全是一回事。
+设 $n$ 人中有 $r$ 人失效，所有人的观察时间（失效时间与删失时间）之和为 $T=\sum_i t_i$。由第 7 章正文的似然 $L=\prod_i h(t_i)^{\delta_i}S(t_i)$，
+指数模型的对数似然为 $r\ln\lambda-\lambda T$，令导数 $r/\lambda-T=0$，得
+\begin{equation}
+\hat\lambda=\frac{r}{T}=\frac{\text{事件数}}{\text{总人时}},\qquad
+\operatorname{se}(\hat\lambda)=\frac{\hat\lambda}{\sqrt r}.
+\label{eq:x7-exp-mle}
+\end{equation}
+$\hat\lambda$ 就是\textbf{发生率}（发病密度）。由此，第 $p$ 百分位数的估计为 $\hat t(p)=\hat\lambda^{-1}\ln\{100/(100-p)\}$，中位数为 $\hat t(50)=\ln2/\hat\lambda$；
+由于 $\operatorname{se}\{\ln\hat t(p)\}=1/\sqrt r$，百分位数的 95\% 置信区间为 $\hat t(p)\exp(\pm1.96/\sqrt r)$。
+
+两组各自服从指数分布、风险成比例时，风险比的极大似然估计就是两组发生率之比，其对数的标准误也只与事件数有关：
+\begin{equation}
+\hat\psi=\frac{r_2/T_2}{r_1/T_1},\qquad
+\operatorname{se}(\ln\hat\psi)=\sqrt{\frac1{r_1}+\frac1{r_2}}.
+\label{eq:x7-rate-ratio}
+\end{equation}
+
+\begin{resultbox}[算例：缓解数据的指数模型，全部可以手算]
+治疗组 $r_1=9$，$T_1=359$ 周；安慰剂组 $r_2=21$，$T_2=182$ 周。于是
+\begin{itemize}
+  \item 发生率：治疗组 $\hat\lambda_1=9/359=0.0251$/周（se 0.0084），安慰剂组 $\hat\lambda_2=21/182=0.1154$/周（se 0.0252）；
+  \item 中位缓解时间：治疗组 $\ln2/0.0251=27.6$ 周，95\% CI $27.6\times e^{\pm1.96/3}=(14.4,\ 53.1)$；安慰剂组 6.0 周，95\% CI $(3.9,\ 9.2)$；
+  \item 发生率比：$\hat\psi=0.1154/0.0251=4.60$，$\operatorname{se}(\ln\hat\psi)=\sqrt{1/9+1/21}=0.398$，95\% CI $(2.11,\ 10.05)$。
+\end{itemize}
+这与正文用软件拟合的结果完全相同：风险比 $e^{1.527}=4.60$，中位数 27.6 与 6.0 周。
+\end{resultbox}
+
+\begin{extbox}[延伸理解：指数模型就是“人时法”]
+公共卫生中常用的“每千人年发生率”和“发生率比（rate ratio）”，正是在假定风险恒定（指数分布）下的极大似然估计。
+所以，用人时法分析队列数据时，其实已经隐含地采用了指数模型。这个假定是否合理，可以用第 2 章延伸中的累积风险图（直线）检查；
+若风险随时间明显变化，就需要分段计算（分段指数模型，见下文），或改用 Weibull、Cox 等模型。
+\end{extbox}
+
+% ------------------------------------------------------------------
+\extsection{对数正态分布的线性化图与百分位数图}
+\label{sec:x7-plots}
+正文介绍了两种线性化图：Weibull 分布下 $\ln\{-\ln S(t)\}$ 是 $\ln t$ 的线性函数，log-logistic 分布下 $\ln\{S(t)/[1-S(t)]\}$ 是 $\ln t$ 的线性函数。
+对数正态分布也有对应的图：若 $\ln T\sim N(\mu,\sigma^2)$，则 $S(t)=1-\Phi\{(\ln t-\mu)/\sigma\}$，于是
+\[
+\Phi^{-1}\{1-S(t)\}=\frac{\ln t-\mu}{\sigma},
+\]
+即把 KM 估计的“probit”$\Phi^{-1}\{1-\hat S(t)\}$ 对 $\ln t$ 作图，应得到斜率为 $1/\sigma$、截距为 $-\mu/\sigma$ 的直线。
+几组的直线平行（$\sigma$ 相同）时，对数正态 AFT 模型合适。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/x7_linearize}
+\caption{补充图：缓解数据两组 KM 估计的三种线性化图（点线为各组的最小二乘直线）。(a)、(b) 即正文的 Weibull 图与 log-logistic 图，(c) 为对数正态图。}
+\label{fig:x7-linearize}
+\end{figure}
+
+图~\ref{fig:x7-linearize} 的三幅图都近似直线、两组也大致平行，说明对这样的小样本，三种分布都说得过去，这与正文中 AIC 比较的结论一致。
+Collett 指出，数据量不大时，几种分布之间常常难以区分，这时选用最便于解释的那一个即可。
+
+\paragraph{百分位数图：直接检查 AFT 假定。}AFT 模型说的是 $S_1(t)=S_0(t/\phi)$，由此可推出两组的任意百分位数之比都等于 $\phi$：$t_1(p)=\phi\,t_0(p)$。
+所以，从两组的 KM 估计中分别读出第 10、20、……百分位数，把一组的百分位数对另一组的作图，若 AFT 模型成立，点应落在一条\textbf{过原点的直线}上，
+斜率就是时间比（加速因子）的估计。这种\term{百分位数图}{percentile--percentile plot}（Q-Q 图）之于 AFT 模型，就相当于 log-log 图之于 PH 模型。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.52\linewidth]{figures/x7_qq}
+\caption{补充图：缓解数据的百分位数图（治疗组 $\hat S$ 只降到 0.448，所以只能用第 10–50 百分位数）}
+\label{fig:x7-qq}
+\end{figure}
+
+图~\ref{fig:x7-qq} 中五个点（安慰剂组与治疗组的百分位数分别为 2 与 6、3 与 10、4 与 13、5 与 22、8 与 23 周）大致落在一条过原点的直线上，斜率约 3.3：
+治疗组到达同一生存水平所需的时间约为安慰剂组的 3.3 倍。用 Weibull AFT 模型拟合得到的时间比为 3.55，log-logistic 为 3.54，与图示估计相近。
+
+% ------------------------------------------------------------------
+\extsection{PH 与 AFT 到底差在哪里：一个分段指数的例子}
+\label{sec:x7-ph-aft}
+Collett 用一个很简单的例子说明 PH 与 AFT 的差别。设第 I 组的风险在第 1 个月内为 0.5，之后升为 1.0（\term{分段指数模型}{piecewise exponential model}：每段内风险恒定）。
+第 II 组有两种可能：
+\begin{itemize}
+  \item PH 模型，风险比 $\psi=2$：$h_{\mathrm{II}}(t)=2h_0(t)$，风险在每个时刻都加倍，但跳升仍然发生在第 1 个月末；
+  \item AFT 模型，加速因子 2（$\phi=1/2$）：$h_{\mathrm{II}}(t)=2h_0(2t)$，整条时间轴被压缩一半，风险跳升\textbf{提前}到第 0.5 个月。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/x7_ph_aft}
+\caption{补充图：分段指数基线下 PH 与 AFT 的对照（右图点线标出三条曲线的中位数 1.19、0.69 和 0.60 个月）}
+\label{fig:x7-ph-aft}
+\end{figure}
+
+两种模型下第 II 组的中位生存时间分别为 0.69 和 0.60 个月（第 I 组为 1.19 个月）。可见：PH 改变的是\textbf{风险的高度}，AFT 改变的是\textbf{时间的快慢}，
+连风险曲线上的“拐点”也随之提前。只有 Weibull 分布同时满足两者（第 7 章正文），这时两种说法只是同一个模型的两种参数化。
+
+顺带一提，分段指数模型本身也很有用：把随访期切成若干段、每段内风险恒定，既保留了指数模型的简单（每段的估计就是“事件数／人时”），
+又能刻画随时间变化的风险。Breslow 还指出，当把分段的切点取在每个失效时间上时，分段指数模型就等价于 Cox 模型。
+
+% ------------------------------------------------------------------
+\extsection{Weibull 模型：PH 系数的标准误与百分位数的置信区间}
+\label{sec:x7-weibull}
+软件通常按对数线性（AFT）形式 $\ln T_i=\mu+\boldsymbol\alpha^{\top}\mathbf x_i+\sigma\varepsilon_i$ 拟合 Weibull 模型（$\varepsilon_i$ 服从 Gumbel 分布），
+正文已经给出了换算关系：形状参数 $p=1/\sigma$，$\lambda=\exp(-\mu/\sigma)$，PH 系数 $\beta_j=-\alpha_j/\sigma$。Collett 补充了两点。
+
+\paragraph{PH 系数的标准误。}$\hat\beta_j=-\hat\alpha_j/\hat\sigma$ 是两个估计值的函数，由二元 delta 方法，
+\begin{equation}
+\Var(\hat\beta_j)\approx\frac{1}{\hat\sigma^4}\Bigl\{\hat\sigma^2\Var(\hat\alpha_j)+\hat\alpha_j^2\Var(\hat\sigma)-2\hat\alpha_j\hat\sigma\Cov(\hat\alpha_j,\hat\sigma)\Bigr\}.
+\label{eq:x7-beta-se}
+\end{equation}
+所需的协方差通常不在默认输出中，要专门调出方差—协方差矩阵（R 的 \texttt{vcov(fit)} 给出的是 $\ln\sigma$ 的方差，需用 $\Var(\hat\sigma)=\hat\sigma^2\Var(\ln\hat\sigma)$ 换算）。
+
+\paragraph{百分位数及其置信区间。}由 $S_i(t)=\exp[-\exp\{(\ln t-\mu-\boldsymbol\alpha^{\top}\mathbf x_i)/\sigma\}]$，第 $p$ 百分位数为
+\[
+t_i(p)=\exp\Bigl[\sigma\ln\Bigl\{\ln\frac{100}{100-p}\Bigr\}+\mu+\boldsymbol\alpha^{\top}\mathbf x_i\Bigr],\qquad
+t_i(50)=\exp\{\sigma\ln(\ln2)+\mu+\boldsymbol\alpha^{\top}\mathbf x_i\}.
+\]
+置信区间先在 $\ln t_i(p)$ 上用 delta 方法构造，再取指数。R 中可用
+\texttt{predict(fit, type = "uquantile", p = 0.5, se.fit = TRUE)}
+得到 $\ln\hat t_i(50)$ 及其标准误。
+
+\begin{resultbox}[算例：卵巢癌化疗试验（26 名患者）]
+Edmunson 等（1979）比较了环磷酰胺单药（Treat $=1$）与环磷酰胺加阿霉素联合化疗（Treat $=2$）。Collett 的筛选结果是只需年龄一个预后变量；
+加入治疗后，Weibull 模型的拟合结果为
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.4] S[table-format=1.4] S[table-format=-1.4] S[table-format=1.4]@{}}
+\toprule
+ & {AFT 系数 $\hat\alpha$} & {se} & {PH 系数 $\hat\beta=-\hat\alpha/\hat\sigma$} & {se（式~\eqref{eq:x7-beta-se}）}\\
+\midrule
+Age   & -0.0790 & 0.0198 & 0.1439  & 0.0383\\
+Treat & 0.5615  & 0.3399 & -1.0228 & 0.6492\\
+\bottomrule
+\end{tabular}
+\end{center}
+其中 $\hat\mu=10.425$，$\hat\sigma=0.549$（形状参数 $\hat p=1.822$，$\hat\lambda=5.645\times10^{-9}$）。
+单药相对于联合化疗的风险比为 $e^{1.023}=2.78$；联合化疗的时间比为 $e^{0.5615}=1.75$（95\% CI 0.90–3.41），即生存时间约延长到 1.75 倍。
+不过治疗项使 $-2\ln\hat L$ 只减少 2.44（$P=0.12$），证据很弱。60 岁患者的估计中位生存时间：单药 423 天（95\% CI 276–647），联合 741 天（454–1210）。
+\end{resultbox}
+
+% ------------------------------------------------------------------
+\extsection{Gompertz 模型}
+\label{sec:x7-gompertz}
+正文只简单提到 Gompertz 模型。它的风险函数为
+\[
+h(t)=\lambda e^{\theta t},\qquad \ln h(t)=\ln\lambda+\theta t,
+\]
+即\textbf{对数风险是时间的线性函数}（Weibull 是对数风险关于 $\ln t$ 线性）。$\theta>0$ 时风险随时间按指数增长，$\theta<0$ 时下降，$\theta=0$ 时退化为指数分布。
+它由 Gompertz 在 1825 年提出，用来描述人类死亡率随年龄的增长，至今仍是人口学和老年医学中的常用模型。其生存函数和中位数为
+\[
+S(t)=\exp\Bigl\{\frac{\lambda}{\theta}\bigl(1-e^{\theta t}\bigr)\Bigr\},\qquad
+t(50)=\frac1\theta\ln\Bigl\{1+\frac{\theta}{\lambda}\ln2\Bigr\}.
+\]
+Gompertz 分布有比例风险性质：乘上 $e^{\boldsymbol\beta^{\top}\mathbf x}$ 后仍是 Gompertz 风险，所以 $\beta$ 仍是对数风险比，但它不是 AFT 模型。
+
+对卵巢癌数据拟合含年龄与治疗的 Gompertz PH 模型，得到 $\hat h_i(t)=\exp(0.122\,\mathrm{Age}_i-0.848\,\mathrm{Treat}_i)\,\hat\lambda e^{\hat\theta t}$，
+$\hat\lambda=1.706\times10^{-6}$，$\hat\theta=0.00138$。单药相对于联合化疗的风险比为 $e^{0.848}=2.34$，比 Weibull 模型的 2.78 小；
+治疗项使 $-2\ln\hat L$ 减少 1.69（$P=0.19$）。可见在小样本中，基线风险形式的选择会明显影响效应估计的大小。
+
+% ------------------------------------------------------------------
+\extsection{比例比数模型中风险比随时间收敛}
+\label{sec:x7-po}
+正文介绍了比例比数（PO）模型：两组的生存比数之比 $\mathrm{SOR}=e^{\eta}$ 不随时间变化。Collett 指出了这个模型的一个重要性质：它隐含的\textbf{风险比}是随时间变化的。
+设 $\dfrac{S_i(t)}{1-S_i(t)}=e^{\eta_i}\dfrac{S_0(t)}{1-S_0(t)}$，解出 $S_i(t)$ 再求导，可得
+\begin{equation}
+\frac{h_i(t)}{h_0(t)}=\frac{1}{1+(e^{\eta_i}-1)S_0(t)}.
+\label{eq:x7-po-hr}
+\end{equation}
+$t=0$ 时 $S_0=1$，风险比为 $e^{-\eta_i}$；随着 $t\to\infty$，$S_0(t)\to0$，风险比收敛到 1。也就是说，PO 模型描述的是\textbf{随时间逐渐减弱的效应}：
+例如治疗效果随时间消退，或者疾病被治愈后患者的生存逐渐接近健康人。这种情形在实际中并不少见。
+
+log-logistic 分布是唯一同时具有 AFT 与 PO 性质的分布，所以 PO 系数可以由 log-logistic AFT 的输出换算：$\ln\mathrm{SOR}=\alpha_j/\sigma$。
+卵巢癌数据的 log-logistic 模型给出 $\hat\alpha_{\text{Treat}}=0.590$、$\hat\sigma=0.402$，联合化疗相对于单药的生存比数比为 $e^{0.590/0.402}=e^{1.468}=4.34$。
+
+% ------------------------------------------------------------------
+\extsection{参数模型的残差与拟合检查}
+\label{sec:x7-check}
+第 4 章延伸中的残差都可以用于参数模型，而且在参数模型中更可靠：基线函数只有 $\mu$、$\sigma$ 两个参数，而不是 Cox 模型中整条非参数估计的曲线。
+
+\paragraph{标准化残差与 Cox--Snell 残差。}对 AFT 形式的模型，最自然的残差是“观察值减拟合值”的\term{标准化残差}{standardised residual}
+\[
+r_{Si}=\frac{\ln t_i-\hat\mu-\hat{\boldsymbol\alpha}^{\top}\mathbf x_i}{\hat\sigma},
+\]
+模型正确时，它应当像来自 $\varepsilon$ 的分布（Weibull 为 Gumbel，log-logistic 为 logistic，对数正态为标准正态）的一个（可能删失的）样本。
+等价地，Cox--Snell 残差 $r_{Ci}=-\ln S_\varepsilon(r_{Si})$ 应近似服从单位指数分布：Weibull 模型为 $r_{Ci}=e^{r_{Si}}$，log-logistic 为 $\ln(1+e^{r_{Si}})$，
+对数正态为 $-\ln\{1-\Phi(r_{Si})\}$。鞅残差 $\delta_i-r_{Ci}$ 和偏差残差的定义与第 4 章延伸相同。
+
+\paragraph{分组比较观察与拟合的生存函数。}参数模型给出的是连续的生存曲线，可以直接与 KM 估计比较。有多个协变量时，Collett 建议：按风险评分 $\hat{\boldsymbol\beta}^{\top}\mathbf x_i$（或 $\hat{\boldsymbol\alpha}^{\top}\mathbf x_i$）
+从小到大把研究对象分成 3 到 5 组，每组内把各人的拟合生存函数平均，与该组的 KM 曲线画在一起。这比残差图更容易看出模型在哪里拟合得不好。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/x7_ovarian_fit}
+\caption{补充图：卵巢癌数据 Weibull 模型（年龄 $+$ 治疗）的检查。(b) 按风险评分分为低（9 人，1 人死亡）、中（9 人，5 人死亡）、高（8 人，6 人死亡）三组。}
+\label{fig:x7-ovarian}
+\end{figure}
+
+图~\ref{fig:x7-ovarian}(a) 中的点总体上接近单位斜率的直线，但中段系统地偏在直线上方，提示模型可能有些问题。图 (b) 更具体：
+高风险组的拟合很好；中风险组的拟合曲线明显高于 KM 曲线，即模型高估了这组患者的生存；低风险组只有 1 例死亡，看不出什么。
+
+\paragraph{影响诊断。}与 Cox 模型一样，可以逐个删去观察、看系数的变化。卵巢癌数据的全数据估计为：联合化疗相对于单药的风险比 $e^{-1.023}=0.36$。
+删去某些患者后这个风险比变化不小：删去 329 天死亡的 43 岁单药患者，或 1227 天删失的 59 岁联合化疗患者，风险比分别升至 0.49 和 0.50（治疗效应变弱）；
+删去 477 天删失的 64 岁单药患者，则降至 0.27（治疗效应变强）。26 人的小样本中，一两个人就能明显改变治疗效应的估计，这是报告结果时需要说明的。
+
+\paragraph{检验 Weibull 模型的比例风险假定。}Weibull 模型下，各组风险成比例等价于各组的形状参数 $p$ 相同。检验方法是：
+在每组内分别拟合 Weibull 模型（线性部分相同），把各组的 $-2\ln\hat L$ 相加，得到“形状参数各不相同”的模型的 $-2\ln\hat L$；
+再与合并数据、含组别效应（形状参数共同）的模型比较，差值服从自由度为 $g-1$ 的卡方分布。
+卵巢癌数据中，单药组与联合组分别拟合（只含年龄）的 $-2\ln\hat L$ 为 22.851 与 16.757，合计 39.608；共同形状参数的模型为 41.126，
+差值 1.52（1 个自由度，$P=0.22$），两组的形状参数（1.73 与 2.01）可以认为相等，PH 假定成立。
+
+% ------------------------------------------------------------------
+\extsection{Cox 模型还是 Weibull 模型？}
+\label{sec:x7-choice}
+Weibull 分布合适时，参数模型的估计更精确（标准误更小），还能直接给出平滑的生存曲线和百分位数；但它多了一个分布假定。Collett 的建议是：
+\begin{itemize}
+  \item 先用图示（log-log 图、Cox 模型基线累积风险的形状）判断 Weibull 假定是否大致成立；
+  \item 拟合优度上通常很难区分两者，除非死亡数很多；
+  \item 拟合程度差不多时，比较两个模型中 $\hat\beta$ 的标准误：Weibull 的明显更小，就用 Weibull（效率更高）；相差不大，就用假定更少的 Cox 模型。
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{@{}l l S[table-format=-1.4] S[table-format=1.4] S[table-format=-1.4] S[table-format=1.4]@{}}
+\toprule
+ & & \multicolumn{2}{c}{Cox} & \multicolumn{2}{c}{Weibull PH}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+数据 & 变量 & {$\hat\beta$} & {se} & {$\hat\beta$} & {se}\\
+\midrule
+缓解 & Rx      & 1.2941  & 0.4221 & 1.4564  & 0.4142\\
+     & log WBC & 1.6043  & 0.3293 & 1.7840  & 0.3377\\
+卵巢癌 & Age   & 0.1466  & 0.0459 & 0.1439  & 0.0383\\
+     & Treat   & -0.7959 & 0.6329 & -1.0228 & 0.6492\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+两个例子中，Weibull 模型的标准误都没有明显更小（只有卵巢癌的年龄略小），按 Collett 的标准，用 Cox 模型更稳妥；
+而 Weibull 模型的价值在于可以直接给出像“60 岁患者的中位生存时间”这样的量及其置信区间。
+
+% ------------------------------------------------------------------
+% 以下取材自 Collett 第 9 章“区间删失生存数据”。数字由 code/collett_ch7_ulcer.R、code/collett_ch7_ic.R 与
+% code/collett_ch7_figs.py（参数 ic）计算；溃疡数据与乳房回缩数据按 Collett 书中的表录入。
+\extsection{区间删失（一）：定期复查得到的数据}
+\label{sec:x7-ic-screen}
+正文介绍了区间删失数据的二分类回归。Collett 用一个真实的溃疡复发试验把这种方法完整地走了一遍。
+初治愈合后的溃疡患者随机接受 A 或 B 两种维持治疗，在第 6 和第 12 个月做内镜检查；有症状的患者可以在两次检查之间随时就诊并做内镜。
+比利时的 43 名患者中有 11 人发现复发。
+
+\paragraph{忽略区间删失有什么问题？}最简单的做法是把“发现复发的时间”当作复发时间，直接用 Cox 模型：治疗 B 相对于 A 的风险比为 $e^{0.189}=1.21$（se$(\hat\beta)=0.627$），差别不显著。
+但这样得到的时间混合了两类复发：在预定检查时\textbf{筛查发现}的，和因症状在两次检查之间\textbf{就诊发现}的。Collett 举了一个例子说明这里的偏倚：
+假设两种药物预防复发的效果完全相同，但新药能\textbf{抑制症状}。那么服新药者复发后往往没有症状，要等到下一次预定检查才被发现；服标准药者则会更早因症状就诊。
+结果新药组“发现复发的时间”系统地偏晚，看起来像是新药更有效。检查间隔相对于复发时间越短，这种偏倚越小。
+
+\begin{extbox}[延伸理解：这就是流行病学中的检出偏倚]
+结局被发现的时间取决于“什么时候去查”，而查的频率又与暴露（这里是治疗对症状的影响）有关，这正是\term{检出偏倚}{detection bias}。
+在以筛查或定期随访确定结局的队列研究中（如癌症复发、无症状感染、慢性病并发症），都应留意这个问题：比较的应当是同一检查时间表下的结局。
+\end{extbox}
+
+\paragraph{只关心某一时点前是否复发：互补 log-log 模型。}若只关心“12 个月内是否复发”，可以把结局看作二分类变量 $y_i$。设 $p_i$ 为第 $i$ 人 12 个月内复发的概率。
+在 PH 假定下 $1-p_i=S_0(12)^{\exp(\eta_i)}$，取两次对数得
+\begin{equation}
+\ln\{-\ln(1-p_i)\}=\beta_0+\beta_1x_{1i}+\cdots+\beta_px_{pi},\qquad \beta_0=\ln\{-\ln S_0(12)\}.
+\label{eq:x7-cloglog}
+\end{equation}
+所以\textbf{用互补 log-log 连接拟合的二分类模型，系数就是对数风险比}；而 logistic 回归的系数是对数比数比，只有事件罕见时两者才接近。
+
+\begin{resultbox}[算例：12 个月内的溃疡复发]
+只含治疗的互补 log-log 模型：$\hat\beta_0=-1.442$，$\hat\beta_{\text{B}}=0.378$（se 0.629），风险比 $e^{0.378}=1.46$，95\% CI $(0.43,\ 5.00)$。
+由 $\hat\beta_0$ 还可以算出 12 个月不复发的概率：A 组 $\exp(-e^{-1.442})=0.789$，B 组 $0.789^{e^{0.378}}=0.708$，即 12 个月内的复发概率分别为 0.21 与 0.29。
+加入年龄、病程或治疗，偏差（$-2\ln\hat L$）都只减少 0.4 以下，没有一个变量有显著作用。作为对照，logistic 回归给出的比数比为 1.54，比风险比略大。
+\end{resultbox}
+这种做法没有用到复发的具体时间，效率不高；但当研究问题本身就是“1 年复发率”“5 年无复发率”这类固定时点的概率时，它是很自然的选择。
+
+\paragraph{多个检查时点：离散时间模型。}要利用“在哪个时段复发”的信息，就把数据整理成正文表~\ref{tab:c7-binary} 那样的“个人—时段”格式，
+每人每个仍处于风险的时段一行，$R_{ij}=1$ 表示在第 $j$ 个时段内发现复发。设 $\pi_{ij}$ 为第 $i$ 人在第 $j$ 时段开始时未复发、而在该时段内复发的条件概率，在 PH 假定下
+\[
+\ln\{-\ln(1-\pi_{ij})\}=\gamma_j+\eta_i,\qquad \gamma_j=\ln\bigl[-\ln\{S_0(t_j)/S_0(t_{j-1})\}\bigr].
+\]
+这就是带时段因子、不含截距的互补 log-log 模型，系数同样是对数风险比。Collett 指出它的一个优点：PH 假定只需要在各检查时点成立，而不必在任意时刻成立。
+
+\begin{table}[htbp]
+\centering
+\caption{溃疡数据的两时段互补 log-log 模型：拟合与观察的复发概率}
+\label{tab:x7-ulcer}
+\small
+\begin{tabular}{@{}l S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+ & \multicolumn{2}{c}{治疗 A} & \multicolumn{2}{c}{治疗 B}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+时段（月） & {拟合} & {观察} & {拟合} & {观察}\\
+\midrule
+0--6  & 0.104 & 0.158 & 0.125 & 0.083\\
+6--12 & 0.153 & 0.077 & 0.183 & 0.227\\
+\bottomrule
+\end{tabular}
+\TableNote{第 1 时段 43 行，第 2 时段 35 行（第 6 个月复发的 5 人和此后未再随访的 3 人不进入第 2 时段）。
+模型 $\hat\gamma_1=-2.206$，$\hat\gamma_2=-1.794$，治疗 B 的系数 0.195（se 0.63），风险比 1.21。第 2 时段的概率是以第 1 时段未复发为条件的。}
+\end{table}
+
+三种分析给出的风险比（忽略区间删失的 Cox 模型 1.21、12 个月的互补 log-log 模型 1.46、两时段模型 1.21）相差不大，都不显著。
+由表~\ref{tab:x7-ulcer} 还可以算出 12 个月内的累积复发概率：A 组 $0.104+0.153\times(1-0.104)=0.241$，B 组 $0.125+0.183\times(1-0.125)=0.285$。
+
+% ------------------------------------------------------------------
+\extsection{区间删失（二）：每个人的检查时间都不同}
+\label{sec:x7-ic-arbitrary}
+如果复诊时间因人而异（预约改期、失访后又回来等，这在实际研究中几乎总会发生），每个人的事件只知道落在各自的区间 $(a_i,b_i]$ 内，称为\term{任意区间删失}{arbitrarily interval-censored}。
+左删失（$a_i=0$）和右删失（$b_i=\infty$）都是它的特例。似然函数为
+\[
+L=\prod_{i=1}^{n}\bigl\{S_i(a_i)-S_i(b_i)\bigr\}.
+\]
+有三类方法：
+\begin{itemize}
+  \item \textbf{非参数估计}：Turnbull（1976）给出了这一似然下生存函数的非参数极大似然估计，相当于区间删失数据的 KM 估计。它只在若干“最内层区间”上确定概率质量，区间内部的形状不确定。
+  \item \textbf{半参数 PH 模型}：Collett 介绍了 Farrington（1996）的方法：把基线生存函数取为在少数几个时点 $t_{(1)}<\cdots<t_{(k)}$ 跳跃的阶梯函数，
+        $S_0(t)=\exp(-\sum_{j:t_{(j)}\le t}\theta_j)$，$\theta_j\ge0$，再令 $S_i(t)=S_0(t)^{\exp(\boldsymbol\beta^{\top}\mathbf x_i)}$，直接最大化上面的似然。
+  \item \textbf{参数模型}：取 Weibull 等分布，把 $S_i$ 的参数形式代入似然即可，这是最简单的做法（R 中 \texttt{survreg(Surv(left, right, type = "interval2") \textasciitilde\ x)}）。
+\end{itemize}
+
+\begin{resultbox}[算例：乳房回缩（Finkelstein 与 Wolfe，1985）]
+早期乳腺癌保乳术后，46 名患者只接受放疗，48 名接受放疗加辅助化疗；每 4 到 6 个月复查一次乳房外观，结局为首次出现中度或重度乳房回缩。
+94 人中 5 人首次复查时已回缩（左删失），38 人到最后一次复查仍未回缩（右删失），其余 51 人的回缩时间落在两次复查之间。
+\begin{itemize}
+  \item \textbf{Farrington 阶梯基线 PH 模型}（跳跃点取 4、8、12、17、23、30、34、39、48 个月）：加入治疗使 $-2\ln\hat L$ 从 285.417 降到 276.983（减少 8.43，$P=0.004$）；
+        $\hat\beta=0.821$（se 0.288），风险比 2.27，95\% CI $(1.29,\ 4.00)$。估计的中位回缩时间：单纯放疗 39 个月，加化疗 23 个月。
+  \item \textbf{Weibull PH 模型}：$-2\ln\hat L$ 从 297.585 降到 286.642（减少 10.94，$P=0.001$），风险比 2.50，95\% CI $(1.44,\ 4.35)$；中位时间 39.3 与 22.3 个月。
+  \item \textbf{错误的做法}：若把区间中点当作确切时间、用普通 Cox 模型，风险比为 2.46；把区间右端（发现时间）当作事件时间，则为 2.16。前者碰巧接近，后者明显偏低。
+\end{itemize}
+三种正确的方法结论一致：辅助化疗使乳房回缩的风险增加到 2 倍多。
+\end{resultbox}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/x7_interval_censored}
+\caption{补充图：乳房回缩数据的 Turnbull 非参数估计（实线）、Weibull PH 模型（虚线）与 Farrington 阶梯基线 PH 模型（点线）。
+Turnbull 估计在最后一个区间内的质量分布不确定，尾部的骤降不必当真。}
+\label{fig:x7-ic}
+\end{figure}
+
+Collett 的总结是：检查时间对每个人都相同时，用上一节的离散时间模型；检查时间因人而异时（这是常态），用任意区间删失的方法，其中参数模型最简便。
+检查间隔相对于事件时间很短时，把检查时间当作确切时间来分析，结果也不会差太多。
+
+% ------------------------------------------------------------------
+\extsection{治愈模型}
+\label{sec:x7-cure}
+通常默认只要随访足够长，每个人最终都会发生事件；以全因死亡为终点时确实如此。但在某些癌症试验中，一部分患者被治愈了，永远不会死于这种癌症，
+于是数据中删失比例异常高，KM 曲线在后期\textbf{走平}，停在一个明显大于 0 的水平上。这时可以认为人群由两部分组成：比例为 $\pi$ 的“治愈者”和比例为 $1-\pi$ 的“易感者”，
+\[
+S(t)=\pi+(1-\pi)S_u(t),
+\]
+$S_u(t)$ 是易感者的生存函数。这类\term{混合治愈模型}{mixture cure model}同时对“是否被治愈”（常用 logistic 模型）和“易感者的生存时间”（PH 或 AFT 模型）建模，
+从而能分开回答“治疗是否提高了治愈率”和“治疗是否推迟了未治愈者的复发”这两个问题。Collett 只简要介绍了这一方向（Farewell 1982 等）。
+使用时要注意：只有随访时间远长于易感者的事件时间时，曲线尾部的平台才可信；随访不够长时，平台可能只是删失太多造成的假象。

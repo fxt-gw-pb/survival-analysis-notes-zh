@@ -1,0 +1,287 @@
+% 第 2 章 (c)：详细提纲、练习、测验、答案、附录
+\subsection*{详细提纲（复习用）}
+\addcontentsline{toc}{subsection}{详细提纲、练习、测验与附录}
+
+\begin{enumerate}[label=\Roman*.,leftmargin=2.4em]
+  \item \textbf{回顾}
+    A. 结局变量是直到事件（失效）发生的（生存）时间。
+    B. 关键问题：删失数据，即不确切知道生存时间。
+    C. 符号：$T$＝生存时间随机变量；$t$＝$T$ 的具体值；$d$＝失效／删失状态的 (0,1) 变量；$S(t)$＝生存函数；$h(t)$＝风险函数。
+    D. 生存函数的性质：(i) 理论上图形是从 $t=0$ 时的 $S(t)=1$ 下降到 $t=\infty$ 时的 $S(t)=0$ 的光滑曲线；(ii) 实践中图形是阶梯函数。
+    E. $h(t)$ 的性质：(i) 存活到时间 $t$ 的条件下失效的瞬时潜在可能性；(ii) $h(t)$ 是一个率，取值从 0 到 $\infty$。
+    F. $S(t)$ 与 $h(t)$ 的关系：知其一即可求其二。
+    G. 生存分析的目标：估计生存函数与风险函数；比较；解释变量与生存的关系。
+    H. 数据格式：(i) 供计算机使用；(ii) 便于理解分析：涉及风险集。
+  \item \textbf{Kaplan--Meier 曲线实例}
+    A. 数据来自两组白血病患者（每组 21 人）缓解时间（周）的研究。
+    B. 第 1 组（治疗组）有若干删失观测，第 2 组没有删失观测。
+    C. 给出每组的有序失效时间表。
+    D. 对第 2 组（全部未删失），直接估计并绘制生存概率，公式为 $\Shat(t_{(f)})=\#\{\text{存活超过 }t_{(f)}\}/21$。
+    E. 第 2 组的另一种方法由乘积极限公式给出。
+    F. 对第 1 组，生存概率用紧邻前一失效时间的估计值乘以存活超过当前失效时间的条件概率来计算，即式~\eqref{eq:c2-km-recursive}。
+  \item \textbf{KM 曲线的一般特征}
+    A. 两个等价的一般公式：式~\eqref{eq:c2-km-recursive} 与乘积极限公式~\eqref{eq:c2-km-product}。
+    B. 第二个公式由概率规则 $P(A\text{ 且 }B)=P(A)\times P(B\mid A)$ 推出。
+  \item \textbf{两组的 log-rank 检验}
+    A. 大样本卡方检验；对 KM 曲线作总体比较。
+    B. 在各结局类别上使用观察数与期望数，类别由整个数据集的有序失效时间定义。
+    C. 用两组缓解数据举例：(i) 用扩展表说明期望数与“观察数减期望数”的计算；
+       (ii) 对时间 $f$ 的第 $i$ 组（$i=1,2$）：观察数＝$m_{if}$，期望数＝$e_{if}$＝（风险集中所占比例）$\times$（两组合计失效数），即式~\eqref{eq:c2-expected}。
+    D. 两组的 log-rank 统计量：$(O_i-E_i)^2/\widehat{\Var}(O_i-E_i)$，其中 $O_i-E_i$ 与方差见式~\eqref{eq:c2-OE}、\eqref{eq:c2-var}。
+    E. $H_0$：两条生存曲线没有差异。
+    F. 在 $H_0$ 下 log-rank 统计量近似服从自由度为 1 的 $\chi^2$ 分布。
+    G. 近似公式：$X^2=\sum_{i=1}^{G}(O_i-E_i)^2/E_i$，$G=2$ 为组数。
+    H. 缓解数据例：log-rank 统计量＝16.793，而 $X^2=15.276$。
+  \item \textbf{多组的 log-rank 检验}
+    A. 涉及方差与协方差；矩阵公式见附录。
+    B. 用计算机计算。
+    C. 在 $H_0$ 下 log-rank 统计量近似服从自由度为 $G-1$ 的 $\chi^2$ 分布，$G$＝组数。
+    D. 用 vets.dat 中的区间变量“表现状态”举例：分为 $G=3$ 组，自由度 $G-1=2$，log-rank 统计量为 29.181（$P=0.0$）。
+  \item \textbf{log-rank 检验的替代方法}
+    A. Stata 支持的替代检验：Wilcoxon、Tarone--Ware、Peto 与 Flemington--Harrington。
+    B. 各替代检验的区别在于在第 $f$ 个失效时间施加不同的权重。
+    C. 选择哪种替代检验，取决于相信效应在生存函数开始（或结束）阶段更明显的理由。
+    D. 分层 log-rank 检验是 log-rank 检验的一个变体，可以控制一个或多个分层变量。
+  \item \textbf{KM 曲线的置信区间}
+    A. 95\% CI 的一般形式：式~\eqref{eq:c2-ci}。
+    B. $\widehat{\Var}[\Shat_{\mathrm{KM}}(t)]$ 用 Greenwood 公式~\eqref{eq:c2-greenwood}。
+    C. 用缓解时间数据举例。
+  \item \textbf{中位生存时间的置信区间}
+    A. 95\% CI 的一般形式：满足不等式~\eqref{eq:c2-bc-ineq} 的 $t$ 值构成置信限。
+    B. 用缓解时间数据举例。
+  \item \textbf{小结}
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\subsection*{练习}
+
+\begin{enumerate}
+\item 下面的数据是 1967—1980 年 Evans 县研究的一个样本。给出两个研究组的生存时间（年），每组 25 人。第 1 组没有慢性病史（CHR＝0），第 2 组有慢性病史（CHR＝1）：
+
+第 1 组（CHR＝0）：12.3+, 5.4, 8.2, 12.2+, 11.7, 10.0, 5.7, 9.8, 2.6, 11.0, 9.2, 12.1+, 6.6, 2.2, 1.8, 10.2, 10.7, 11.1, 5.3, 3.5, 9.2, 2.5, 8.7, 3.8, 3.0
+
+第 2 组（CHR＝1）：5.8, 2.9, 8.4, 8.3, 9.1, 4.2, 4.1, 1.8, 3.1, 11.4, 2.4, 1.4, 5.9, 1.6, 2.8, 4.9, 3.5, 6.5, 9.9, 3.6, 5.2, 8.8, 7.8, 4.7, 3.9
+
+  \begin{enumerate}[label=(\alph*)]
+    \item 填写两组有序失效时间表中缺失的信息（表的格式为 $t_{(f)},n_f,m_f,q_f,\Shat(t_{(f)})$；完整表格见练习答案）。
+    \item 根据 (a) 的结果，把两组的 KM 曲线画在同一张图上。评论两条曲线的比较。
+    \item 填写如下扩展的有序失效时间表，以便计算每个有序失效时间的期望数和“观察数减期望数”。
+          注意新表应把两组的有序失效时间合并为一个列表，格式为：
+          $t_{(f)},\ m_{1f},\ m_{2f},\ n_{1f},\ n_{2f},\ e_{1f},\ e_{2f},\ m_{1f}-e_{1f},\ m_{2f}-e_{2f}$。
+    \item 用 (c) 的结果计算 log-rank 统计量，并用它对这些数据做 log-rank 检验。你的原假设是什么？在原假设下检验统计量服从什么分布？你从检验中得出什么结论？
+  \end{enumerate}
+
+\item 下面名为 anderson.dat 的数据集包含 42 名白血病患者的缓解生存时间，其中一半接受某种新疗法，另一半接受标准疗法。
+关心的暴露变量是治疗状态（Rx＝0 为新疗法，Rx＝1 为标准疗法）。作为潜在混杂因素需要控制的另外两个变量是 log 白细胞计数（logwbc）和性别（sex）。
+失效状态由复发变量 relapse 定义（0＝删失，1＝失效）。数据即第 1 章表~\ref{tab:c1-ext} 再加上性别一列（本讲义源代码中的 \texttt{code/data/remission.csv}）。
+  \begin{enumerate}[label=(\alph*)]
+    \item 假设我们要描述变量 logwbc 的 KM 曲线。由于 logwbc 是连续变量，在计算 KM 曲线之前需要先把它分类。
+          假设把 logwbc 分为低、中、高三类：低（0–2.30），$n=11$；中（2.31–3.00），$n=14$；高（$>3.00$），$n=17$。
+          根据这一分类，为 logwbc 的三个类别分别计算并绘制 KM 曲线。（可以借助计算机程序，也可以构造三张有序失效时间表直接计算 KM 概率。）
+    \item 比较 (a) 中得到的三条 KM 曲线。它们有何不同？
+    \item 下面是比较三组的 log-rank 检验的（经编辑的）输出。关于三条生存曲线是否相同，你得出什么结论？
+    \begin{center}
+    \small
+    \begin{tabular}{@{}c S[table-format=2] S[table-format=2.2]@{}}
+    \toprule
+    组别 & {观察事件数} & {期望事件数}\\
+    \midrule
+    1 & 4 & 13.06\\
+    2 & 10 & 10.72\\
+    3 & 16 & 6.21\\
+    \midrule
+    合计 & 30 & 30.00\\
+    \bottomrule
+    \end{tabular}\\[2pt]
+    {\small Log-rank $=\chi^2(2)=26.39$，$P=\Pr>\chi^2=0.0000$}
+    \end{center}
+  \end{enumerate}
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\subsection*{测验}
+回答下面的问题需要使用能计算并绘制 KM 曲线、计算 log-rank 检验的计算机程序（SAS、Stata、SPSS、R 或其他你熟悉的软件）。
+数据可从 \url{http://www.sph.emory.edu/dkleinb/surv3.htm} 免费下载。
+\begin{enumerate}
+\item 对讲解中介绍的 vets.dat 数据集：
+  \begin{enumerate}[label=(\alph*)]
+    \item 求变量“细胞类型 1”（1＝大细胞，0＝其他）两个类别的 KM 图，评论两条曲线的比较。做 log-rank 检验并得出结论。
+    \item 求四种细胞类型——大细胞、腺癌、小细胞、鳞癌——的 KM 图。注意需要重新编码，定义一个能在数值上区分四个类别的单一变量（例如 1＝大细胞，2＝腺癌，等等）。
+          与 (a) 一样比较四条 KM 曲线，并做四条曲线相等的 log-rank 检验，得出结论。
+  \end{enumerate}
+\item 下面的问题涉及 Caplehorn 等人的一项研究（“Methadone Dosage and Retention of Patients in Maintenance Treatment,” \emph{Med.\ J.\ Aust.}, 1991）的数据集。
+这些数据是海洛因成瘾者从进入两家美沙酮诊所之一到离开所经过的天数。另有两个被认为影响生存时间的协变量：入狱记录和美沙酮剂量。
+数据集名为 addicts.dat，变量如下：第 1 列 研究对象 ID；第 2 列 诊所（1 或 2）；第 3 列 生存状态（0＝删失，1＝离开诊所）；
+第 4 列 生存时间（天）；第 5 列 入狱记录（0＝无，1＝有）；第 6 列 美沙酮剂量（mg/天）。
+  \begin{enumerate}[label=(\alph*)]
+    \item 计算并绘制变量“诊所”两个类别的 KM 图，评论它们的差异程度。
+    \item 下面是 log-rank 检验和 Wilcoxon 检验的输出（Stata）。你从中得出什么结论？
+    \begin{center}
+    \small
+    \begin{tabular}{@{}c S[table-format=3] S[table-format=3.2]@{}}
+    \toprule
+    组别 & {观察事件数} & {期望事件数}\\
+    \midrule
+    1 & 122 & 90.91\\
+    2 & 28 & 59.09\\
+    \midrule
+    合计 & 150 & 150.00\\
+    \bottomrule
+    \end{tabular}\\[2pt]
+    {\small Log-rank $=\chi^2(1)=27.89$，$P=0.0000$；\quad Wilcoxon $=\chi^2(1)=11.63$，$P=0.0007$}
+    \end{center}
+    \item 对变量“美沙酮剂量”的适当分类，计算并评价 KM 曲线与 log-rank 检验。说明你是如何确定这一变量的类别的。
+  \end{enumerate}
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\subsection*{练习答案}
+
+\begin{solutionbox}[练习 1]
+(a) 两组的有序失效时间表：
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}c c c c c @{\hspace{2em}} c c c c c@{}}
+\toprule
+\multicolumn{5}{c}{第 1 组（CHR＝0）} & \multicolumn{5}{c}{第 2 组（CHR＝1）}\\
+\cmidrule(r{1.5em}){1-5}\cmidrule(l){6-10}
+$t_{(f)}$ & $n_f$ & $m_f$ & $q_f$ & $\Shat$ & $t_{(f)}$ & $n_f$ & $m_f$ & $q_f$ & $\Shat$\\
+\midrule
+0.0 & 25 & 0 & 0 & 1.00 & 0.0 & 25 & 0 & 0 & 1.00\\
+1.8 & 25 & 1 & 0 & .96 & 1.4 & 25 & 1 & 0 & .96\\
+2.2 & 24 & 1 & 0 & .92 & 1.6 & 24 & 1 & 0 & .92\\
+2.5 & 23 & 1 & 0 & .88 & 1.8 & 23 & 1 & 0 & .88\\
+2.6 & 22 & 1 & 0 & .84 & 2.4 & 22 & 1 & 0 & .84\\
+3.0 & 21 & 1 & 0 & .80 & 2.8 & 21 & 1 & 0 & .80\\
+3.5 & 20 & 1 & 0 & .76 & 2.9 & 20 & 1 & 0 & .76\\
+3.8 & 19 & 1 & 0 & .72 & 3.1 & 19 & 1 & 0 & .72\\
+5.3 & 18 & 1 & 0 & .68 & 3.5 & 18 & 1 & 0 & .68\\
+5.4 & 17 & 1 & 0 & .64 & 3.6 & 17 & 1 & 0 & .64\\
+5.7 & 16 & 1 & 0 & .60 & 3.9 & 16 & 1 & 0 & .60\\
+6.6 & 15 & 1 & 0 & .56 & 4.1 & 15 & 1 & 0 & .56\\
+8.2 & 14 & 1 & 0 & .52 & 4.2 & 14 & 1 & 0 & .52\\
+8.7 & 13 & 1 & 0 & .48 & 4.7 & 13 & 1 & 0 & .48\\
+9.2 & 12 & 2 & 0 & .40 & 4.9 & 12 & 1 & 0 & .44\\
+9.8 & 10 & 1 & 0 & .36 & 5.2 & 11 & 1 & 0 & .40\\
+10.0 & 9 & 1 & 0 & .32 & 5.8 & 10 & 1 & 0 & .36\\
+10.2 & 8 & 1 & 0 & .28 & 5.9 & 9 & 1 & 0 & .32\\
+10.7 & 7 & 1 & 0 & .24 & 6.5 & 8 & 1 & 0 & .28\\
+11.0 & 6 & 1 & 0 & .20 & 7.8 & 7 & 1 & 0 & .24\\
+11.1 & 5 & 1 & 0 & .16 & 8.3 & 6 & 1 & 0 & .20\\
+11.7 & 4 & 1 & 3 & .12 & 8.4 & 5 & 1 & 0 & .16\\
+ & & & & & 8.8 & 4 & 1 & 0 & .12\\
+ & & & & & 9.1 & 3 & 1 & 0 & .08\\
+ & & & & & 9.9 & 2 & 1 & 0 & .04\\
+ & & & & & 11.4 & 1 & 1 & 0 & .00\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(b) KM 曲线见图~\ref{fig:c2-ex-chr}。第 1 组的生存预后似乎始终好于第 2 组。不过两条 KM 曲线在前 4 年非常接近，4 年后则相当分开，尽管在 12 年左右似乎又靠近了。
+
+(c) 用扩展表格式，得到的合计为：$O_1=22$，$O_2=25$，$E_1=30.79$，$E_2=16.21$，$O_1-E_1=-8.790$，$O_2-E_2=8.790$。
+（逐行计算方法与表~\ref{tab:c2-expanded} 完全相同。）
+
+(d) log-rank 统计量可由扩展表的合计用式~\eqref{eq:c2-logrank}、\eqref{eq:c2-var} 计算。方差为 9.658，所以 log-rank 统计量为 $(8.79)^2/9.658=7.993$。
+用 Stata 得到 log-rank 检验结果：观察事件数 22 与 25，期望事件数 30.79 与 16.21，Log-rank $=\chi^2(1)=7.99$，$P=0.0047$。
+原假设为两组（CHR＝0 与 CHR＝1）的生存曲线相同，检验统计量在原假设下近似服从自由度为 1 的卡方分布。
+log-rank 检验结果高度显著，表明两组的生存有显著差异。
+\end{solutionbox}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.66\linewidth]{figures/c2_ex_chr}
+\caption{练习 1(b) 答案：Evans 县样本中 CHR＝0 与 CHR＝1 两组的 KM 曲线（按数据重绘）}
+\label{fig:c2-ex-chr}
+\end{figure}
+
+\begin{solutionbox}[练习 2]
+(a) anderson 数据集中 log WBC 三个类别的 KM 图见图~\ref{fig:c2-ex-lwbc3}。
+
+(b) 三条 KM 曲线差异很大：第 1 组的生存预后始终好于第 2 组，第 2 组又始终好于第 3 组。还要注意，第 1 组与第 2 组之间的差异随时间大致不变，而第 2 组与第 3 组似乎随时间推移越来越分开。
+
+(c) log-rank 统计量（26.391）高度显著，$P$ 值保留三位小数为 0。结果表明三条曲线之间存在某种总体差异。
+\end{solutionbox}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.66\linewidth]{figures/c2_ex_lwbc3}
+\caption{练习 2(a) 答案：log WBC 低、中、高三组的 KM 曲线（按数据重绘，颜色由浅到深＝log WBC 由低到高）}
+\label{fig:c2-ex-lwbc3}
+\end{figure}
+
+\begin{solutionbox}[测验答案]
+1(a) 细胞类型 1 两个类别的 KM 图见图~\ref{fig:c2-test-vets}(a)。log-rank 检验：观察事件数 102（其他）与 26（大细胞），期望事件数 93.45 与 34.55，
+Log-rank $=\chi^2(1)=3.02$，$P=0.0822$。KM 曲线表明大细胞类型患者的预后始终好于其他细胞类型患者，不过两条曲线在很早期和 250 天之后基本相同。
+log-rank 检验在 0.05 水平不显著，结论有些模棱两可。
+
+1(b) 四种细胞类型的 KM 图见图~\ref{fig:c2-test-vets}(b)。KM 曲线提示腺癌或小细胞类型患者的生存预后比大细胞或鳞癌类型患者差；
+腺癌与小细胞之间似乎没有实质差异；鳞癌患者总体上似乎比大细胞患者预后更好。
+Stata 的 log-rank 结果：组 1–4（大细胞、腺癌、小细胞、鳞癌）观察事件数 26、26、45、31，期望事件数 34.55、15.69、30.10、47.65；
+Log-rank $=\chi^2(3)=25.40$，$P=0.0000$。$P$ 值高度显著，表明四条曲线之间存在某种总体差异，即拒绝“四条曲线有共同生存曲线”的原假设。
+
+2(a) 两家诊所的 KM 图见图~\ref{fig:c2-test-addicts}(a)。图形表明，2 号诊所的患者继续留在治疗中的预后始终好于 1 号诊所。
+而且两家诊所的差异在随访一年之前较小，一年之后逐渐拉开。
+
+2(b) log-rank 统计量（27.893）和 Wilcoxon 统计量（11.63）都在远低于 0.01 的水平上显著，表明两家诊所的生存曲线有显著差异。
+不过 log-rank 统计量比 Wilcoxon 统计量大得多，这是合理的：log-rank 统计量强调后期的生存经历，此时两条生存曲线相距很远；
+而 Wilcoxon 统计量强调早期的生存经历，此时两条曲线比较接近。
+
+2(c) 若把美沙酮剂量分为高（70+）、中（55–70）、低（$<55$）三类，得到图~\ref{fig:c2-test-addicts}(b) 的 KM 曲线。
+曲线表明高剂量者的生存预后（即维持治疗）始终好于中、低剂量者；后两组差别不大，尽管在随访的前 400 天中中剂量组的预后稍好。
+log-rank 结果：组 0、1、2（依次为低、中、高剂量）观察事件数 45、74、31，期望事件数 30.93、54.09、64.99；Log-rank $=\chi^2(2)=33.02$，$P=0.0000$。
+检验统计量高度显著，表明三条曲线并不相同。
+\end{solutionbox}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/c2_test_vets_cell}
+\caption{测验 1 答案：vets 数据按细胞类型的 KM 曲线（用 R 的 veteran 数据重绘；
+复算 log-rank：(a) $\chi^2_1=3.02$，(b) $\chi^2_3=25.4$，与上面的结果一致）}
+\label{fig:c2-test-vets}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.47\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c2_test_clinic}
+\caption{按诊所（Clinic 1／Clinic 2）}
+\end{subfigure}\hfill
+\begin{subfigure}{0.47\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/orig/c2_test_dose}
+\caption{按美沙酮剂量（High 高／Medium 中／Low 低）}
+\end{subfigure}
+\caption{测验 2 答案：addicts 数据的 KM 曲线（横轴为天）}
+\label{fig:c2-test-addicts}
+\end{figure}
+
+% ------------------------------------------------------------------
+\subsection*{附录：多组 log-rank 统计量的矩阵公式}
+对 $i=1,2,\ldots,G$ 和 $f=1,2,\ldots,k$，其中 $G$＝组数，$k$＝不同失效时间的个数，记
+\begin{itemize}
+  \item $n_{if}$＝第 $i$ 组在第 $f$ 个有序失效时间处于风险的人数；
+  \item $m_{if}$＝第 $i$ 组在第 $f$ 个有序失效时间观察到的失效人数；
+  \item $e_{if}$＝第 $i$ 组在第 $f$ 个有序失效时间的期望失效人数，$e_{if}=\dfrac{n_{if}}{n_f}\,m_f$；
+  \item $n_f=\sum_{i=1}^{G}n_{if}$，\quad $m_f=\sum_{i=1}^{G}m_{if}$。
+\end{itemize}
+于是
+\begin{align*}
+O_i-E_i&=\sum_{f=1}^{k}(m_{if}-e_{if}),\\
+\Var(O_i-E_i)&=\sum_{f=1}^{k}\frac{n_{if}(n_f-n_{if})\,m_f(n_f-m_f)}{n_f^2\,(n_f-1)},\\
+\Cov(O_i-E_i,\ O_l-E_l)&=\sum_{f=1}^{k}\frac{-\,n_{if}\,n_{lf}\,m_f(n_f-m_f)}{n_f^2\,(n_f-1)}.
+\end{align*}
+令 $\boldsymbol d=(O_1-E_1,\ O_2-E_2,\ \ldots,\ O_{G-1}-E_{G-1})'$，$\boldsymbol V=(v_{il})$，其中 $v_{ii}=\Var(O_i-E_i)$，$v_{il}=\Cov(O_i-E_i,\ O_l-E_l)$，
+$i,l=1,2,\ldots,G-1$。则 log-rank 统计量由矩阵乘积公式给出：
+\begin{equation}
+\text{log-rank 统计量}=\boldsymbol d'\,\boldsymbol V^{-1}\boldsymbol d,
+\label{eq:c2-matrix}
+\end{equation}
+在“所有 $G$ 组有共同生存曲线”的原假设下，它近似服从自由度为 $G-1$ 的卡方分布。
+
+\begin{notebox}[补充理解：为什么只用 $G-1$ 个组？]
+所有组的 $O_i-E_i$ 之和恒为 0（每个时间点的失效总数被完整地分配给各组），所以 $G$ 个分量线性相关，协方差矩阵奇异。
+去掉任意一组后剩下的 $G-1$ 个分量包含了全部信息，结果与去掉哪一组无关。
+当 $G=2$ 时，$\boldsymbol d$ 只有一个分量，式~\eqref{eq:c2-matrix} 就退化为式~\eqref{eq:c2-logrank}。
+本讲义 \texttt{code/survtools.py} 中的 \texttt{weighted\_logrank} 函数就是按这个矩阵公式实现的，读者可以对照阅读。
+\end{notebox}

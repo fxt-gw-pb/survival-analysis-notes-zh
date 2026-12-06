@@ -1,0 +1,229 @@
+% 第 6 章 (c)：详细提纲、练习、测验、答案
+\subsection*{详细提纲（复习用）}
+\addcontentsline{toc}{subsection}{详细提纲、练习与测验}
+\begin{enumerate}[label=\Roman*.,leftmargin=2.4em]
+  \item \textbf{预览}
+  \item \textbf{Cox PH 模型回顾}
+    A. Cox PH 模型的公式：$h(t,\mathbf X)=h_0(t)\exp[\sum\beta_iX_i]$。
+    B. 比较两个个体 $\mathbf X^*$ 与 $\mathbf X$ 的风险比公式：$\HR=\exp[\sum\beta_i(X_i^*-X_i)]$。
+    C. PH 假定的含义：风险比公式表明风险比与时间无关，$h(t,\mathbf X^*)/h(t,\mathbf X)=\theta$；两个 $X$ 的风险成比例，$h(t,\mathbf X^*)=\theta\,h(t,\mathbf X)$。
+    D. 检验 PH 假定的三种方法：(i) 图示法：比较 $\ln\ln$ 生存曲线或观察 vs 预测曲线；(ii) 时依协变量：使用形如 $X\times g(t)$ 的乘积（即交互作用）项；(iii) 拟合优度检验：使用大样本 $Z$ 统计量。
+    E. PH 假定不成立时的选择：(i) 使用分层 Cox 方法；(ii) 使用含形如 $X\times g(t)$ 的时依变量的扩展 Cox 模型。
+  \item \textbf{时依变量的定义与例子}
+    A. 定义：取值随时间变化的任何变量。
+    B. 定义型、内部和辅助时依变量的例子。
+  \item \textbf{含时依变量的扩展 Cox 模型}
+    A. $h(t,\mathbf X(t))=h_0(t)\exp[\sum_{i=1}^{p_1}\beta_iX_i+\sum_{j=1}^{p_2}\delta_jX_j(t)]$，其中 $\mathbf X(t)=(X_1,\ldots,X_{p_1},X_1(t),\ldots,X_{p_2}(t))$ 表示时间 $t$ 的全部预测变量，
+       $X_i$ 表示第 $i$ 个不随时间变化的变量，$X_j(t)$ 表示第 $j$ 个时依变量。
+    B. 用 ML 方法估计回归系数。
+    C. 扩展 Cox 模型的计算机程序列表。
+    D. 模型假定时间 $t$ 的风险取决于 $X_j(t)$ 在同一时间的值。
+    E. 可以把模型修改为考虑滞后效应。
+  \item \textbf{扩展 Cox 模型的风险比公式}
+    A. $\widehat{\HR}(t)=\exp[\sum\hat\beta_i(X_i^*-X_i)+\sum\hat\delta_j(X_j^*(t)-X_j(t))]$。
+    B. 由于 $\HR(t)$ 是时间的函数，PH 假定不成立。
+    C. $X_j(t)$ 的估计系数不随时间变化，代表 $X_j(t)$ 的“总体”效应。
+  \item \textbf{评估不满足 PH 假定的不随时间变化的变量}
+    A. 评估 PH 假定的一般公式：$h(t,\mathbf X(t))=h_0(t)\exp[\sum\beta_iX_i+\sum\delta_iX_ig_i(t)]$。
+    B. $g_i(t)$ 是与 $X_i$ 对应的时间函数。
+    C. 检验 $H_0:\delta_1=\delta_2=\cdots=\delta_p=0$。
+    D. Heaviside 函数：$t\ge t_0$ 时 $g(t)=1$，$t<t_0$ 时 $g(t)=0$。
+    E. 含一个 Heaviside 函数的模型：$h(t,\mathbf X(t))=h_0(t)\exp[\beta E+\delta Eg(t)]$。
+    F. 含两个 Heaviside 函数的模型：$h(t,\mathbf X(t))=h_0(t)\exp[\delta_1Eg_1(t)+\delta_2Eg_2(t)]$，$g_1(t)$ 在 $t\ge t_0$ 时为 1，$g_2(t)$ 在 $t<t_0$ 时为 1。
+    G. 风险比：$t\ge t_0$ 时 $\widehat{\HR}=\exp[\hat\beta+\hat\delta]=\exp[\hat\delta_1]$；$t<t_0$ 时 $\widehat{\HR}=\exp[\hat\beta]=\exp[\hat\delta_2]$。
+    H. 多个 Heaviside 函数：给出四个时间区间的例子。扩展 Cox 模型含 $\{E,\ E\times g_1(t),\ E\times g_2(t),\ E\times g_3(t)\}$ 或 $\{E\times g_1(t),\ldots,E\times g_4(t)\}$；
+       使用四个乘积项、不含 $E$ 主效应的模型：$h(t,\mathbf X(t))=h_0(t)\exp[\delta_1Eg_1(t)+\delta_2Eg_2(t)+\delta_3Eg_3(t)+\delta_4Eg_4(t)]$，$t$ 位于第 $i$ 个区间时 $g_i(t)=1$，否则为 0。
+  \item \textbf{扩展 Cox 模型在海洛因成瘾治疗研究中的应用}
+    A. 1991 年澳大利亚海洛因成瘾者研究：两家美沙酮维持诊所；addicts 数据集文件；诊所变量不满足 PH 假定。
+    B. 诊所 2 的留治概率始终高于诊所 1，且治疗一年后两家诊所的差异更明显。
+    C. 考虑了两个扩展 Cox 模型：用 Heaviside 函数得到两个不同的风险比，一个对应一年以内、另一个对应一年以上；用一个允许两条生存曲线随时间分开的时依变量。
+  \item \textbf{扩展 Cox 模型在斯坦福心脏移植数据中的应用}
+    A. 研究的目标是评估接受移植的患者是否比未接受移植的患者存活得更长。
+    B. 我们介绍了一个含三个时依变量的扩展 Cox 模型：$h(t,\mathbf X(t))=h_0(t)\exp[\delta_1\mathrm{HT}(t)+\delta_2\mathrm{TMS}(t)+\delta_3\mathrm{AGE}(t)]$。
+    C. 暴露变量 HT$(t)$ 是时间 $t$ 移植状态的指示变量；另两个变量 TMS$(t)$ 和 AGE$(t)$ 在时间 $t$ 处于接受移植之后时，给出移植患者的组织错配评分和年龄。
+    D. 结果显示暴露变量的效应高度显著。
+    E. 对这些数据使用风险比估计值是有问题的：不恰当的公式是对 HT$(t)$ 的系数取指数，得到 $1/23.98$；另一个公式考虑了时间 $t$ 协变量 TMS$(t)$ 和 AGE$(t)$ 的值。
+  \item \textbf{扩展 Cox 似然}
+    A. 回顾 PH 似然（第 3 章）。
+    B. 用 Barry、Gary、Larry 的例子说明 Cox 似然。
+  \item \textbf{小结}
+\end{enumerate}
+
+% ------------------------------------------------------------------
+\subsection*{练习}
+下面名为 anderson.dat 的数据集包含 42 名白血病患者的缓解生存时间，其中一半接受新疗法，另一半接受标准疗法（Freireich 等，\emph{Blood}, 1963）。关心的暴露变量是治疗状态（Rx＝0 为新疗法，Rx＝1 为标准疗法）。
+需要控制的另外两个变量是 log 白细胞计数（log WBC）和性别（sex）。失效状态由复发变量定义（0＝删失，1＝失效）。数据即本讲义一直使用的缓解数据（见第 1 章表~\ref{tab:c1-ext} 与第 2 章练习 2）。
+
+下面经编辑的输出给出了拟合含 Rx、log WBC 和 Sex 三个预测变量的 Cox PH 模型的计算机结果（研究对象数 42，Log likelihood $=-72.109$）：
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+ & {Coef.} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,Ratio} & \multicolumn{2}{c}{[95\% Conf.\ Interval]} & {$P(\mathrm{PH})$}\\
+\midrule
+Sex & 0.263 & 0.449 & 0.558 & 1.301 & 0.539 & 3.139 & 0.042\\
+log WBC & 1.594 & 0.330 & 0.000 & 4.922 & 2.578 & 9.397 & 0.714\\
+Rx & 1.391 & 0.457 & 0.002 & 4.018 & 1.642 & 9.834 & 0.500\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}
+\item 上面所拟合的模型中，哪些变量是不随时间变化的，哪些是时依的？
+\item 根据这个输出，所拟合的模型满足 PH 假定吗？简要解释。
+\item 假设你想用扩展 Cox 模型评估上述模型中全部三个变量的 PH 假定。写出能做这种评估的扩展 Cox 模型的一般形式。
+\item 假设你想用 Heaviside 函数方法评估 Sex 变量的 PH 假定，设计成在随访 15 周之前给出一个常数风险比、15 周及以后给出另一个常数风险比。写出能完成这一方法的两个等价的扩展 Cox 模型，一个含一个 Heaviside 函数，另一个含两个 Heaviside 函数。
+\item 下面是拟合含两个 Heaviside 函数的扩展 Cox 模型所得结果的经编辑的输出（研究对象数 42，Log likelihood $=-71.980$）：
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+ & {Coef.} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,Ratio} & \multicolumn{2}{c}{[95\% Conf.\ Interval]}\\
+\midrule
+log WBC & 1.567 & 0.333 & 0.000 & 4.794 & 2.498 & 9.202\\
+Rx & 1.341 & 0.466 & 0.004 & 3.822 & 1.533 & 9.526\\
+0–15 周 & 0.358 & 0.483 & 0.459 & 1.430 & 0.555 & 3.682\\
+15+ 周 & -0.182 & 0.992 & 0.855 & 0.834 & 0.119 & 5.831\\
+\bottomrule
+\end{tabular}
+\end{center}
+用上面的计算机结果，对调整 log WBC 和时依 Sex 变量后的治疗效应进行假设检验、估计风险比并求 95\% 置信区间。你对治疗效应得出什么结论？
+\item 下面考虑用扩展 Cox 模型控制 Sex 的另一种方法。我们定义一个允许生存曲线随时间分开的性别与时间的交互项。对这种情形，写出含 Rx、log WBC 和 Sex 主效应以及乘积项 Sex $\times$ time 的扩展 Cox 模型。
+\item 用第 6 题所述的模型，写出调整 Rx 和 log WBC 后 Sex 效应在第 8 周和第 16 周的风险比。
+\item 下面是拟合第 6 题所述模型所得计算机结果的经编辑的输出（研究对象数 42，Log likelihood $=-70.416$）：
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=2.3]@{}}
+\toprule
+ & {Coef.} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,Ratio} & \multicolumn{2}{c}{[95\% Conf.\ Interval]}\\
+\midrule
+Sex & 1.820 & 1.012 & 0.072 & 6.174 & 0.849 & 44.896\\
+log WBC & 1.464 & 0.336 & 0.000 & 4.322 & 2.236 & 8.351\\
+Rx & 1.093 & 0.479 & 0.022 & 2.984 & 1.167 & 7.626\\
+Sex $\times$ Time & -0.345 & 0.199 & 0.083 & 0.708 & 0.479 & 1.046\\
+\bottomrule
+\end{tabular}
+\end{center}
+根据上面的结果，说明调整模型中其他变量后治疗效应的风险比估计值，并总结这个风险比的显著性检验和区间估计结果。这些结果与前面用 Heaviside 函数方法得到的结果相比如何？
+这一比较说明了用扩展 Cox 模型调整不满足 PH 假定的变量时有什么缺点？
+\item 下面是用分层 Cox 方法、按 Sex 变量分层但把 Rx 和 log WBC 留在模型中所得的计算机结果，即第 5 章表~\ref{tab:c5-sc-sex}（log WBC 1.390，Rx 0.931，HR 2.537，95\% CI 1.006–6.396，Log likelihood $=-57.560$）。
+把上面的结果与前面给出的关于 Rx 效应风险比的结果比较。有没有办法确定哪组结果更合适？解释。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/c6_remission_sex_hr}
+\caption{补充图：按练习第 5、8 题输出绘制的性别（女 vs 男）HR$(t)$。两个时依模型对 Sex 效应随时间的描述差别很大，这正是第 8 题所讨论的问题。}
+\label{fig:c6-ex-sex}
+\end{figure}
+
+% ------------------------------------------------------------------
+\subsection*{测验}
+下面的问题考虑一项胃癌临床试验的数据分析：90 名患者被随机分配接受单纯化疗（编码为 2）或化疗加放疗（编码为 1）。见 Stablein et al., “Analysis of Survival Data with Nonproportional Hazard Functions,” \emph{Controlled Clinical Trials}, vol.\,2, pp.\,149--159 (1981)。
+\begin{enumerate}
+\item 两个治疗组的 log-log Kaplan--Meier 曲线见图~\ref{fig:c6-test}。根据这张图，关于治疗组变量的 PH 假定你得出什么结论？解释。
+\item 下面是拟合只含治疗组变量的 PH 模型所得计算机结果的经编辑的输出（研究对象数 90，Log likelihood $=-282.744$）。根据这些结果，关于治疗组变量的 PH 假定你得出什么结论？解释。
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.2] S[table-format=1.0]@{}}
+\toprule
+ & {Coef.} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,Ratio} & \multicolumn{2}{c}{[95\% Conf.\ Interval]} & {$P(\mathrm{PH})$}\\
+\midrule
+Tx & -0.267 & 0.233 & 0.253 & 0.766 & 0.485 & 1.21 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+\item 下面的输出给出了用扩展 Cox 模型的 Heaviside 函数方法拟合这些数据的结果。模型使用治疗变量（Tx）与三个 Heaviside 函数各自的乘积项。第一个乘积项（称为 Time1）涉及 0 到 250 天的 Heaviside 函数，
+第二个（Time2）涉及 250 到 500 天，第三个（Time3）涉及 500 天及以后的开放区间（研究对象数 90，Log likelihood $=-275.745$）：
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+ & {Coef.} & {Std.\,Err.} & {$p>|z|$} & {Haz.\,Ratio} & \multicolumn{2}{c}{[95\% Conf.\ Interval]}\\
+\midrule
+Time1 & -1.511 & 0.461 & 0.001 & 0.221 & 0.089 & 0.545\\
+Time2 & 0.488 & 0.450 & 0.278 & 1.629 & 0.675 & 3.934\\
+Time3 & 0.365 & 0.444 & 0.411 & 1.441 & 0.604 & 3.440\\
+\bottomrule
+\end{tabular}
+\end{center}
+写出所用扩展 Cox 模型的风险函数公式，务必明确定义所涉及的 Heaviside 函数。
+\item 根据输出，说明三个时间区间内的风险比，评价每个风险比的显著性，并对三个时间区间中每个区间的治疗效应大小得出结论。
+\item 查看第 3 题给出的输出可以发现，第二和第三个区间的治疗效应看起来很相似。因此考虑了另一种只用两个区间的分析：0 到 250 天与 250 天及以后。写出考虑这种情形的扩展 Cox 模型的风险函数公式（即含两个 Heaviside 函数）。
+      再写出一个等价的、含治疗组主效应加一个 Heaviside 函数变量的风险函数公式。
+\item 对第 5 题所述的情形，计算机结果如下（研究对象数 90，Log likelihood $=-275.764$）。根据这些结果，说明 250 天以下和以上治疗效应的风险比，总结每个风险比的推断结果，并对每个时间区间内的治疗效应得出结论。
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=-1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3] S[table-format=1.3]@{}}
+\toprule
+ & {Coeff.} & {StErr.} & {$p$ 值} & {HR} & \multicolumn{2}{c}{0.95 CI}\\
+\midrule
+Time1 & -1.511 & 0.461 & 0.001 & 0.221 & 0.089 & 0.545\\
+Time2 & 0.427 & 0.315 & 0.176 & 1.532 & 0.826 & 2.842\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\origfig[0.6]{c6_test_loglog}
+\caption{测验第 1 题附图：两个治疗组的 log-log KM 曲线（原图；曲线上的 1、2 为治疗组编码，Number at risk＝处于风险的人数，横轴为天）}
+\label{fig:c6-test}
+\end{figure}
+
+% ------------------------------------------------------------------
+\subsection*{练习答案}
+\begin{solutionbox}[练习答案]
+\begin{enumerate}
+\item 模型中三个变量都是不随时间变化的变量。
+\item 计算机结果表明 Sex 变量不满足 PH 假定，因为 $P(\mathrm{PH})$ 值为 0.042，在 0.05 水平上显著。
+\item $h(t,\mathbf X(t))=h_0(t)\exp[\beta_1(\mathrm{sex})+\beta_2(\log\mathrm{WBC})+\beta_3(\mathrm{Rx})+\delta_1(\mathrm{sex})g_1(t)+\delta_2(\log\mathrm{WBC})g_2(t)+\delta_3(\mathrm{Rx})g_3(t)]$，其中 $g_i(t)$ 是时间的函数。
+\item 模型 1（一个 Heaviside 函数）：$h(t,\mathbf X(t))=h_0(t)\exp[\beta_1(\mathrm{sex})+\beta_2(\log\mathrm{WBC})+\beta_3(\mathrm{Rx})+\delta_1(\mathrm{sex})g_1(t)]$，其中 $0\le t<15$ 周时 $g_1(t)=1$，$t\ge15$ 周时 $g_1(t)=0$。
+
+模型 2（两个 Heaviside 函数）：$h(t,\mathbf X(t))=h_0(t)\exp[\beta_2(\log\mathrm{WBC})+\beta_3(\mathrm{Rx})+\delta_1(\mathrm{sex})g_1(t)+\delta_2(\mathrm{sex})g_2(t)]$，
+其中 $g_1(t)$ 同上，$g_2(t)$ 在 $t\ge15$ 周时为 1、$0\le t<15$ 周时为 0。
+\item Rx 效应的估计风险比为 3.822；这个估计值调整了 log WBC，以及被看作两个涉及 Heaviside 函数的时依变量的 Sex 变量。Rx 显著性的 Wald 检验 $P$ 值为 0.004，高度显著。
+治疗效应的 95\% 置信区间在 1.533 到 9.526 之间，相当宽，表明点估计 3.822 相当不可靠。尽管如此，结果估计出一个约 3.8 的统计学上显著的治疗效应。
+\item $h(t,\mathbf X(t))=h_0(t)\exp[\beta_1(\mathrm{sex})+\beta_2(\log\mathrm{WBC})+\beta_3(\mathrm{Rx})+\delta_1(\mathrm{sex}\times t)]$。
+\item 控制 Rx 和 log WBC 后，Sex 效应在各时间的风险比为：$t=8$ 周：$\widehat{\HR}=\exp[\hat\beta_1+8\hat\delta_1]$；$t=16$ 周：$\widehat{\HR}=\exp[\hat\beta_1+16\hat\delta_1]$。
+\item 用含 Sex、log WBC、Rx 和 Sex $\times$ Time 的模型，治疗效应的估计风险比为 2.984，$P$ 值为 0.022，95\% 置信区间在 1.167 到 7.626 之间。点估计 2.984 与 Heaviside 函数模型的点估计 3.822 相差很大，
+虽然两个模型的置信区间都宽到足以同时包含这两个估计值。点估计之间的差异说明：当用时依变量方法处理不满足 PH 假定的变量时，选择不同的时依变量可能得到不同的结果。
+\item 分层 Cox 分析给出的风险比为 2.537，$P$ 值 0.048，95\% CI 在 1.006 到 6.396 之间。这个点估计与含 Sex $\times$ Time 乘积项的模型的 2.984 更接近，而与含两个 Heaviside 函数的模型的 3.822 相差较远。
+在模型之间做选择的一种方法是比较每个模型的拟合优度检验统计量；另一种方法是比较每个模型的调整生存曲线图，用眼睛判断哪组生存曲线与数据拟合得更好。
+\end{enumerate}
+\end{solutionbox}
+
+\begin{notebox}[补充理解：练习 8 的三个模型怎么选？]
+图~\ref{fig:c6-ex-sex} 显示两种时依设定对 Sex 效应的描述差别很大：Heaviside 模型认为女性的相对风险在 15 周前后都接近 1，而 Sex $\times$ Time 模型认为它从约 6 迅速降到远低于 1。
+可以借助对数似然做一个粗略比较：PH 模型 $-72.109$，Heaviside 模型 $-71.980$，Sex $\times$ Time 模型 $-70.416$——三个模型都只比 PH 模型多一个参数，Sex $\times$ Time 模型的似然最大，对数据的描述最好。
+不过三者对\textbf{治疗}效应的结论（HR 在 2.5–3.8 之间，均显著）是一致的；只要关心的是治疗效应，Sex 用哪种方式控制并不改变主要结论。
+\end{notebox}
+
+\begin{solutionbox}[测验答案]
+\begin{enumerate}
+\item 对这些化疗数据，$-$log-log KM 曲线在大约 600 天处相交；因此曲线不平行，提示治疗变量不满足 PH 假定。
+\item 治疗变量的 $P(\mathrm{PH})$ 值为 0，表明根据这个拟合优度检验，治疗变量不满足 PH 假定。
+\item $h(t,\mathbf X(t))=h_0(t)\exp[\beta_1(\mathrm{Tx})g_1(t)+\beta_2(\mathrm{Tx})g_2(t)+\beta_3(\mathrm{Tx})g_3(t)]$，其中
+$g_1(t)=1$（$0\le t<250$ 天），否则为 0；$g_2(t)=1$（$250\le t<500$ 天），否则为 0；$g_3(t)=1$（$t\ge500$ 天），否则为 0。
+\item 根据输出，各时间区间的风险比估计及相应的 $P$ 值和 95\% 置信区间如下：
+\begin{center}
+\small
+\begin{tabular}{@{}l S[table-format=1.3] S[table-format=1.3] c@{}}
+\toprule
+时间区间 & {Haz.\,Ratio} & {$p>|z|$} & [95\% Conf.\ Interval]\\
+\midrule
+$0\le t<250$ 天 & 0.221 & 0.001 & (0.089, 0.545)\\
+$250\le t<500$ 天 & 1.629 & 0.278 & (0.675, 3.934)\\
+$t\ge500$ 天 & 1.441 & 0.411 & (0.604, 3.440)\\
+\bottomrule
+\end{tabular}
+\end{center}
+结果显示：250 天以内治疗效应显著，250 天之后的两个区间内治疗效应都不显著。由于治疗编码为 1＝化疗加放疗、2＝单纯化疗，结果表明（250 天以内）化疗加放疗的风险是单纯化疗的 $1/0.221=4.52$ 倍。
+250 天之后风险比反转为小于 1（有利于化疗加放疗），但这一结果不显著。注意，对 250 天以内显著的效应 $1/0.221=4.52$，求倒数后 95\% 置信区间在 $1/0.545=1.83$ 到 $1/0.089=11.24$ 之间，是一个非常宽的区间。
+\item 含两个 Heaviside 函数的模型：$h(t,\mathbf X(t))=h_0(t)\exp[\beta_1(\mathrm{Tx})g_1(t)+\beta_2(\mathrm{Tx})g_2(t)]$，其中 $g_1(t)=1$（$0\le t<250$ 天），否则为 0；$g_2(t)=1$（$t\ge250$ 天），否则为 0。
+
+含一个 Heaviside 函数的模型：$h(t,\mathbf X(t))=h_0(t)\exp[\beta_1(\mathrm{Tx})+\beta_2(\mathrm{Tx})g_1(t)]$，$g_1(t)$ 定义同上。
+\item 两个时间区间的结果给出的风险比位于无效值（即 1）的两侧。250 天以内，与前面的分析一样，化疗加放疗的风险是单纯化疗的 4.52 倍；这一结果显著，置信区间也与前面相同。
+250 天以后，单纯化疗的风险是化疗加放疗的 1.532 倍，但这一结果不显著。
+\end{enumerate}
+\end{solutionbox}
