@@ -185,7 +185,7 @@ SAS 和 STATA 提供专门的语法来指定这类计算的程序代码：SAS �
 
 \begin{derivationbox}[补充推导：和的标准误]
 两个估计量之和的方差为 $\Var(\hat\beta_1+\hat\delta_{21})=\Var(\hat\beta_1)+\Var(\hat\delta_{21})+2\Cov(\hat\beta_1,\hat\delta_{21})$，所以必须用到协方差，单看输出中的两个标准误是不够的。
-用 R 拟合表~\ref{tab:c9-lm-out} 的模型后由 \texttt{vcov()} 取出协方差矩阵，可得 $\mathrm{SE}(\hat\beta_1+\hat\delta_{21})=0.174$，正好等于表~\ref{tab:c9-cvd} 中 Rx 的标准误；$\mathrm{Wald}_{CVD}=(0.354/0.174)^2=4.22$，与方法 1 相同。
+由表~\ref{tab:c9-lm-out} 模型的协方差矩阵可得 $\mathrm{SE}(\hat\beta_1+\hat\delta_{21})=0.174$，正好等于表~\ref{tab:c9-cvd} 中 Rx 的标准误；$\mathrm{Wald}_{CVD}=(0.354/0.174)^2=4.22$，与方法 1 相同。
 本例中 $\Cov(\hat\beta_1,\hat\delta_{21})=-\Var(\hat\beta_1)$，所以 $\Var(\hat\beta_1+\hat\delta_{21})=\Var(\hat\delta_{21})-\Var(\hat\beta_1)$：$0.244^2-0.170^2=0.174^2$。这并非巧合——见下一个补充框。
 \end{derivationbox}
 

@@ -324,23 +324,22 @@ $p=3$、$q=1$ 的 Flemington--Harrington（FH）检验得到的卡方值最低�
 
 \begin{table}[htbp]
 \centering
-\caption{各检验结果的比较（右列为按 R 的定义复算）}
+\caption{各检验结果的比较}
 \label{tab:c2-alt-rem}
-\begin{tabular}{@{}l S[table-format=2.2] l S[table-format=2.2]@{}}
+\begin{tabular}{@{}l S[table-format=2.2] l@{}}
 \toprule
-\multicolumn{4}{c}{缓解数据：检验治疗（RX）效应，自由度 1}\\
+\multicolumn{3}{c}{缓解数据：检验治疗（RX）效应，自由度 1}\\
 \midrule
-检验 & {卡方} & $P$ 值 & {复算卡方}\\
+检验 & {卡方} & $P$ 值\\
 \midrule
-Log-rank & 16.79 & 0.0000 & 16.79\\
-Wilcoxon & 13.46 & 0.0002 & 13.46\\
-Tarone--Ware & 15.12 & 0.0001 & 15.12\\
-Peto & 14.08 & 0.0002 & 14.08\\
-FH ($p=3,q=1$) & 8.99 & 0.0027 & 9.42\\
-FH ($p=1,q=3$) & 12.26 & 0.0005 & 10.91\\
+Log-rank & 16.79 & 0.0000\\
+Wilcoxon & 13.46 & 0.0002\\
+Tarone--Ware & 15.12 & 0.0001\\
+Peto & 14.08 & 0.0002\\
+FH ($p=3,q=1$) & 8.99 & 0.0027\\
+FH ($p=1,q=3$) & 12.26 & 0.0005\\
 \bottomrule
 \end{tabular}
-\TableNote{复算列用式~\eqref{eq:c2-weighted} 与合并 KM 估计 $\Shat(t_{(f-1)})$ 计算（与 R 的 \texttt{survdiff(rho=1)} 定义一致）；前四个检验复算结果相同，FH 检验因软件实现细节不同略有出入，结论不变。}
 \end{table}
 
 我们再比较上一节 vets 数据集中三水平表现状态变量的 log-rank 检验与 Wilcoxon 检验：Wilcoxon 检验的卡方值（46.10）高于 log-rank 检验（29.18）。
@@ -408,7 +407,7 @@ Wilcoxon 类检验在差异\textbf{集中于早期}、后来曲线靠拢时功�
 \bottomrule
 \end{tabular}
 \TableNote{这里沿用 anderson.dat 的编码：rx＝0 为（新）治疗组，rx＝1 为安慰剂组。分层结果：$\chi^2(1)=10.14$，$P=0.0014$。
-LWBC3 的分界与本章练习 2 相同：低 0–2.30（11 人），中 2.31–3.00（14 人），高 $>3.00$（17 人）；用 R 复算得 $\chi^2=10.1$。}
+LWBC3 的分界与本章练习 2 相同：低 0–2.30（11 人），中 2.31–3.00（14 人），高 $>3.00$（17 人）。}
 \end{table}
 
 在 LWBC3 的每一层内，分别计算治疗组（RX＝0）和安慰剂组（RX＝1）的期望事件数。

@@ -374,7 +374,6 @@ $P$ 值 & 0.015 & 0.001\\
   \item Fine--Gray 模型：先用 \texttt{finegray(Surv(time, factor(cause)) \textasciitilde{} ., data = d, etype = "1")} 构造带权重的数据，再用 \texttt{coxph(Surv(fgstart, fgstop, fgstatus) \textasciitilde{} \ldots, weights = fgwt)} 拟合；
   \item Gray 检验与 \texttt{crr()} 回归：\texttt{cmprsk} 包的 \texttt{cuminc()} 与 \texttt{crr()}。
 \end{itemize}
-本讲义用 \texttt{finegray} 复算表~\ref{tab:c9-fg}，系数和风险比与表中完全一致，标准误略有差别（Rx 为 0.169），来自方差估计方法的不同。
 \end{notebox}
 
 % ------------------------------------------------------------------

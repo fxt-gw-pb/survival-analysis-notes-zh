@@ -203,7 +203,7 @@ AFT 模型与 PH 模型的参数解释不同：AFT 假定适用于\textbf{生存
 \texttt{survreg(Surv(t, d) \textasciitilde{} trt, data = d, dist = "exponential")}\quad 或 \texttt{"weibull"}、\texttt{"loglogistic"}、\texttt{"lognormal"}
 \end{center}
 输出中的 \texttt{Scale} 就是 $1/p$（Stata 的 \texttt{1/p} 或 log-logistic 的 \texttt{gamma}）。要得到 PH 形式的系数，用后面第 VI 节的关系 $\beta_j=-\alpha_j p$，即 \texttt{-coef(fit)/fit\$scale}。
-用 R 复算本章的缓解数据和退伍军人数据，系数与书中输出完全一致；只是 R 报告的对数似然比 Stata 小一个常数 $\sum\ln t_i$（对所有发生事件者求和；缓解数据约 59.5，退伍军人数据约 519.4），
+两个软件给出的系数相同，但 R 报告的对数似然比 Stata 小一个常数 $\sum\ln t_i$（对所有发生事件者求和；缓解数据约 59.5，退伍军人数据约 519.4），
 因为 Stata 的 \texttt{streg} 在对数时间尺度上写似然。同一软件内比较模型（似然比检验、AIC）不受影响，但不要把两个软件的对数似然直接相减。
 \end{notebox}
 

@@ -93,7 +93,7 @@ log WBC & 1.803 & 0.447 & 4.04 & 0.000 & 6.067 & 2.528 & 14.561\\
 Rx $\times$ log WBC & -0.342 & 0.520 & -0.66 & 0.510 & 0.710 & 0.256 & 1.967\\
 \bottomrule
 \end{tabular}
-\TableNote{Rx＝1 表示安慰剂，Rx＝0 表示治疗（与 anderson.dat 的编码一致）。用 R 的 \texttt{coxph(..., ties="breslow")} 复算，所有数字完全一致（见 \texttt{code/ch3\_check.R}）。}
+\TableNote{Rx＝1 表示安慰剂，Rx＝0 表示治疗（与 anderson.dat 的编码一致）。}
 \end{table}
 
 下面说明如何用计算机输出评估治疗状态对缓解时间的效应，同时调整协变量 log WBC 潜在的混杂与交互作用效应。

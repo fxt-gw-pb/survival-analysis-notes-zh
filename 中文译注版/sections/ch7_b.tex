@@ -236,8 +236,8 @@ S(t)=\frac{1}{1+\lambda t^{p}},\qquad 1-S(t)=\frac{\lambda t^{p}}{1+\lambda t^{p
 log-logistic 假定的图示评价与上一节 Weibull 假定的图形分析相类似，区别在于这里通过检查平行线评价的是 PO 假定而不是 PH 假定：对 Weibull 检查 PH，对 log-logistic 检查 PO。
 
 \begin{notebox}[补充理解：WBCCAT 是怎样定义的？]
-用本讲义的缓解数据复算可以确认：这里的分析只用了白细胞计数为“中”和“高”的 31 名患者——log WBC 在 2.31–3.00 之间为中（WBCCAT＝1，14 人），大于 3.00 为高（WBCCAT＝2，17 人）；
-log WBC 不超过 2.30 的 11 名“低”计数患者没有纳入。按此定义，用 R 拟合 log-logistic AFT 模型得到的截距 3.495、WBCCAT 系数 $-0.871$、gamma 0.459 与下面的输出完全一致。
+原书没有说明 WBCCAT 的定义。下面的输出对应的分析只用了白细胞计数为“中”和“高”的 31 名患者——log WBC 在 2.31–3.00 之间为中（WBCCAT＝1，14 人），大于 3.00 为高（WBCCAT＝2，17 人）；
+log WBC 不超过 2.30 的 11 名“低”计数患者没有纳入。
 另外，图~\ref{fig:c7-ll}(a) 的纵轴标作 SURVIVAL ODDS，取值都为正，画的是生存比数本身；按式~\eqref{eq:c7-llodds}，应当画的是生存的 \textbf{log} 比数。
 图~\ref{fig:c7-ll}(b) 按 log 比数重画，并加上了拟合的平行直线，可以看到点大致落在直线附近。
 \end{notebox}

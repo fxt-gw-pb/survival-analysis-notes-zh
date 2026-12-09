@@ -337,7 +337,7 @@ log-logistic & 7 & -200.196 & 414.392\\
 
 \begin{notebox}[补充理解：练习 15 的模型在 R 中怎么拟合？]
 让 $p$ 随 TRT 变化，在 R 中只需在公式里加 \texttt{strata(trt)}：\texttt{survreg(Surv(t, d) \textasciitilde{} trt + strata(trt), dist = "weibull")}，每个层各估计一个 \texttt{Scale}（$=1/p$）。
-复算得 $\hat p_0=1/0.7297=1.3705$、$\hat p_1=1/0.7387=1.3537$，与上面由输出算出的 1.3703、1.3539 一致（差别只是舍入）；对数似然与 $p$ 相同的模型几乎没有差别，与第 16 题 $P=0.970$ 的结论一致。
+两层的 $\hat p$ 与上面由输出算出的 1.3703、1.3539 相同；对数似然与 $p$ 相同的模型几乎没有差别，与第 16 题 $P=0.970$ 的结论一致。
 \end{notebox}
 
 \begin{solutionbox}[测验答案]

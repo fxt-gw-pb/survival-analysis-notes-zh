@@ -150,10 +150,10 @@ Gleason 评分\textsuperscript{b}（SG） & 0 & $\le10$\\
 
 从临床角度看，这三种竞争风险可以认为是相互独立的（例如，死于心脏病和／或其他原因与死于前列腺癌的风险无关）。我们将在本章后面的一节中更详细地讨论这个“独立性假定”。
 
-\begin{notebox}[补充理解：本章 Byar 数据的来源与复算]
+\begin{notebox}[补充理解：本章 Byar 数据的来源]
 Byar 数据（502 名患者）可以从 Vanderbilt 大学生物统计系的公开数据库获得，在 R 中用 \texttt{Hmisc} 包的 \texttt{getHdata(prostate)} 下载。按表~\ref{tab:c9-byar-vars} 分组、并把\textbf{前列腺癌和其他癌症}死亡合并为“癌症死亡”，把心脏或血管、脑血管、肺栓塞死亡合并为“CVD 死亡”，其余死因归为“其他”，
-剔除协变量有缺失的 19 人后剩下 483 人，这时本章所有 Cox 模型的输出（表~\ref{tab:c9-ca}--\ref{tab:c9-other}、敏感性分析、Fine--Gray 模型和 LM 模型）都能逐位复现。
-复算代码见 \texttt{code/ch9\_check.R}，整理后的数据保存在 \texttt{code/data/byar.csv}。483 人中癌症死亡 149 人、CVD 死亡 139 人、其他死亡 56 人、删失 139 人；最长随访 76 个月。
+剔除协变量有缺失的 19 人后剩下 483 人，就是本章分析所用的数据（整理后保存在 \texttt{code/data/byar.csv}）。
+483 人中癌症死亡 149 人、CVD 死亡 139 人、其他死亡 56 人、删失 139 人；最长随访 76 个月。
 \end{notebox}
 
 接下来介绍竞争风险生存数据的分析。我们先假定竞争风险相互独立。

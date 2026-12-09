@@ -314,8 +314,7 @@ id & int & event & start & stop & tx & num & size & id & int & event & start & s
 \begin{notebox}[补充理解：在 R 中使用这份数据]
 膀胱癌数据在 R 的 \texttt{survival} 包中有三个版本：\texttt{bladder1}（全部 118 名患者、全部复发，含吡哆醇组）、\texttt{bladder2}（CP 格式）、\texttt{bladder}（后面第 VIII 节的 Marginal 格式）。
 \texttt{bladder2} 与表~\ref{tab:c8-bladder26} 的差别是：它删去了随访时间为 0 的 1 号，并且\textbf{没有第 4 次复发之后的那段删失随访}（例如 26 号 12--30 月的第 5 行）。这段尾部随访对后面的分层方法没有影响，却会改变 CP 方法的风险集，
-所以直接用 \texttt{bladder2} 拟合本章的 CP 模型，得到的 tx 系数是 $-0.460$ 而不是第 VII 节的 $-0.407$。本讲义的 \texttt{code/ch8\_check.R} 由 \texttt{bladder1} 重建了与表~\ref{tab:c8-bladder26} 完全相同的数据（保存为 \texttt{code/data/bladder\_cp.csv}），
-本章所有膀胱癌输出都用它复算核对过。
+所以直接用 \texttt{bladder2} 拟合本章的 CP 模型，得到的 tx 系数是 $-0.460$ 而不是第 VII 节的 $-0.407$。要得到与表~\ref{tab:c8-bladder26} 相同的数据，需要由 \texttt{bladder1} 重建（整理好的数据见 \texttt{code/data/bladder\_cp.csv}）。
 \end{notebox}
 
 % ------------------------------------------------------------------

@@ -116,7 +116,7 @@ $t_{(j)}$ & $n_j$ & $d_j$ & {$d_j/n_j$} & {$\tilde H(t)$} & {$\tilde S(t)$} & {$
 23 & 1  & 1 & 1.0000 & 3.5272 & 0.0294 & 0.0000 & {—}\\
 \bottomrule
 \end{tabular}
-\TableNote{$\tilde H$ 与 R 中 \texttt{survfit()} 返回的 \texttt{cumhaz} 完全一致。最后一行 KM 降到 0，$-\ln\Shat$ 无定义，而 Nelson--Aalen 估计仍有限。}
+\TableNote{R 中 \texttt{survfit()} 返回的 \texttt{cumhaz} 就是 $\tilde H$。最后一行 KM 降到 0，$-\ln\Shat$ 无定义，而 Nelson--Aalen 估计仍有限。}
 \end{table}
 
 前几周两种估计的差别不到 0.02；随着风险集变小，$d_j/n_j$ 变大，差别逐渐拉开。在最后一个失效时间，KM 估计降到 0，而 $\tilde S=0.029$。

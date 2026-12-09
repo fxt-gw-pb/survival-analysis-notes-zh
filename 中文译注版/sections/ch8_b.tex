@@ -518,7 +518,7 @@ $C_i$ 是他整个随访期的累积风险。对 gamma 分布的 $\alpha_i$ 积�
 L_i=\prod_j h(t_{ij1})^{\delta_{ij}}\cdot\frac{\Gamma(1/\theta+D_i)}{\Gamma(1/\theta)}\,\theta^{D_i}\,(1+\theta C_i)^{-(1/\theta+D_i)},\qquad D_i=\sum_j\delta_{ij}.
 \]
 最后一个因子说明：事件次数 $D_i$ 越多的人，“透露”出的脆弱越大——这正是共享脆弱捕捉研究对象内部相关的方式。
-本讲义 \texttt{code/ch8\_frailty.py} 按这个似然直接求极大，结果与表~\ref{tab:c8-frail-out} 完全一致（对数似然 $-184.73658$，$\hat\theta=0.484$，$\hat p=0.888$）。
+按这个似然直接求极大，就得到表~\ref{tab:c8-frail-out} 的结果（对数似然 $-184.73658$，$\hat\theta=0.484$，$\hat p=0.888$）。
 
 theta 的检验统计量叫 chibar2(01)，是因为 $\theta=0$ 落在参数空间的边界上（方差不能为负），零假设下 LR 统计量服从“一半是 0、一半是 $\chi^2_1$”的混合分布，所以 $P=\tfrac12\Pr(\chi^2_1>7.34)=\tfrac12(0.0067)=0.003$。
 \end{notebox}
