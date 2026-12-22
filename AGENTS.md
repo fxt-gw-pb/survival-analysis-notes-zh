@@ -13,7 +13,7 @@
 
 - **总索引（先看）**：`资料索引.md`。里面有各章各节在 PDF 中的页码、对应的 `.tex` 源文件、补充框数量、数据集和代码速查。
 - 译注 PDF：`中文译注版/生存分析译注_1130.pdf`（380 页，没有纯译本）。
-- 源文件：`中文译注版/sections/`。`chN.tex` 是第 N 章的入口，`chN_a.tex`、`chN_b.tex`…是正文切片，`chN_ext.tex` 是 Collett 延伸（第 8 章没有）。`guide.tex` 是“关于本讲义”。
+- 源文件：`中文译注版/sections/`。`chN.tex` 是第 N 章的入口，`chN_a.tex`、`chN_b.tex`…是正文切片，`chN_ext.tex` 是 Collett 延伸（第 8 章没有）。`guide.tex` 是前言与编排说明，`cover.tex` 是封面。
 - 术语表：`中文译注版/sections/glossary.tex`（PDF 第 369 页）。勘误：`中文译注版/sections/errata.tex`（PDF 第 370 页起，“与原书的差异说明”）。
 - 复算代码：`中文译注版/code/`。`chN_check.R` 和 `ch10_check.py` 用于核对数字，`figs_chN.py` 用于重绘图和补充图，`collett_*.R/py` 对应 Collett 延伸，`survtools.py` 是作图工具。
 - 数据：`中文译注版/code/data/`，各文件的说明见其中的 `README.md`。
@@ -48,7 +48,7 @@
   - time-dependent variable 随时间变化的变量（时依协变量），accelerated failure time 加速失效时间（AFT），frailty 脆弱（共享／非共享脆弱）；
   - recurrent event 复发事件，counting process (CP) approach 计数过程方法（Andersen–Gill），gap time 间隔时间；
   - competing risk 竞争风险，cause-specific hazard 特定原因风险函数，cumulative incidence curve 累积发生率曲线（CIC）。
-- 讲义正文不写“原书 p.N”。需要对照英文原书页码时，看 `errata.tex` 的第一列，或用 `guide.tex` 里列出的各章原书页码范围。
+- 讲义正文不写“原书 p.N”。需要对照英文原书页码时，看 `errata.tex` 的第一列，或用各章的原书页码范围：第 1 章 1–54，第 2 章 55–96，第 3 章 97–159，第 4 章 161–200，第 5 章 201–240，第 6 章 241–288，第 7 章 289–361，第 8 章 363–423，第 9 章 425–495，第 10 章 497–524。
 
 ## 5. 修订译注时的规则（只在用户明确要求时适用）
 
